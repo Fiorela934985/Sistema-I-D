@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/erp-compacto.css">
 <link rel="stylesheet" href="css/marca.css">
 <link rel="stylesheet" href="css/elegante.css">
+<link rel="stylesheet" href="css/estudio.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
@@ -310,6 +311,7 @@ if(typeof Chart === 'undefined'){
             <button data-crear="rotura" data-perm="roturas:registrar"><i class="t-ambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6-5 4 6 2-8 8 2-7-5-2 4-4-3-5z"/></svg></i>Registro manual de roturas</button>
             <button data-crear="plan" data-perm="planes:gestionar"><i class="t-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h10M3 12h16M3 18h7"/></svg></i>Plan de trabajo</button>
             <button data-crear="actividad" data-perm="actividades:publicar"><i class="t-celeste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></i>Actividad</button>
+            <button data-crear="thermo" data-perm="resultados:registrar"><i class="t-celeste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-4 3 2 4-6 3 3 4-5"/></svg></i>Ensayo de Thermocrete</button>
             <button data-crear="poza" data-perm="resultados:registrar"><i class="t-verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></i>Lectura de la poza</button>
           </div>
         </div>
@@ -1103,6 +1105,9 @@ if(typeof Chart === 'undefined'){
       <div id="plan-vista-actividades" style="display:none;"></div>
     </section>
 
+    <section id="panel-thermocrete" class="panel"><div id="tc-root"></div></section>
+    <section id="panel-equipos" class="panel"><div id="eq-root"></div></section>
+
     <!-- ============ RECURSOS › PERSONAL (17025, 6.2) ============ -->
     <section id="panel-personal" class="panel">
       <div class="content-header">
@@ -1638,6 +1643,10 @@ if(typeof Chart === 'undefined'){
 <script src="js/modules/planificacion.js"></script>
 <script src="js/modules/personal.js"></script>
 <script src="js/modules/ensayos-metodos.js"></script>
+<script src="js/modules/thermocrete.js"></script>
+<script src="js/modules/equipos.js"></script>
+<script src="js/core/navegador.js"></script>
+<script src="js/core/emergentes.js"></script>
 <script src="js/data/seed.js"></script>
 <script src="js/data/reparaciones.js"></script>
 <script src="js/main.js"></script>

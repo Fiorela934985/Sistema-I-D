@@ -60,6 +60,8 @@ var PANELES = [
   {id:'roturas', label:'Formato de Roturas I+D', grupo:'Formatos'},
   {id:'reporte-rr', label:'Formato de Cargas y Promediados', grupo:'Formatos'},
   {id:'etiquetas', label:'Etiquetas', grupo:'Formatos'},
+  {id:'thermocrete', label:'Thermocrete', grupo:'Ensayos'},
+  {id:'equipos', label:'Equipos e insumos', grupo:'Recursos'},
   {id:'componentes', label:'Materiales de la calculadora', grupo:'Formatos'},
   {id:'archivador', label:'Archivo de diseños', grupo:'Proyectos'},
   {id:'planificacion', label:'Planificación', grupo:'Planificación'},
@@ -108,13 +110,13 @@ var ROLES_DEF = {
 var PERMISOS_VERSION = 2;
 var PERMISOS_POR_DEFECTO = {
   admin: TODOS_LOS_PERMISOS.slice(),
-  lider: ['ver:inicio','ver:proyectos','ver:disenos','ver:roturas','ver:reporte-rr','ver:etiquetas','ver:componentes','ver:archivador',
+  lider: ['ver:inicio','ver:proyectos','ver:disenos','ver:roturas','ver:reporte-rr','ver:etiquetas','ver:thermocrete','ver:equipos','ver:componentes','ver:archivador',
     'ver:planificacion','ver:calendario','ver:personal','ver:documentos','ver:no-conforme','ver:historial',
     'ver:reportes','ver:base-historica','ver:prediccion','ver:asistente','ver:ajustes',
     'personal:autorizar','proyectos:editar','planes:gestionar','actividades:publicar','disenos:crear','disenos:eliminar',
     'resultados:registrar','roturas:registrar','roturas:eliminar','informes:aprobar','tnc:cerrar','tnc:reportar','inicio:equipo',
     'componentes:editar','rr:editar','evidencias:subir','datos:exportar'],
-  tecnico: ['ver:inicio','ver:proyectos','ver:disenos','ver:roturas','ver:reporte-rr','ver:etiquetas','ver:componentes','ver:archivador',
+  tecnico: ['ver:inicio','ver:proyectos','ver:disenos','ver:roturas','ver:reporte-rr','ver:etiquetas','ver:thermocrete','ver:equipos','ver:componentes','ver:archivador',
     'ver:planificacion','ver:calendario','ver:personal','ver:documentos','ver:no-conforme','ver:asistente','ver:ajustes',
     'disenos:crear','resultados:registrar','roturas:registrar','tnc:reportar','componentes:editar','rr:editar','evidencias:subir']
 };
@@ -126,6 +128,13 @@ if(!permisosPorRol || load('sid_roles_version', 1) < PERMISOS_VERSION){
   save('sid_roles_version', PERMISOS_VERSION);
 }
 permisosPorRol.admin = TODOS_LOS_PERMISOS.slice(); // el administrador siempre conserva todo
+/* Secciones nuevas: quien ya veía la sección de origen también ve la nueva */
+[['ver:disenos', 'ver:thermocrete'], ['ver:personal', 'ver:equipos']].forEach(function(par){
+  ['lider', 'tecnico'].forEach(function(rol){
+    var l = permisosPorRol[rol] || [];
+    if(l.indexOf(par[0]) > -1 && l.indexOf(par[1]) === -1){ l.push(par[1]); permisosPorRol[rol] = l; save('sid_roles_permisos', permisosPorRol); }
+  });
+});
 function savePermisosPorRol(){ save('sid_roles_permisos', permisosPorRol); }
 /* Con servidor: las acciones las define el servidor (permisos_rol); la visibilidad de secciones sigue la tabla local */
 function aplicarPermisosServidor(filas){

@@ -172,6 +172,7 @@ document.getElementById('tb-crear-menu').addEventListener('click', function(e){
   else if(q === 'plan'){ if(exigir('planes:gestionar')){ planVista = 'plan'; planEd = nuevoPlan(proyectoFlujo); planSelId = planEd.id; showPanel('planificacion'); } }
   else if(q === 'actividad'){ if(exigir('actividades:publicar')){ planVista = 'actividades'; showPanel('planificacion'); abrirActividad(null); } }
   else if(q === 'poza') abrirRegistroPoza();
+  else if(q === 'thermo') abrirImportarThermo('');
 });
 
 /* ================= Reporte RR: ver solo los gráficos ================= */

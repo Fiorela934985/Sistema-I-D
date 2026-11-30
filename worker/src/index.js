@@ -4,7 +4,7 @@
    · nada se borra: los registros se anulan o desactivan con motivo;
    · toda edición exige motivo y queda en historial_cambios con el valor anterior y el nuevo. */
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const PBKDF2_ITERACIONES = 100000;
 const SESION_HORAS = 12;
 
@@ -469,14 +469,15 @@ const COLECCIONES = {
   correos: ['actividades:publicar', 'disenos:crear', 'resultados:registrar', 'roturas:registrar'],
   semanas: ['actividades:publicar'],
   poza: ['resultados:registrar', 'roturas:registrar'],
-  documentos: ['informes:aprobar', 'config:laboratorio']
+  documentos: ['informes:aprobar', 'config:laboratorio'],
+  thermocrete: ['resultados:registrar']
 };
 const sesion_esTecnico = (s) => s && s.rol !== 'admin' && !s.permisos.includes('actividades:publicar');
 function exigirAlguno(sesion, permisos) {
   if (!sesion) falla(401, 'Sesión vencida o inválida');
   if (sesion.rol !== 'admin' && !permisos.some((p) => sesion.permisos.includes(p))) falla(403, 'Tu rol no tiene permiso para esta acción');
 }
-const MODULO_COLECCION = { disenos: 'Diseño', roturas: 'Rotura', lotes: 'Lote de agregado', informes: 'Informes', tnc: 'Trabajo no conforme', contadores: 'Códigos', planes: 'Planificación', actividades: 'Actividades', correos: 'Correos', semanas: 'Actividades', poza: 'Poza de curado', documentos: 'Documentos' };
+const MODULO_COLECCION = { disenos: 'Diseño', roturas: 'Rotura', lotes: 'Lote de agregado', informes: 'Informes', tnc: 'Trabajo no conforme', contadores: 'Códigos', planes: 'Planificación', actividades: 'Actividades', correos: 'Correos', semanas: 'Actividades', poza: 'Poza de curado', documentos: 'Documentos', thermocrete: 'Thermocrete' };
 
 ruta('GET', '/api/registros', async (req, env, s) => {
   exigir(s);
