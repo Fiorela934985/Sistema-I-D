@@ -169,18 +169,15 @@ chipsFaltaHtml = function(d){
     (pend.some(function(p){ return p.est === 'atr'; }) ? '<em class="atr">Atrasado</em>' : pend.length ? '<em>' + esc(pend[0].l) + '</em>' : '<em class="ok">Completo</em>') + '</span>';
 };
 
-/* ---------- filtros de los Formatos: búsqueda y proyecto a la vista; el resto en una ventana "Filtros" ---------- */
+/* ---------- filtros de los Formatos: todos a la vista en una sola barra (sin ventanas ocultas) ---------- */
 filtrosFormatoHtml = function(pre){
   return '<div class="fmt-filtros ff-compacto" data-fmt="' + pre + '">' +
     '<div class="ff-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" data-ff="codigo" placeholder="Buscar código o nombre"></div>' +
     '<select data-ff="proyecto">' + opcionesProyectosHtml('') + '</select>' +
-    '<div class="ff-mas"><button type="button" class="ff-btn" data-ff-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros<b class="ff-n"></b></button>' +
-      '<div class="ff-pop">' +
-        '<label>Iteración<select data-ff="iteracion">' + opcionesIteracionesHtml('', '') + '</select></label>' +
-        '<label>Responsable<select data-ff="responsable"><option value="">Todos</option>' + usuariosActivos().map(function(u){ return '<option value="' + esc(u.id) + '">' + esc(u.nombre || u.usuario) + '</option>'; }).join('') + '</select></label>' +
-        '<div class="ff-fechas"><label>Desde<input type="date" data-ff="desde"></label><label>Hasta<input type="date" data-ff="hasta"></label></div>' +
-        '<div class="ff-pie"><button type="button" class="btn-link" data-ff-limpiar>Limpiar</button></div>' +
-      '</div></div>' +
+    '<select data-ff="iteracion">' + opcionesIteracionesHtml('', '') + '</select>' +
+    '<select data-ff="responsable"><option value="">Todos los responsables</option>' + usuariosActivos().map(function(u){ return '<option value="' + esc(u.id) + '">' + esc(u.nombre || u.usuario) + '</option>'; }).join('') + '</select>' +
+    '<label class="ff-fecha">Desde<input type="date" data-ff="desde"></label><label class="ff-fecha">Hasta<input type="date" data-ff="hasta"></label>' +
+    '<button type="button" class="ff-limpiar" data-ff-limpiar>Limpiar</button>' +
   '</div>';
 };
 function contarFiltrosOcultos(bar){

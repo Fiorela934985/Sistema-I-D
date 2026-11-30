@@ -32,6 +32,12 @@ function espIcono(t){
   if(/importar/.test(n)) return 'subir';
   return 'mas';
 }
+function icoNuevo(t){
+  var n = normalizar(t);
+  var m = [[/diseno/, 'disenos'], [/proyecto/, 'proyectos'], [/actividad/, 'actividades'], [/importar|ensayo de thermo/, 'subir'], [/rr|informe/, 'informe'], [/documento/, 'docs'], [/usuario/, 'usuarios'], [/plan/, 'plan'], [/reportar/, 'tnc'], [/ensayo/, 'metodos'], [/conversacion/, 'asistente']];
+  for(var i = 0; i < m.length; i++) if(m[i][0].test(n)) return m[i][1];
+  return 'mas';
+}
 function espPanel(){ return document.querySelector('.panel.active'); }
 function espVistas(){
   var p = espPanel(); if(!p) return [];
@@ -61,10 +67,11 @@ function gruposEspejo(herramientas){
     })});
   });
   var acc = espAcciones().filter(function(el){ return yaEstan.indexOf(normalizar(espTexto(el))) === -1; });
-  if(acc.length) out.push({g:'Acciones', items:acc.map(function(el, j){
-    var t = espTexto(el);
-    return {at:'data-esp="a:' + espAcciones().indexOf(el) + '"' + (el.disabled ? ' disabled' : ''), ico:ICO[espIcono(t)], l:t};
-  })});
+  var esNuevo = function(el){ return /^(\+|nuevo|nueva|importar|reportar|registro)/i.test((el.textContent || '').trim()) || /^(\+ )?actividad$/i.test(espTexto(el)); };
+  var item = function(el){ var t = espTexto(el); return {at:'data-esp="a:' + espAcciones().indexOf(el) + '"' + (el.disabled ? ' disabled' : ''), ico:ICO[esNuevo(el) ? icoNuevo(t) : espIcono(t)], l:t, mas:esNuevo(el)}; };
+  var nuevos = acc.filter(esNuevo), otras = acc.filter(function(el){ return !esNuevo(el); });
+  if(nuevos.length) out.push({g:'Nuevo', items:nuevos.map(item), cls:'rb-acc'});
+  if(otras.length) out.push({g:'Acciones', items:otras.map(item)});
   return out;
 }
 document.addEventListener('click', function(e){
@@ -106,7 +113,7 @@ renderModbar = function(){
   ordenarCabeceras();
   var extra = gruposEspejo(herr);
   if(!extra.length) return;
-  var html = extra.map(function(g){ return rbGrupo(g.g, g.items, g.g === 'Acciones' ? 'rb-esp-acc' : 'rb-esp-vista'); }).join('');
+  var html = extra.map(function(g){ return rbGrupo(g.g, g.items, g.cls || (g.g === 'Acciones' ? 'rb-esp-acc' : 'rb-esp-vista')); }).join('');
   var ancla = bar.querySelector('.rb-acc');
   if(ancla) ancla.insertAdjacentHTML('beforebegin', html); else bar.querySelector('.rb-cinta').insertAdjacentHTML('beforeend', html);
 };
@@ -126,13 +133,10 @@ function ordenarCabeceras(){
 PANEL_HOOKS.componentes = function(){ if(typeof renderComponentesPanel === 'function') renderComponentesPanel(); };
 
 /* Planificación: el Resumen muestra el plan; los correos tienen su propia sección */
-(function(){
-  var h = HUBS.filter(function(x){ return x.id === 'proyectos'; })[0];
-  var i = h.tabs.findIndex(function(t){ return t.p === 'calendario'; });
-  h.tabs.splice(i + 1, 0, {l:'Correos', p:'planificacion', v:'correos', ico:'correo', g:'Planificación', iso:'7.1', isoT:'Comunicación con el personal'});
-})();
+if(typeof planVista !== 'undefined' && planVista === 'hub') planVista = 'plan';
 var _mostrarVistaPlanOrden = mostrarVistaPlan;
 mostrarVistaPlan = function(v){
+  if(v === 'hub') v = 'plan';
   var correos = v === 'correos';
   _mostrarVistaPlanOrden(correos ? 'hub' : v);
   if(correos) planVista = 'correos';

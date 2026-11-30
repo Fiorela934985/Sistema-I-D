@@ -90,10 +90,10 @@ renderMiSemana = function(){
   cont.innerHTML = '<div class="me">' +
     '<div class="me-hola"><div><h2>' + esc(saludo) + '</h2><span>' + fecha + ' · ' + (esEquipo() ? 'todo el equipo' : 'mi espacio') + '</span></div>' +
       '<div class="me-resumen">' +
-        '<button class="me-k" data-ms-kpi="roturas"><b>' + rHoy.length + '</b><span>Roturas hoy</span></button>' +
-        '<button class="me-k' + (rAtr.length ? ' rojo' : '') + '" data-ms-kpi="roturas"><b>' + rAtr.length + '</b><span>Atrasadas</span></button>' +
-        '<button class="me-k" data-ms-kpi="disenos"><b>' + dCont.length + '</b><span>Diseños abiertos</span></button>' +
-        '<button class="me-k ' + (lh ? (enRango(lh.temp) ? 'verde' : 'rojo') : 'ambar') + '" data-ms-kpi="poza"><b>' + (lh ? lh.temp + '°' : '—') + '</b><span>Poza hoy</span></button>' +
+        '<div class="me-k"><b>' + rHoy.length + '</b><span>Roturas hoy</span></div>' +
+        '<div class="me-k' + (rAtr.length ? ' rojo' : '') + '"><b>' + rAtr.length + '</b><span>Atrasadas</span></div>' +
+        '<div class="me-k"><b>' + dCont.length + '</b><span>Diseños abiertos</span></div>' +
+        '<div class="me-k ' + (lh ? (enRango(lh.temp) ? 'verde' : 'rojo') : 'ambar') + '"><b>' + (lh ? lh.temp + '°' : '—') + '</b><span>Poza hoy</span></div>' +
       '</div></div>' +
     '<div class="me-grid">' +
       '<section class="me-card me-hoy"><div class="me-card-cab"><h3>' + (esEquipo() ? 'Pendientes del equipo' : 'Lo mío') + '</h3><span class="me-sub">' + total + ' por atender</span></div>' +

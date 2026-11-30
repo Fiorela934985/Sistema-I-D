@@ -43,56 +43,56 @@ var ICO = {
   ajustes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 
-/* Módulos en el orden del proceso del laboratorio; cada pestaña indica su cláusula de la norma */
+/* Menú principal del prompt maestro (sección 4), en el orden del proceso del laboratorio.
+   Una sola regla: cada cosa tiene un solo lugar. Lo que se crea, se crea en la cinta de la pantalla donde vive. */
 var HUBS = [
-  {id:'inicio', l:'Inicio', ico:'inicio', acc:[{l:'Lectura de poza', fn:'poza', ico:'thermo', perm:'resultados:registrar'}, {l:'Nuevo diseño', crear:'diseno', ico:'disenos', perm:'disenos:crear'}, {l:'Registrar rotura', crear:'rotura', ico:'roturas', perm:'roturas:registrar'}, {l:'Actividad', crear:'actividad', ico:'actividades', perm:'actividades:publicar'}],
+  {id:'inicio', l:'Inicio', ico:'inicio', acc:[{l:'Lectura de poza', fn:'poza', ico:'thermo', perm:'resultados:registrar'}],
     extra:[{g:'Semana', items:[{l:'Anterior', fn:'semAnt', ico:'izq'}, {l:'Esta semana', fn:'semHoy', ico:'calendario'}, {l:'Siguiente', fn:'semSig', ico:'der'}]}], tabs:[
-    {l:'Mi espacio', p:'inicio', v:'mio', ico:'yo', g:'Vista'},
-    {l:'Mi equipo', p:'inicio', v:'equipo', ico:'usuarios', g:'Vista'}]},
-  {id:'proyectos', l:'Proyectos', sec:'Laboratorio', ico:'proyectos', acc:[{l:'Nuevo proyecto', crear:'proyecto', ico:'proyectos', perm:'proyectos:editar'}, {l:'Actividad', crear:'actividad', ico:'actividades', perm:'actividades:publicar'}], tabs:[
-    {l:'Proyectos', p:'proyectos', ico:'proyectos', g:'Proyecto', iso:'7.1', isoT:'Revisión de solicitudes'},
-    {l:'Resumen', p:'planificacion', v:'hub', ico:'resumen', g:'Planificación', iso:'7.1', isoT:'Planificación del trabajo'},
+    {l:'Mío', p:'inicio', v:'mio', ico:'yo', g:'Mi semana'},
+    {l:'Todo el equipo', p:'inicio', v:'equipo', ico:'usuarios', g:'Mi semana'}]},
+  {id:'proyectos', l:'Proyectos', ico:'proyectos', tabs:[
+    {l:'Proyectos', p:'proyectos', ico:'proyectos', g:'Proyectos', iso:'7.1', isoT:'Revisión de solicitudes, ofertas y contratos'}]},
+  {id:'formatos', l:'Formatos', ico:'disenos', tabs:[
+    {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', iso:'7.5', isoT:'Registros técnicos · D-CC-F-148'},
+    {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', iso:'7.2', isoT:'Selección, verificación y validación de métodos'},
+    {l:'Thermocrete', p:'thermocrete', ico:'thermo', g:'Estado fresco', iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
+    {l:'Roturas', p:'roturas', ico:'roturas', g:'Estado endurecido', badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
+    {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', g:'Resultados', iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
+    {l:'Informes RR', p:'reporte-rr', v:'informes', ico:'informe', g:'Resultados', iso:'7.8', isoT:'Informe de resultados'},
+    {l:'Etiquetas', p:'etiquetas', ico:'etiquetas', g:'Muestras', iso:'7.4', isoT:'Manipulación de los ítems de ensayo'}]},
+  {id:'planificacion', l:'Planificación', ico:'calendario', tabs:[
     {l:'Plan de trabajo', p:'planificacion', v:'plan', ico:'plan', g:'Planificación', iso:'7.1', isoT:'Planificación del trabajo'},
-    {l:'Actividades', p:'planificacion', v:'actividades', ico:'actividades', g:'Planificación', iso:'6.2', isoT:'Asignación del personal'},
-    {l:'Calendario', p:'calendario', ico:'calendario', g:'Planificación'}]},
-  {id:'ensayos', l:'Ensayos', ico:'ensayos', acc:[{l:'Nuevo diseño', crear:'diseno', ico:'disenos', perm:'disenos:crear'}, {l:'Importar curva', crear:'thermo', ico:'thermo', perm:'resultados:registrar'}, {l:'Registrar rotura', crear:'rotura', ico:'roturas', perm:'roturas:registrar'}], tabs:[
-    {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', req:['diseno'], iso:'7.5', isoT:'Registros técnicos'},
-    {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', req:['fresco', 'elaboracion'], iso:'7.2', isoT:'Métodos de ensayo'},
-    {l:'Thermocrete', p:'thermocrete', ico:'thermo', g:'Estado fresco', req:['fresco'], iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
-    {l:'Roturas', p:'roturas', ico:'roturas', g:'Estado endurecido', req:['endurecido'], badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
-    {l:'Etiquetas', p:'etiquetas', ico:'etiquetas', g:'Muestras', req:['elaboracion', 'endurecido'], iso:'7.4', isoT:'Manipulación de los ítems de ensayo'}]},
-  {id:'resultados', l:'Resultados', ico:'resultados', tabs:[
-    {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', g:'Resultados', req:['endurecido'], iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
-    {l:'Informes', p:'reporte-rr', v:'informes', ico:'informe', g:'Informe', iso:'7.8', isoT:'Informe de resultados'}]},
-  {id:'calidad', l:'Calidad', sec:'Sistema de gestión', ico:'calidad', tabs:[
-    {l:'No conforme', p:'no-conforme', ico:'tnc', g:'Control', iso:'7.10', isoT:'Trabajo no conforme'},
-    {l:'Documentos', p:'documentos', ico:'docs', g:'Documentación', iso:'8.3', isoT:'Control de documentos'},
-    {l:'Trazabilidad', p:'historial', ico:'traza', g:'Documentación', iso:'8.4', isoT:'Control de registros'}]},
+    {l:'Asignar actividades', p:'planificacion', v:'actividades', ico:'actividades', g:'Planificación', iso:'6.2', isoT:'Asignación del personal'},
+    {l:'Calendario', p:'calendario', ico:'calendario', g:'Planificación'},
+    {l:'Correos', p:'planificacion', v:'correos', ico:'correo', g:'Notificaciones'}]},
   {id:'recursos', l:'Recursos', ico:'recursos', tabs:[
     {l:'Personal', p:'personal', ico:'personal', g:'Personal', iso:'6.2', isoT:'Personal'},
-    {l:'Equipos', p:'equipos', v:'equipos', ico:'equipos', g:'Equipamiento', iso:'6.4', isoT:'Equipamiento'},
-    {l:'Insumos', p:'equipos', v:'materiales', ico:'insumos', g:'Equipamiento', iso:'6.6', isoT:'Productos suministrados externamente'},
-    {l:'Materiales', p:'componentes', ico:'mezcla', g:'Catálogos'}]},
-  {id:'analisis', l:'Análisis', sec:'Mejora', ico:'analisis', tabs:[
-    {l:'Indicadores', p:'reportes', ico:'indicadores', g:'Seguimiento', iso:'8.9', isoT:'Revisión por la dirección'},
-    {l:'Base histórica', p:'base-historica', ico:'base', g:'Seguimiento'},
+    {l:'Equipos', p:'equipos', v:'equipos', ico:'equipos', g:'Inventario', iso:'6.4', isoT:'Equipamiento'},
+    {l:'Insumos', p:'equipos', v:'materiales', ico:'insumos', g:'Inventario', iso:'6.6', isoT:'Productos suministrados externamente'},
+    {l:'Materiales de diseño', p:'componentes', ico:'mezcla', g:'Calculadora'}]},
+  {id:'calidad', l:'Calidad', ico:'calidad', tabs:[
+    {l:'Documentos', p:'documentos', ico:'docs', g:'Calidad', iso:'8.3', isoT:'Control de documentos'},
+    {l:'Trabajo no conforme', p:'no-conforme', ico:'tnc', g:'Calidad', iso:'7.10', isoT:'Trabajo no conforme'},
+    {l:'Historial de cambios', p:'historial', ico:'traza', g:'Calidad', iso:'8.4', isoT:'Control de registros'}]},
+  {id:'inteligencia', l:'Inteligencia', ico:'analisis', tabs:[
+    {l:'Indicadores', p:'reportes', ico:'indicadores', g:'Inteligencia', iso:'8.9', isoT:'Revisión por la dirección'},
+    {l:'Base histórica', p:'base-historica', ico:'base', g:'Inteligencia'},
     {l:'Predicción', p:'prediccion', ico:'prediccion', g:'Inteligencia'},
-    {l:'Asistente', p:'asistente', ico:'asistente', g:'Inteligencia'}]},
-  {id:'admin', l:'Administración', sec:'Configuración', ico:'admin', tabs:[
-    {l:'Usuarios y roles', p:'usuarios', ico:'usuarios', g:'Acceso', iso:'6.2', isoT:'Autorizaciones del personal'},
-    {l:'Ensayos y métodos', p:'ensayos-metodos', ico:'metodos', g:'Métodos', iso:'7.2', isoT:'Selección y validación de métodos'},
-    {l:'Ajustes', p:'ajustes', ico:'ajustes', g:'Sistema'}]}
+    {l:'Asistente I+D', p:'asistente', ico:'asistente', g:'Inteligencia'}]},
+  {id:'admin', l:'Administración', ico:'admin', tabs:[
+    {l:'Usuarios y roles', p:'usuarios', ico:'usuarios', g:'Administración', iso:'6.2', isoT:'Autorizaciones del personal'},
+    {l:'Ensayos y métodos', p:'ensayos-metodos', ico:'metodos', g:'Administración', iso:'7.2', isoT:'Selección y validación de métodos'},
+    {l:'Ajustes', p:'ajustes', ico:'ajustes', g:'Administración'}]}
 ];
 var HUB_EXTRA = {archivador:'proyectos'};
 var hubUltima = load('sid_hub_ultima', {});
 
-/* Con un proyecto activo, la cinta muestra solo lo que se eligió hacer en ese proyecto (sus etapas de ensayo) */
-function fichaActiva(){ return typeof proyectoFlujo !== 'undefined' && proyectoFlujo && typeof fichaDeProyecto === 'function' ? fichaDeProyecto(proyectoFlujo) : null; }
-function etapasActivas(){ var f = fichaActiva(); return f && (f.ensayos || []).length ? etapasDelChecklist(f) : null; }
+/* Sin proyecto activo global: cada proyecto se trabaja en su propio espacio (Proyectos › abrir) */
+function fichaActiva(){ return null; }
+function etapasActivas(){ return null; }
 function tabPermitida(t){
   if(usuarioActual && !can('ver:' + t.p)) return false;
-  var et = t.req ? etapasActivas() : null;
-  return !et || t.req.some(function(x){ return et[x]; });
+  return true;
 }
 function vistaDePanel(p){
   if(p === 'planificacion') return typeof planVista !== 'undefined' ? planVista : 'hub';
@@ -341,17 +341,6 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'Enter' && e.target.id === 'ps-q'){ var op = document.querySelector('#ps-pop [data-ps]'); if(op) op.click(); }
 });
 
-/* Con proyecto activo, los formatos se filtran a ese proyecto sin pedirlo */
-if(typeof leerFiltros === 'function'){
-  var _leerFiltrosNav = leerFiltros;
-  leerFiltros = function(pre){ var f = _leerFiltrosNav(pre); if(!f.proyecto && proyectoFlujo) f.proyecto = proyectoFlujo; return f; };
-}
-/* Al entrar a Proyectos con un proyecto activo se abre su espacio de trabajo */
-var _irATabBase = irATab;
-irATab = function(t){
-  _irATabBase(t);
-  if(t.p === 'proyectos' && proyectoFlujo && typeof expedienteProyecto !== 'undefined' && !expedienteProyecto) abrirExpediente(proyectoFlujo, 'resumen');
-};
 
 /* Cada cambio de pantalla, sub-sección o vista actualiza la barra y la cinta */
 ['showPanel', 'showSubTab', 'mostrarVistaPlan', 'mostrarVistaRR', 'aplicarPermisos'].forEach(function(n){
@@ -370,9 +359,6 @@ abrirExpediente = function(n, t){ _abrirExpNav(n, t); renderProyectoSel(); rende
   var bar = document.querySelector('.topbar');
   document.getElementById('tb-menu').insertAdjacentHTML('afterend',
     '<div class="tb-marca"><img src="assets/logo-nexus.png" alt=""><span>Sistema <b>I+D</b></span></div><nav class="mod-tabs" id="mod-tabs" aria-label="Módulos"></nav>');
-  document.getElementById('tb-search').insertAdjacentHTML('beforebegin',
-    '<div class="ps-wrap" id="ps-wrap"><button class="ps-btn" id="ps-btn" type="button"></button><div class="ps-pop" id="ps-pop">' +
-      '<div class="ps-buscar"><input type="search" id="ps-q" placeholder="Buscar proyecto" autocomplete="off"></div><div class="ps-lista"></div></div></div>');
   var user = bar.querySelector('.tb-user');
   if(user){
     var w = document.createElement('div');
