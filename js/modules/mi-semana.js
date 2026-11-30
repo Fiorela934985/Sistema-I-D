@@ -209,7 +209,7 @@ function anularLecturaPoza(id){
     savePoza();
     registrarHistorial('Anuló', 'Poza de curado', isoToDMY(l.fecha) + ' ' + (l.hora || '') + ' · ' + l.temp + ' °C', {ref:l.id, antes:{anulada:false}, despues:{anulada:true}, motivo:m});
     toast('Lectura anulada');
-    renderPozaDetalle();
+    if(document.getElementById('poza-detalle-body')) renderPozaDetalle();
     renderMiSemana();
   });
 }
@@ -317,7 +317,7 @@ function accionMs(e){
   if(acc === 'rotura'){ cerrarModal('ms-dia-modal'); if(exigir('roturas:registrar')){ showPanel('roturas'); openRoturaCargaModal(b.dataset.id); } }
   else if(acc === 'flujo'){ var d = disenoPorCodigo(b.dataset.codigo); if(d) abrirFlujoDiseno(d); }
   else if(acc === 'poza-registrar'){ e.stopPropagation(); abrirRegistroPoza(); }
-  else if(acc === 'poza'){ abrirPozaDetalle(); }
+  else if(acc === 'poza'){ abrirPozaVivo(); }
   else if(acc === 'tablero'){ planVista = 'actividades'; semanaTablero = msLunes; showPanel('planificacion'); }
   return true;
 }

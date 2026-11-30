@@ -71,15 +71,17 @@ function meKpi(ico, tono, etiqueta, valor, unidad, sub){
   return '<div class="me-kpi"><span class="me-kpi-i ' + tono + '">' + svgIco(ICO[ico]) + '</span><div class="me-kpi-t"><span>' + esc(etiqueta) + '</span>' +
     '<b>' + valor + (unidad ? '<small>' + esc(unidad) + '</small>' : '') + '</b>' + (sub ? '<em class="' + (sub.tono || '') + '">' + esc(sub.t) + '</em>' : '') + '</div></div>';
 }
-function meIlustracion(){
-  return '<svg class="me-ilus" viewBox="0 0 260 150" aria-hidden="true">' +
+function meIlustracion(lh){
+  var t = lh ? fmt(Number(lh.temp), 1) + ' °C' : '— °C', c = lh ? (enRango(lh.temp) ? '#3f9d36' : '#d64545') : '#8a9aa3';
+  return '<button class="me-ilus-btn" data-poza-vivo data-tip="Poza de curado en vivo"><svg class="me-ilus" viewBox="0 0 260 150" aria-hidden="true">' +
     '<ellipse cx="132" cy="138" rx="118" ry="8" fill="#dbeef6"/>' +
     '<g><rect x="40" y="58" width="44" height="78" rx="6" fill="#cfe3ec"/><ellipse cx="62" cy="58" rx="22" ry="7" fill="#e6f1f6"/><rect x="40" y="96" width="44" height="40" fill="#bcd6e2" rx="0"/><ellipse cx="62" cy="136" rx="22" ry="7" fill="#bcd6e2"/></g>' +
     '<g><rect x="94" y="78" width="40" height="58" rx="6" fill="#d8e8ef"/><ellipse cx="114" cy="78" rx="20" ry="6" fill="#edf5f8"/><ellipse cx="114" cy="136" rx="20" ry="6" fill="#c5dce6"/></g>' +
     '<g><rect x="156" y="26" width="86" height="64" rx="10" fill="#fff" stroke="#cfe3ec"/><path d="M168 76l16-16 12 8 16-22 18 10" fill="none" stroke="#0a8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<circle cx="184" cy="60" r="4" fill="#3f9d36"/><circle cx="212" cy="46" r="4" fill="#3f9d36"/><path d="M168 40h28" stroke="#cfe3ec" stroke-width="4" stroke-linecap="round"/></g>' +
-    '<g><rect x="196" y="98" width="12" height="36" rx="6" fill="#fff" stroke="#9cc9da"/><circle cx="202" cy="134" r="9" fill="#3f9d36"/><rect x="199" y="108" width="6" height="26" rx="3" fill="#3f9d36"/></g>' +
-    '</svg>';
+    '<g><rect x="196" y="98" width="12" height="36" rx="6" fill="#fff" stroke="#9cc9da"/><circle cx="202" cy="134" r="9" fill="' + c + '"/><rect x="199" y="108" width="6" height="26" rx="3" fill="' + c + '"/></g>' +
+    '<g><rect x="136" y="100" width="58" height="28" rx="14" fill="#fff" stroke="' + c + '" stroke-width="1.8"/><text x="165" y="119" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="' + c + '">' + t + '</text></g>' +
+    '</svg><span class="me-ilus-vivo"><i></i>Poza en vivo</span></button>';
 }
 /* Roturas pendientes de las próximas 6 semanas (barras) */
 function meRoturasSemanas(){
@@ -152,7 +154,7 @@ function mePozaClima(){
   var icoMal = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>';
   var icoSin = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/></svg>';
   var est = lh ? (enRango(lh.temp) ? 'ok' : 'mal') : 'sin';
-  return '<section class="me-card pz" data-ms-acc="poza" data-tip="Registrar lectura de la poza">' +
+  return '<section class="me-card pz" data-poza-vivo data-tip="Poza de curado en vivo">' +
     '<div class="pz-cab"><span>Poza de curado</span><em>' + min + '–' + max + ' °C</em></div>' +
     '<div class="pz-hoy"><span class="pz-ico ' + est + '">' + svgIco(ICO.thermo) + '</span><b class="' + est + '">' + (lh ? fmt(Number(lh.temp), 1) : '—') + '<small>°C</small></b>' +
       '<span class="pz-est"><b class="' + est + '">' + (lh ? (enRango(lh.temp) ? 'En rango' : 'Fuera de rango') : 'Sin lectura') + '</b><small>' + (lh ? 'Hoy ' + esc(lh.hora || '') : 'Hoy') + '</small></span></div>' +
@@ -202,7 +204,7 @@ renderMiSemana = function(){
   cont.innerHTML = '<div class="me2">' +
     '<div class="me-main">' +
       '<section class="me-hero"><div class="me-hero-t"><h2>' + esc(saludo) + '</h2>' +
-        '<div class="me-hero-chips"><span>' + svgIco(ICO.calendario) + esc(fecha) + '</span></div></div>' + meIlustracion() + '</section>' +
+        '<div class="me-hero-chips"><span>' + svgIco(ICO.calendario) + esc(fecha) + '</span></div></div>' + meIlustracion(lh) + '</section>' +
       '<div class="me-kpis">' +
         meKpi('roturas', 'celeste', 'Roturas hoy', rHoy.length, '', {t:rots.length + ' esta semana'}) +
         meKpi('tnc', rAtr.length ? 'rojo' : 'gris', 'Atrasadas', rAtr.length, '', {t:rAtr.length ? 'por registrar' : 'al día', tono:rAtr.length ? 'rojo' : 'verde'}) +
@@ -244,3 +246,134 @@ document.addEventListener('click', function(e){
   var sem = e.target.closest('[data-ms-sem]');
   if(sem){ msLunes = sem.dataset.msSem; msMes = msLunes.slice(0, 7); renderMiSemana(); }
 });
+
+/* ================= POZA EN VIVO: gráfica que corre con la hora, probetas que siguen curando ================= */
+if(typeof Chart !== 'undefined'){ Chart.defaults.font.family = 'Arial, Helvetica, sans-serif'; }
+var pvRango = 7, pvChart = null, pvReloj = null, pvFirma = '';
+function pvTs(l){ return new Date(l.fecha + 'T' + (l.hora || '12:00') + ':00').getTime(); }
+function pvLecturas(){
+  var desde = Date.now() - pvRango * 864e5;
+  return lecturasPoza.filter(function(l){ return !l.anulada && isFinite(Number(l.temp)) && pvTs(l) >= desde; }).sort(function(a, b){ return pvTs(a) - pvTs(b); });
+}
+function pvUltima(){ return lecturasPoza.filter(function(l){ return !l.anulada; }).sort(function(a, b){ return pvTs(b) - pvTs(a); })[0] || null; }
+function pvProbetas(){
+  var hoy = todayISO(), por = {};
+  roturaCargas.forEach(function(c){
+    if(c.anulada || !c.codigo || c.estado !== 'pendiente' || !c.fechaElaboracion || c.fechaElaboracion > hoy) return;
+    var p = por[c.codigo] || (por[c.codigo] = {codigo:c.codigo, proyecto:c.proyecto || '', elab:c.fechaElaboracion, prox:c.fechaEnsayo, edad:c.dia});
+    if(c.fechaEnsayo && (!p.prox || c.fechaEnsayo < p.prox)){ p.prox = c.fechaEnsayo; p.edad = c.dia; }
+  });
+  return Object.keys(por).map(function(k){ return por[k]; }).sort(function(a, b){ return (a.prox || '').localeCompare(b.prox || ''); });
+}
+function pvHace(ts){
+  var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if(m < 60) return 'hace ' + m + ' min';
+  var h = Math.round(m / 60);
+  return h < 48 ? 'hace ' + h + ' h' : 'hace ' + Math.round(h / 24) + ' días';
+}
+function abrirPozaVivo(){
+  if(!document.getElementById('poza-vivo')){
+    document.body.insertAdjacentHTML('beforeend', '<div id="poza-vivo" class="sid-modal"><div class="modal-card wide pv-card"><div class="modal-header"><h3>Poza de curado <span class="pv-vivo"><i></i>En vivo</span></h3><span class="pv-reloj" id="pv-reloj"></span><button class="modal-close" data-close="poza-vivo">×</button></div><div class="modal-body" id="pv-cuerpo"></div></div></div>');
+    document.getElementById('poza-vivo').addEventListener('click', function(e){
+      var r = e.target.closest('[data-pv-rango]');
+      if(r){ pvRango = Number(r.dataset.pvRango); renderPozaVivo(); return; }
+      if(e.target.closest('[data-pv="registrar"]')){ abrirRegistroPoza(); return; }
+      if(e.target.closest('[data-pv="excel"]')){ pozaRango = Math.max(pvRango, 7); exportarPoza(); return; }
+      if(e.target.closest('[data-pv="auditoria"]')){ cerrarModal('poza-vivo'); irAuditoriaPoza(); return; }
+    });
+  }
+  renderPozaVivo();
+  abrirModal('poza-vivo');
+  clearInterval(pvReloj);
+  pvReloj = setInterval(tickPozaVivo, 1000);
+  tickPozaVivo();
+}
+function irAuditoriaPoza(){
+  var t = HUBS.map(function(h){ return h.tabs; }).reduce(function(a, b){ return a.concat(b); }, []).filter(function(x){ return x.p === 'historial'; })[0];
+  if(t) irATab(t);
+  setTimeout(function(){ var s = document.getElementById('his-entidad'); if(s){ if(!Array.prototype.some.call(s.options, function(o){ return o.value === 'Poza de curado'; })) s.insertAdjacentHTML('beforeend', '<option>Poza de curado</option>'); s.value = 'Poza de curado'; s.dispatchEvent(new Event('change')); } }, 150);
+}
+function renderPozaVivo(){
+  var min = Number(Lab.configNum('poza_min')), max = Number(Lab.configNum('poza_max'));
+  var ul = pvUltima(), est = ul ? (enRango(ul.temp) ? 'ok' : 'mal') : 'sin';
+  var lect = pvLecturas(), temps = lect.map(function(l){ return Number(l.temp); });
+  var fuera = lect.filter(function(l){ return !enRango(l.temp); }).length;
+  var prob = pvProbetas(), hoy = todayISO();
+  document.getElementById('pv-cuerpo').innerHTML =
+    '<div class="pv-top">' +
+      '<div class="pv-ahora"><span class="pz-ico ' + est + '">' + svgIco(ICO.thermo) + '</span><b class="' + est + '">' + (ul ? fmt(Number(ul.temp), 1) : '—') + '<small>°C</small></b>' +
+        '<span class="pv-est"><b class="' + est + '">' + (ul ? (enRango(ul.temp) ? 'En rango' : 'Fuera de rango') : 'Sin lecturas') + '</b><small id="pv-hace">' + (ul ? 'Última lectura ' + pvHace(pvTs(ul)) : '') + '</small></span></div>' +
+      '<div class="pv-kpis"><span><small>Rango</small><b>' + min + '–' + max + ' °C</b></span>' +
+        (temps.length ? '<span><small>Mín</small><b>' + fmt(Math.min.apply(null, temps), 1) + '°</b></span><span><small>Máx</small><b>' + fmt(Math.max.apply(null, temps), 1) + '°</b></span><span><small>Promedio</small><b>' + fmt(promedio(temps), 1) + '°</b></span>' : '') +
+        '<span class="' + (fuera ? 'mal' : '') + '"><small>Fuera de rango</small><b>' + fuera + '</b></span></div>' +
+      '<div class="pv-acc"><button class="eh-btn eh-pri" data-pv="registrar" data-perm="resultados:registrar">' + svgIco(ICO.mas) + '<span>Registrar lectura</span></button>' +
+        '<button class="eh-btn eh-sec" data-pv="auditoria">' + svgIco(ICO.traza) + '<span>Auditoría</span></button>' +
+        '<button class="eh-btn eh-sec" data-pv="excel" data-perm="datos:exportar">' + svgIco(ICO.excel) + '<span>Excel</span></button></div>' +
+    '</div>' +
+    '<div class="pv-graf-cab"><b>Temperatura del agua</b><div class="eh-seg">' + [[1, '24 h'], [7, '7 días'], [30, '30 días']].map(function(r){ return '<button class="eh-btn' + (pvRango === r[0] ? ' activo' : '') + '" data-pv-rango="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="pv-graf"><canvas id="pv-chart"></canvas></div>' +
+    '<div class="pv-prob-cab"><b>Probetas en la poza</b><em>' + prob.length + '</em></div>' +
+    (prob.length ? '<div class="pv-prob">' + prob.map(function(p){
+      var dias = difDias(p.elab, hoy), atr = p.prox && p.prox < hoy;
+      return '<div class="pv-pb' + (atr ? ' atr' : '') + '"><b class="mono">' + esc(p.codigo) + '</b><small>' + esc(p.proyecto || '—') + '</small>' +
+        '<span><i>' + dias + ' d en poza</i><i class="' + (atr ? 'r' : '') + '">' + (p.prox ? (p.edad ? p.edad + ' d · ' : '') + isoToDMY(p.prox).slice(0, 5) : '—') + '</i></span></div>';
+    }).join('') + '</div>' : '<div class="me-vacio">Sin probetas curando</div>');
+  pvFirma = JSON.stringify(lecturasPoza.map(function(l){ return l.id + (l.anulada ? 'x' : ''); }));
+  dibujarPozaVivo(lect, min, max);
+}
+function dibujarPozaVivo(lect, min, max){
+  if(pvChart){ pvChart.destroy(); pvChart = null; }
+  if(typeof Chart === 'undefined') return;
+  var ahora = Date.now(), desde = ahora - pvRango * 864e5;
+  var temps = lect.map(function(l){ return Number(l.temp); });
+  var lo = Math.floor(Math.min.apply(null, temps.concat([min - 2]))), hi = Math.ceil(Math.max.apply(null, temps.concat([max + 2])));
+  var col = function(l){ return enRango(l.temp) ? '#3f9d36' : '#d64545'; };
+  var banda = {id:'pvBanda', beforeDatasetsDraw:function(ch){
+    var a = ch.chartArea, y = ch.scales.y, x = ch.scales.x, g = ch.ctx;
+    g.save();
+    g.fillStyle = 'rgba(63,157,54,.10)'; g.fillRect(a.left, y.getPixelForValue(max), a.right - a.left, y.getPixelForValue(min) - y.getPixelForValue(max));
+    g.strokeStyle = 'rgba(63,157,54,.55)'; g.setLineDash([4, 4]); g.lineWidth = 1;
+    [min, max].forEach(function(v){ var py = y.getPixelForValue(v); g.beginPath(); g.moveTo(a.left, py); g.lineTo(a.right, py); g.stroke(); });
+    g.setLineDash([]);
+    var nx = x.getPixelForValue(Date.now());
+    if(nx >= a.left && nx <= a.right){
+      g.strokeStyle = 'rgba(10,143,191,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(nx, a.top); g.lineTo(nx, a.bottom); g.stroke();
+      g.fillStyle = '#0a8fbf'; g.font = 'bold 10px Arial'; g.textAlign = 'right'; g.fillText('Ahora', nx - 4, a.top + 10);
+    }
+    g.restore();
+  }};
+  pvChart = new Chart(document.getElementById('pv-chart'), {
+    type:'line',
+    data:{datasets:[{label:'Poza', data:lect.map(function(l){ return {x:pvTs(l), y:Number(l.temp), l:l}; }),
+      borderColor:'#0a8fbf', borderWidth:2, tension:0, pointRadius:5, pointHoverRadius:7,
+      pointBackgroundColor:lect.map(col), pointBorderColor:'#fff', pointBorderWidth:1.5,
+      segment:{borderColor:function(c){ var a = c.p0.raw, b = c.p1.raw; return (!enRango(a.y) || !enRango(b.y)) ? '#d64545' : '#0a8fbf'; }}}]},
+    options:{responsive:true, maintainAspectRatio:false, animation:{duration:500},
+      onClick:function(ev, els){ if(els.length){ var l = lect[els[0].index]; if(l && can('resultados:registrar')) anularLecturaPoza(l.id); } },
+      plugins:{legend:{display:false}, tooltip:{displayColors:false, callbacks:{
+        title:function(it){ var l = it[0].raw.l; return isoToDMY(l.fecha) + ' ' + (l.hora || ''); },
+        label:function(c){ var l = c.raw.l; return l.temp + ' °C · ' + (enRango(l.temp) ? 'en rango' : 'fuera de rango'); },
+        footer:function(){ return can('resultados:registrar') ? 'Clic para anular' : ''; }}}},
+      scales:{x:{type:'linear', min:desde, max:ahora + pvRango * 864e5 * 0.03, grid:{color:'rgba(120,140,150,.12)'},
+          ticks:{maxTicksLimit:pvRango === 1 ? 8 : 8, callback:function(v){ var d = new Date(v); return pvRango === 1 ? (('0' + d.getHours()).slice(-2) + ':00') : (('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2)); }}},
+        y:{min:lo, max:hi, grid:{color:'rgba(120,140,150,.12)'}, ticks:{callback:function(v){ return v + ' °C'; }}}}},
+    plugins:[banda]
+  });
+}
+function tickPozaVivo(){
+  var m = document.getElementById('poza-vivo');
+  if(!m || !m.classList.contains('show')){ clearInterval(pvReloj); if(pvChart){ pvChart.destroy(); pvChart = null; } return; }
+  var d = new Date();
+  var r = document.getElementById('pv-reloj'); if(r) r.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+  var firma = JSON.stringify(lecturasPoza.map(function(l){ return l.id + (l.anulada ? 'x' : ''); }));
+  if(firma !== pvFirma){ renderPozaVivo(); return; }
+  if(d.getSeconds() % 5 === 0 && pvChart){
+    pvChart.options.scales.x.max = Date.now() + pvRango * 864e5 * 0.03;
+    pvChart.options.scales.x.min = Date.now() - pvRango * 864e5;
+    pvChart.update('none');
+    var ul = pvUltima(), h = document.getElementById('pv-hace'); if(ul && h) h.textContent = 'Última lectura ' + pvHace(pvTs(ul));
+  }
+}
+document.addEventListener('click', function(e){
+  if(e.target.closest('[data-poza-vivo]')){ e.stopPropagation(); abrirPozaVivo(); }
+}, true);

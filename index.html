@@ -9,9 +9,6 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/modulos.css">
@@ -27,6 +24,7 @@
 <link rel="stylesheet" href="css/cinta.css">
 <link rel="stylesheet" href="css/encabezado.css">
 <link rel="stylesheet" href="css/proyectos2.css">
+<link rel="stylesheet" href="css/tipografia.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
@@ -131,31 +129,20 @@ if(typeof Chart === 'undefined'){
 
 <!-- ============ LOADING ============ -->
 <div id="loading-view" class="not-started">
-  <div class="loader-stage">
-    <div class="loader-core">
-      <div class="gauge">
-        <svg viewBox="0 0 130 130">
-          <defs>
-            <linearGradient id="loaderGaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#0099cc"/>
-              <stop offset="100%" stop-color="#4caf3e"/>
-            </linearGradient>
-          </defs>
-          <circle class="track" cx="65" cy="65" r="60"></circle>
-          <circle class="fill" id="gauge-fill" cx="65" cy="65" r="60"></circle>
-        </svg>
-        <div class="helmet">
-          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="color:#fff;">
-            <path d="M16 66 Q16 24 50 20 Q84 24 84 66" fill="#ffffff" stroke="#14181a"/>
-            <path d="M10 66 H90 Q92 66 92 70 Q92 74 88 74 H12 Q8 74 8 70 Q8 66 10 66 Z" fill="#4caf3e" stroke="#14181a"/>
-            <path d="M46 12 h8 v10 h-8 z" fill="#14181a"/>
-            <path d="M50 20 V44" stroke="#0099cc"/>
-          </svg>
-        </div>
-      </div>
-      <div class="loader-word">SISTEMA <span>I+D</span></div>
-      <div class="loader-bar-track"><div class="loader-bar-fill" id="loader-bar"></div></div>
+  <div class="cg">
+    <div class="cg-anillo">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="cgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0099cc"/><stop offset="100%" stop-color="#4caf3e"/></linearGradient></defs>
+        <circle class="cg-pista" cx="60" cy="60" r="54"/>
+        <circle class="cg-giro" cx="60" cy="60" r="54"/>
+        <circle class="cg-avance" id="gauge-fill" cx="60" cy="60" r="46"/>
+      </svg>
+      <img src="assets/logo-nexus.png" alt="">
     </div>
+    <div class="cg-marca">Sistema <b>I+D</b></div>
+    <div class="cg-sub">Laboratorio I+D · Calidad</div>
+    <div class="cg-barra"><div class="cg-barra-fill" id="loader-bar"></div></div>
+    <div class="cg-estado"><span id="loader-paso">Iniciando</span><b id="loader-pct">0%</b></div>
   </div>
 </div>
 

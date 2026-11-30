@@ -314,7 +314,7 @@ var tcMarcasPlugin = {
       var py = y.getPixelForValue(n.t);
       ctx.save(); ctx.strokeStyle = 'rgba(100,116,139,.35)'; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
-      ctx.setLineDash([]); ctx.fillStyle = '#94a3b8'; ctx.font = '500 10px Inter, sans-serif'; ctx.textAlign = 'right';
+      ctx.setLineDash([]); ctx.fillStyle = '#94a3b8'; ctx.font = '500 10px Arial, sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(n.l, a.right - 4, py - 4); ctx.restore();
     });
     (opts.marcas || []).forEach(function(m){
@@ -324,7 +324,7 @@ var tcMarcasPlugin = {
       ctx.save(); ctx.strokeStyle = m.color; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
       var txt = m.l + ' ' + hhmm(m.h);
-      ctx.font = '600 11px Inter, sans-serif';
+      ctx.font = '600 11px Arial, sans-serif';
       var w = ctx.measureText(txt).width + 12;
       var bx = Math.min(px + 6, a.right - w);
       ctx.fillStyle = m.color; ctx.beginPath();

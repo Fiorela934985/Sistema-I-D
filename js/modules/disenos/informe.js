@@ -18,7 +18,7 @@ var fraguaDataLabelsPlugin = {
   afterDatasetsDraw: function(chart){
     var ctx = chart.ctx;
     ctx.save();
-    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.font = 'bold 11px Arial, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

@@ -4,7 +4,7 @@
 // Config global de Chart.js: texto SIEMPRE negro/legible, sin importar tema — pedido explícito.
 if(typeof Chart !== 'undefined'){
   Chart.defaults.color = '#14181a';
-  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.family = "'Arial', sans-serif";
   Chart.defaults.font.size = 12;
   Chart.defaults.plugins.legend.labels.color = '#14181a';
   Chart.defaults.scale.grid.color = 'rgba(20,24,26,.06)';

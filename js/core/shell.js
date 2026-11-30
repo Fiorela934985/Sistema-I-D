@@ -12,8 +12,9 @@ var loadingView = document.getElementById('loading-view');
 var appShell = document.getElementById('app-shell');
 var gaugeFill = document.getElementById('gauge-fill');
 var loaderBar = document.getElementById('loader-bar');
-var CIRC = 377;
-var STEPS = [15,32,50,66,80,92,100];
+var CIRC = 289;
+var STEPS = [12,28,45,62,78,91,100];
+var PASOS_CARGA = ['Verificando sesión', 'Cargando proyectos', 'Preparando formatos', 'Calculando roturas', 'Leyendo la poza de curado', 'Armando tu semana', 'Listo'];
 function runLoader(){
   if(loaderStarted) return;
   loaderStarted = true;
@@ -22,6 +23,9 @@ function runLoader(){
     var pct = STEPS[i];
     if(gaugeFill) gaugeFill.style.strokeDashoffset = CIRC - (CIRC*pct/100);
     loaderBar.style.width = pct + '%';
+    var paso = document.getElementById('loader-paso'), pc = document.getElementById('loader-pct');
+    if(paso) paso.textContent = PASOS_CARGA[i];
+    if(pc) pc.textContent = pct + '%';
     i++;
     if(i >= STEPS.length){ clearInterval(timer); finishLoading(); }
   }, 190);

@@ -27,7 +27,7 @@ function destroyDashCharts(){
 }
 function chartDefaults(){
   return {
-    plugins:{legend:{labels:{color:getComputedStyle(document.body).color, font:{family:'Inter'}}}},
+    plugins:{legend:{labels:{color:getComputedStyle(document.body).color, font:{family:'Arial'}}}},
     scales:{}
   };
 }
