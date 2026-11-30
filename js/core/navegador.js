@@ -263,13 +263,13 @@ function renderModbar(){
     return {at:a.fn ? 'data-rb-fn="' + a.fn + '"' : 'data-rb-crear="' + a.crear + '"', ico:ICO[a.ico], l:a.l, mas:true};
   }), 'rb-acc');
   var fa = fichaActiva();
-  bar.innerHTML = '<div class="rb-cinta">' + html +
-    '<div class="rb-ctx">' +
-      '<div class="rb-tit"><span>' + esc(h.l) + (fa ? ' · ' + esc(fa.nombre) : '') + '</span><b>' + esc(t ? t.l : panelInfo(panelActual).label) + '</b></div>' +
+  var titulo = t ? t.l : panelInfo(panelActual).label;
+  bar.innerHTML = '<div class="rb-cab"><span class="rb-cab-ico">' + svgIco(ICO[h.ico]) + '</span><span class="rb-cab-mod">' + esc(h.l) + '</span><span class="rb-cab-sep">›</span><b class="rb-cab-tit">' + esc(titulo) + '</b>' +
+      (fa ? '<span class="rb-cab-bar">|</span><span class="rb-cab-proy">' + svgIco(ICO.proyectos) + esc(fa.nombre) + '</span>' : '') +
+      '<span class="rb-cab-esp"></span>' +
       (t && t.iso ? '<span class="mb-iso" data-tip="ISO/IEC 17025 · ' + esc(t.isoT || '') + '"><i>17025</i>' + t.iso + '</span>' : '') +
-    '</div>' +
-    '<button class="rb-plegar" data-rb-plegar data-tip="' + (cintaCompacta ? 'Mostrar la cinta completa' : 'Contraer la cinta') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (cintaCompacta ? '<path d="M6 9l6 6 6-6"/>' : '<path d="M18 15l-6-6-6 6"/>') + '</svg></button>' +
-    '</div>';
+      '<button class="rb-plegar" data-rb-plegar data-tip="' + (cintaCompacta ? 'Mostrar la cinta completa' : 'Contraer la cinta') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (cintaCompacta ? '<path d="M6 9l6 6 6-6"/>' : '<path d="M18 15l-6-6-6 6"/>') + '</svg></button></div>' +
+    '<div class="rb-cinta">' + html + '</div>';
   renderHubNav();
 }
 document.addEventListener('click', function(e){

@@ -31,18 +31,6 @@ function buscarGlobal(texto){
         accion:function(){ openInformeModal(d); }});
     });
   }
-  if(can('ver:disenos')){
-    disenos.forEach(function(d){
-      if(!coincide(d.codigo,diseñoTitulo(d), d.recetaId)) return;
-      out.push({grupo:'Diseños', titulo:diseñoTitulo(d), sub: d.codigo})
-    });
-  }
-  if(can('ver:disenos')){
-    disenos.forEach(function(d){
-      if(!coincide(d.codigo,diseñoTitulo(d), d.recetaId)) return;
-      out.push({grupo:'Diseños', titulo:diseñoTitulo(d), sub:d.codigo})
-    });
-  }
   if(can('ver:proyectos')){
     nombresDeProyectos().forEach(function(p){
       if(!coincide(p)) return;
@@ -79,9 +67,6 @@ function renderBuscador(){
   }).join('');
   buscadorRes.classList.add('show');
 }
-function renderComponentesPanel(){
-  buscadorInput = buscarGlobal(buscadorInput.value);
-}
 function elegirResultado(i){
   var r = buscadorItems[i];
   if(!r) return;
@@ -89,9 +74,6 @@ function elegirResultado(i){
   buscadorInput.value = '';
   buscadorInput.blur();
   r.accion();
-}
-function elegirResultado(e){
-  
 }
 buscadorInput.addEventListener('input', renderBuscador);
 buscadorInput.addEventListener('focus', function(){ if(buscadorInput.value.trim().length >= 2) renderBuscador(); });

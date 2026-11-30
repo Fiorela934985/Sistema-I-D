@@ -488,3 +488,91 @@ body.cinta-compacta .rb-tit span{display:none;}
 .rb-ctx{flex-shrink:1;min-width:0;}
 @media (max-width:980px){ .rb-cinta{overflow-x:auto;} .rb-g{padding:0 2px;} }
 .rb-c{max-width:none !important;min-width:0 !important;}
+
+/* ================= ORDEN: vista y acciones viven en la cinta ================= */
+body.con-espejo #roturas-subtabs,body.con-espejo #per-tabs,body.con-espejo #pred-tabs,body.con-espejo #em-tabs,body.con-espejo #cal-vista,
+body.con-espejo .content-header .btn-add,body.con-espejo .ch-actions .btn-add,body.con-espejo .fmt-cab-acc .btn-add,body.con-espejo .tc-barra .btn-add,
+body.con-espejo #etqp-imprimir,body.con-espejo .rr-toolbar-actions .btn-add,body.con-espejo #btn-generar-rr,
+body.con-espejo .gx-herr .gx-btn[data-plan-modo],body.con-espejo .gx-herr .gx-btn[data-gx-exp]{display:none !important;}
+.orden-vacia{display:none !important;}
+/* Sin títulos repetidos: el nombre de la pantalla ya está en la cinta */
+.panel .content-header h2,.fmt-cab h3,#plan-vista-actividades .plan-cab > .btn-link,#plan-vista-actividades .plan-cab > h3{display:none !important;}
+.fmt-cab{justify-content:flex-end;align-items:center;gap:10px;margin-bottom:12px !important;}
+.fmt-cab > div:first-child{order:2;}
+.fmt-cab .doc-formato{font-size:.68rem;}
+.panel .content-header{justify-content:flex-start !important;gap:10px;flex-wrap:wrap;}
+.panel .content-header > div:first-child:empty{display:none;}
+/* Grupos espejo en la cinta */
+.rb-esp-vista .rb-i{color:var(--s-texto-2);}
+.rb-esp-vista .rb-btn.activo .rb-i{color:var(--s-celeste-osc);}
+.rb-esp-acc .rb-i{color:#516572;}
+.rb-btn[disabled]{opacity:.45;pointer-events:none;}
+/* Planificación: Resumen y Correos separados */
+#panel-planificacion.pv-correos #plan-resumen,#panel-planificacion.pv-correos #plan-hitos{display:none !important;}
+#panel-planificacion.pv-resumen #plan-correos{display:none !important;}
+#panel-planificacion.pv-correos .plan-hub-grid,#panel-planificacion.pv-resumen .plan-hub-grid{grid-template-columns:1fr !important;}
+/* Tablero vacío */
+.orden-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 16px;margin-top:10px;border:1px dashed var(--s-borde-2);border-radius:var(--s-radio);background:var(--s-superficie);color:var(--s-texto-2);text-align:center;font-size:.84rem;}
+.orden-vacio svg{width:30px;height:30px;color:var(--s-celeste);}
+.orden-vacio b{color:var(--s-texto);font-size:.95rem;}
+/* Barras de filtros: misma altura y forma en todas las pantallas */
+.panel .cal-toolbar input,.panel .cal-toolbar select,.panel .ev-toolbar input:not([type=checkbox]),.panel .ev-toolbar select,
+.panel .content-header select,.panel .content-header input:not([type=checkbox]),.panel .filtros-bar input,.panel .filtros-bar select,
+#panel-historial .card input:not([type=checkbox]),#panel-historial .card select,#panel-base-historica .card > div:first-child input,#panel-base-historica .card > div:first-child select,
+#panel-documentos input:not([type=checkbox]),#panel-documentos select,#panel-no-conforme input:not([type=checkbox]),#panel-no-conforme select,#panel-etiquetas .etq-toolbar input:not([type=checkbox]),#panel-etiquetas .etq-toolbar select{
+  height:38px !important;border-radius:10px !important;border:1px solid var(--s-borde-2) !important;background:var(--s-superficie) !important;font-size:.86rem !important;padding:0 12px !important;box-shadow:none !important;}
+/* Ajustes ordenado en dos columnas */
+#panel-ajustes .settings-grid,#panel-ajustes .ajustes-grid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;align-items:start;gap:16px !important;}
+@media (max-width:900px){ #panel-ajustes .settings-grid,#panel-ajustes .ajustes-grid{grid-template-columns:1fr !important;} }
+
+/* ================= CINTA: fila de título + grupos con nombre arriba (referencia del usuario) ================= */
+.modbar{padding:0 !important;background:#fff;}
+.rb-cab{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-bottom:1px solid var(--s-borde);background:#fff;}
+html[data-theme="dark"] .rb-cab{background:var(--s-superficie);}
+.rb-cab-ico{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0a8fbf,#3f9d36);flex-shrink:0;}
+.rb-cab-ico svg{width:16px;height:16px;}
+.rb-cab-mod{font-size:.92rem;font-weight:600;color:var(--s-texto-2);}
+.rb-cab-sep{color:var(--s-texto-2);font-size:1.1rem;line-height:1;}
+.rb-cab-tit{font-size:1.12rem;font-weight:750;color:var(--s-texto);letter-spacing:-.01em;}
+.rb-cab-bar{color:var(--s-borde-2);margin:0 2px;}
+.rb-cab-proy{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;color:var(--s-celeste-osc);}
+.rb-cab-proy svg{width:15px;height:15px;}
+.rb-cab-esp{flex:1;}
+.rb-cab .rb-plegar{position:static;width:28px;height:28px;margin:0;}
+.rb-ctx{display:none !important;}
+.rb-cinta{display:flex;align-items:stretch;min-height:0 !important;background:#f6f8f9;padding:0;overflow-x:auto;scrollbar-width:thin;}
+html[data-theme="dark"] .rb-cinta{background:var(--s-tenue);}
+.rb-g{display:flex;flex-direction:column;padding:0 !important;border-right:1px solid #d9e0e5;background:#fafbfc;}
+html[data-theme="dark"] .rb-g{background:transparent;}
+.rb-g::after{display:none !important;}
+.rb-gl{order:-1;display:block !important;height:22px;line-height:22px;padding:0 10px !important;text-align:center;font-size:.72rem !important;font-weight:600 !important;color:#4d5d68 !important;
+  background:#e9eef1;border-bottom:1px solid #d9e0e5;white-space:nowrap;}
+html[data-theme="dark"] .rb-gl{background:var(--s-superficie);}
+.rb-items{padding:6px 6px 6px;gap:4px;}
+.rb-gr{height:auto;min-height:62px;padding:5px 7px 4px;gap:4px;}
+.rb-gr .rb-i{width:30px;height:30px;}
+.rb-gr .rb-i svg{width:28px;height:28px;stroke-width:1.7;}
+/* Colores de los íconos: navegar en celeste, crear en verde, acciones en azul petróleo */
+.rb-g .rb-i{color:#0b7fae;}
+.rb-acc .rb-i{color:#2f9a35 !important;}
+.rb-acc .rb-gr .rb-i svg{stroke-width:2;}
+.rb-esp-acc .rb-i{color:#1d5f8a !important;}
+.rb-esp-vista .rb-i{color:#5c7380 !important;}
+.rb-btn.activo{background:#dff1f9;border-color:#8ccbe4;}
+.rb-btn:hover{background:#e6eff4;border-color:#cfe3ec;}
+.rb-mas{background:#2f9a35;}
+body.cinta-compacta .rb-cinta{display:none;}
+body.cinta-compacta .modbar{padding:0 !important;}
+@media (max-width:980px){
+  .rb-cab{height:40px;padding:0 12px;gap:8px;}
+  .rb-cab-mod,.rb-cab-sep,.rb-cab-bar,.rb-cab .mb-iso{display:none;}
+  .rb-cab-tit{font-size:1rem;}
+  .rb-gl{display:none !important;}
+  .rb-g{border-right:0;background:transparent;}
+  .rb-cinta{display:flex !important;}
+  .rb-items{padding:4px;}
+}
+
+*:has(> .fmt-cab){position:relative;}
+.fmt-cab{position:absolute;top:var(--fmt-top,16px);right:16px;height:38px;margin:0 !important;z-index:2;}
+@media (max-width:980px){ .fmt-cab{position:static;height:auto;margin-bottom:8px !important;} }
