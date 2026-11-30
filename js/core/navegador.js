@@ -189,13 +189,15 @@ function mostrarHubFly(btn){
       (n ? '<b class="hf-n">' + n + '</b>' : (t.iso ? '<em>' + t.iso + '</em>' : '')) + '</button>';
   }).join('');
   var r = btn.getBoundingClientRect();
-  hubFly.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 256)) + 'px';
-  hubFly.style.top = (r.bottom + 6) + 'px';
+  var lado = btn.classList.contains('hub-item');
+  hubFly.classList.toggle('lado', lado);
+  hubFly.style.left = (lado ? r.right + 10 : Math.max(8, Math.min(r.left, window.innerWidth - 256))) + 'px';
+  hubFly.style.top = (lado ? Math.min(r.top - 8, window.innerHeight - 60 - tabs.length * 40) : r.bottom + 6) + 'px';
   hubFly.classList.add('show');
 }
 function ocultarHubFly(){ hubFly.classList.remove('show'); hubFlyId = ''; }
 document.addEventListener('mouseover', function(e){
-  var b = e.target.closest('#mod-tabs .mt-item');
+  var b = e.target.closest('#mod-tabs .mt-item, #hub-nav .hub-item');
   if(b){ clearTimeout(hubFlyT); if(hubFlyId !== b.dataset.hub) hubFlyT = setTimeout(function(){ mostrarHubFly(b); }, 260); return; }
   if(e.target.closest('.hub-fly')){ clearTimeout(hubFlyT); return; }
   clearTimeout(hubFlyT);

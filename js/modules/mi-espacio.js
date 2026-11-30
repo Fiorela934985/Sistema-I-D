@@ -65,6 +65,84 @@ function meEquipoHtml(){
       '<div class="me-p-barra" data-tip="Actividades de la semana: ' + x.hechas + ' de ' + x.acts + '"><i style="width:' + pct + '%"></i></div></div>';
   }).join('') + '</div></section>';
 }
+/* ================= TABLERO DE INICIO ================= */
+var msMes = todayISO().slice(0, 7);
+function meKpi(ico, tono, etiqueta, valor, unidad, sub){
+  return '<div class="me-kpi"><span class="me-kpi-i ' + tono + '">' + svgIco(ICO[ico]) + '</span><div class="me-kpi-t"><span>' + esc(etiqueta) + '</span>' +
+    '<b>' + valor + (unidad ? '<small>' + esc(unidad) + '</small>' : '') + '</b>' + (sub ? '<em class="' + (sub.tono || '') + '">' + esc(sub.t) + '</em>' : '') + '</div></div>';
+}
+function meIlustracion(){
+  return '<svg class="me-ilus" viewBox="0 0 260 150" aria-hidden="true">' +
+    '<ellipse cx="132" cy="138" rx="118" ry="8" fill="#dbeef6"/>' +
+    '<g><rect x="40" y="58" width="44" height="78" rx="6" fill="#cfe3ec"/><ellipse cx="62" cy="58" rx="22" ry="7" fill="#e6f1f6"/><rect x="40" y="96" width="44" height="40" fill="#bcd6e2" rx="0"/><ellipse cx="62" cy="136" rx="22" ry="7" fill="#bcd6e2"/></g>' +
+    '<g><rect x="94" y="78" width="40" height="58" rx="6" fill="#d8e8ef"/><ellipse cx="114" cy="78" rx="20" ry="6" fill="#edf5f8"/><ellipse cx="114" cy="136" rx="20" ry="6" fill="#c5dce6"/></g>' +
+    '<g><rect x="156" y="26" width="86" height="64" rx="10" fill="#fff" stroke="#cfe3ec"/><path d="M168 76l16-16 12 8 16-22 18 10" fill="none" stroke="#0a8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="184" cy="60" r="4" fill="#3f9d36"/><circle cx="212" cy="46" r="4" fill="#3f9d36"/><path d="M168 40h28" stroke="#cfe3ec" stroke-width="4" stroke-linecap="round"/></g>' +
+    '<g><rect x="196" y="98" width="12" height="36" rx="6" fill="#fff" stroke="#9cc9da"/><circle cx="202" cy="134" r="9" fill="#3f9d36"/><rect x="199" y="108" width="6" height="26" rx="3" fill="#3f9d36"/></g>' +
+    '</svg>';
+}
+/* Roturas pendientes de las próximas 6 semanas (barras) */
+function meRoturasSemanas(){
+  var hoyL = lunesDe(todayISO()), sem = [];
+  for(var i = 0; i < 6; i++){
+    var l = addDaysISO(hoyL, i * 7), d = addDaysISO(l, 6);
+    var cs = roturaCargas.filter(function(c){ return !c.anulada && c.codigo && c.fechaEnsayo >= l && c.fechaEnsayo <= d && (esEquipo() || cargaEsMia(c)); });
+    sem.push({l:l, n:cs.length, hechas:cs.filter(function(c){ return c.estado === 'completado'; }).length});
+  }
+  var max = Math.max.apply(null, sem.map(function(s){ return s.n; }).concat([1]));
+  return '<section class="me-card me-barras"><div class="me-card-cab"><h3>Roturas por semana</h3><span class="me-sub">próximas 6 semanas</span></div>' +
+    '<div class="me-bars">' + sem.map(function(s, i){
+      var a = new Date(s.l + 'T00:00:00');
+      return '<button class="me-bar" data-ms-sem="' + s.l + '" data-tip="' + esc(rangoSemanaTexto(s.l) + ' · ' + s.n + ' rotura' + (s.n === 1 ? '' : 's')) + '">' +
+        '<span class="me-bar-n">' + s.n + '</span><span class="me-bar-col"><i style="height:' + Math.round(s.n / max * 100) + '%"></i><i class="ok" style="height:' + Math.round(s.hechas / max * 100) + '%"></i></span>' +
+        '<span class="me-bar-l">' + (i === 0 ? 'Esta' : a.getDate() + ' ' + MES_NOMBRES[a.getMonth()].slice(0, 3).toLowerCase()) + '</span></button>';
+    }).join('') + '</div>' +
+    '<div class="me-leyenda"><span><i class="c"></i>Programadas</span><span><i class="v"></i>Hechas</span></div></section>';
+}
+/* Avance de los proyectos en curso */
+function meAvanceProyectos(){
+  var lista = (PROYECTO_CATALOGO || []).map(function(n){ var f = fichaDeProyecto(n); return f ? {n:n, f:f, a:resumenProyecto(f).avancePct || 0} : null; })
+    .filter(function(x){ return x && x.a < 100; }).sort(function(a, b){ return b.a - a.a; }).slice(0, 5);
+  return '<section class="me-card me-avance"><div class="me-card-cab"><h3>Avance de proyectos</h3><span class="me-sub">' + lista.length + ' en curso</span></div>' +
+    (lista.length ? '<ul class="me-prog">' + lista.map(function(x){
+      return '<li><button data-ms-proy="' + esc(x.n) + '"><span class="me-prog-ico">' + svgIco(ICO.proyectos) + '</span><span class="me-prog-t"><b>' + esc(x.n) + '</b><small class="mono">' + esc(x.f.codigo || '') + '</small></span>' +
+        '<span class="me-prog-b"><i style="width:' + x.a + '%"></i></span><em>' + x.a + '%</em></button></li>';
+    }).join('') + '</ul>' : '<div class="me-vacio">Sin proyectos en curso</div>') + '</section>';
+}
+/* Calendario del mes con puntos: roturas (celeste), atrasadas (rojo), actividades (verde) */
+function meCalendario(){
+  var p = msMes.split('-'), y = Number(p[0]), m = Number(p[1]) - 1, hoy = todayISO();
+  var ini = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate();
+  var off = (ini.getDay() + 6) % 7;
+  var celdas = '';
+  for(var i = 0; i < off; i++) celdas += '<span></span>';
+  for(var d = 1; d <= dias; d++){
+    var iso = msMes + '-' + (d < 10 ? '0' : '') + d;
+    var rs = roturaCargas.filter(function(c){ return !c.anulada && c.codigo && c.fechaEnsayo === iso && c.estado === 'pendiente' && (esEquipo() || cargaEsMia(c)); });
+    var atr = rs.some(cargaAtrasada);
+    var ac = actividades.filter(function(a){ return !a.anulada && a.desde <= iso && a.hasta >= iso && (esEquipo() || a.responsable_id === yoId()); }).length;
+    var semL = lunesDe(iso);
+    celdas += '<button class="me-cal-d' + (iso === hoy ? ' hoy' : '') + (semL === msLunes ? ' sem' : '') + '" data-ms-cal="' + iso + '"' +
+      (rs.length || ac ? ' data-tip="' + esc((rs.length ? rs.length + ' rotura' + (rs.length === 1 ? '' : 's') : '') + (rs.length && ac ? ' · ' : '') + (ac ? ac + ' actividad' + (ac === 1 ? '' : 'es') : '')) + '"' : '') + '>' + d +
+      '<span class="me-cal-p">' + (rs.length ? '<i class="' + (atr ? 'r' : 'c') + '"></i>' : '') + (ac ? '<i class="v"></i>' : '') + '</span></button>';
+  }
+  return '<section class="me-card me-cal"><div class="me-card-cab"><h3>Calendario</h3><span class="me-cal-nav"><button data-ms-mes="-1" aria-label="Mes anterior">' + svgIco(ICO.izq) + '</button>' +
+    '<b>' + MES_NOMBRES[m].charAt(0).toUpperCase() + MES_NOMBRES[m].slice(1) + ' ' + y + '</b><button data-ms-mes="1" aria-label="Mes siguiente">' + svgIco(ICO.der) + '</button></span></div>' +
+    '<div class="me-cal-g">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function(x){ return '<em>' + x + '</em>'; }).join('') + celdas + '</div>' +
+    '<div class="me-leyenda"><span><i class="c"></i>Roturas</span><span><i class="r"></i>Atrasadas</span><span><i class="v"></i>Actividades</span></div></section>';
+}
+/* Próximas roturas (columna derecha en Mío) */
+function meProximas(){
+  var hoy = todayISO();
+  var cs = roturaCargas.filter(function(c){ return !c.anulada && c.codigo && c.estado === 'pendiente' && c.fechaEnsayo >= hoy && !cargaAtrasada(c) && (esEquipo() || cargaEsMia(c)); })
+    .sort(function(a, b){ return a.fechaEnsayo.localeCompare(b.fechaEnsayo); }).slice(0, 5);
+  return '<section class="me-card me-prox"><div class="me-card-cab"><h3>Próximas roturas</h3><span class="me-sub">' + cs.length + '</span></div>' +
+    (cs.length ? '<ul class="me-tareas">' + cs.map(function(c){
+      var f = new Date(c.fechaEnsayo + 'T00:00:00');
+      return '<li><span class="me-fecha"><b>' + f.getDate() + '</b>' + MES_NOMBRES[f.getMonth()].slice(0, 3) + '</span><span class="me-tarea-t"><b class="mono">' + esc(c.codigo) + '</b><small>' + c.dia + ' d · ' + esc(c.proyecto || '') + '</small></span>' +
+        '<span class="me-tag ' + (c.fechaEnsayo === hoy ? 'hoy' : '') + '">' + (c.fechaEnsayo === hoy ? 'Hoy' : 'Programada') + '</span></li>';
+    }).join('') + '</ul>' : '<div class="me-vacio">Nada programado</div>') + '</section>';
+}
 renderMiSemana = function(){
   var cont = document.getElementById('mi-semana');
   if(!cont || !usuarioActual) return;
@@ -76,10 +154,11 @@ renderMiSemana = function(){
   var dCont = pend.filter(function(p){ return p.tipo === 'diseno'; }).map(function(p){ return p.d; });
   var acts = actividadesInicio(lunes), dis = disenosSemana(lunes), proys = proyectosSemana(lunes);
   var rots = roturasSemana(lunes);
+  var hechas = acts.filter(actividadHecha).length;
   var lh = lecturaDelDia(hoy);
   var h = new Date().getHours(), d = new Date();
   var saludo = (h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches')) + ', ' + (usuarioActual.nombre || usuarioActual.usuario).split(' ')[0];
-  var fecha = DIA_NOMBRES[d.getDay()].charAt(0).toUpperCase() + DIA_NOMBRES[d.getDay()].slice(1) + ' ' + d.getDate() + ' de ' + MES_NOMBRES[d.getMonth()].toLowerCase();
+  var fecha = DIA_NOMBRES[d.getDay()].charAt(0).toUpperCase() + DIA_NOMBRES[d.getDay()].slice(1) + ' ' + d.getDate() + ' de ' + MES_NOMBRES[d.getMonth()].toLowerCase() + ' ' + d.getFullYear();
   var tabsHtml = '<div class="me-tabs">' + [['act', 'Actividades', acts.length], ['dis', 'Diseños de la semana', dis.length], ['proy', 'Proyectos', proys.length]].map(function(t){
       return '<button class="' + (msTab === t[0] ? 'activo' : '') + '" data-ms-tab="' + t[0] + '">' + t[1] + '<b>' + t[2] + '</b></button>'; }).join('') +
     '<span class="me-esp"></span>' + verTodoBtn(msTab, msTab === 'act' ? acts.length : msTab === 'dis' ? dis.length : proys.length) + '</div>';
@@ -87,31 +166,52 @@ renderMiSemana = function(){
     : msTab === 'dis' ? (dis.length ? '<ul class="ms-chips">' + dis.slice(0, 8).map(function(x){ return '<li><button class="ms-chip" data-ms-acc="flujo" data-codigo="' + esc(x.codigo) + '">' + semaforoDotHtml(semaforoChecklist(x)) + esc(diseñoTitulo(x)) + '</button></li>'; }).join('') + '</ul>' : '<div class="me-vacio">Sin diseños esta semana</div>')
     : (proys.length ? '<ul class="ms-chips">' + proys.slice(0, 8).map(function(p){ return '<li><button class="ms-chip" data-ms-proy="' + esc(p.nombre) + '"><b>' + esc(p.nombre) + '</b><span class="ms-pct">' + p.avance + '%</span></button></li>'; }).join('') + '</ul>' : '<div class="me-vacio">Sin proyectos esta semana</div>');
   var total = rHoy.length + rAtr.length + dCont.length;
-  cont.innerHTML = '<div class="me">' +
-    '<div class="me-hola"><div><h2>' + esc(saludo) + '</h2><span>' + fecha + ' · ' + (esEquipo() ? 'todo el equipo' : 'mi espacio') + '</span></div>' +
-      '<div class="me-resumen">' +
-        '<div class="me-k"><b>' + rHoy.length + '</b><span>Roturas hoy</span></div>' +
-        '<div class="me-k' + (rAtr.length ? ' rojo' : '') + '"><b>' + rAtr.length + '</b><span>Atrasadas</span></div>' +
-        '<div class="me-k"><b>' + dCont.length + '</b><span>Diseños abiertos</span></div>' +
-        '<div class="me-k ' + (lh ? (enRango(lh.temp) ? 'verde' : 'rojo') : 'ambar') + '"><b>' + (lh ? lh.temp + '°' : '—') + '</b><span>Poza hoy</span></div>' +
-      '</div></div>' +
-    '<div class="me-grid">' +
-      '<section class="me-card me-hoy"><div class="me-card-cab"><h3>' + (esEquipo() ? 'Pendientes del equipo' : 'Lo mío') + '</h3><span class="me-sub">' + total + ' por atender</span></div>' +
-        (total ? meSeccion('Hoy', rHoy.length, 'celeste', rHoy.map(meFilaRotura), 'hoy') + meSeccion('Atrasadas', rAtr.length, 'rojo', rAtr.map(meFilaRotura), 'atr') + meSeccion('Diseños por continuar', dCont.length, 'gris', dCont.map(meFilaDiseno), 'dis')
-          : '<div class="me-vacio grande">' + svgIco(ICO.actividades) + '<b>Todo al día</b><span>No hay roturas ni diseños pendientes.</span></div>') + '</section>' +
+  var pozaTono = lh ? (enRango(lh.temp) ? 'verde' : 'rojo') : 'ambar';
+  cont.innerHTML = '<div class="me2">' +
+    '<div class="me-main">' +
+      '<section class="me-hero"><div class="me-hero-t"><h2>' + esc(saludo) + '</h2><p>' + (esEquipo() ? 'Así va el laboratorio esta semana.' : 'Esto es lo que te toca esta semana.') + '</p>' +
+        '<div class="me-hero-chips"><span>' + svgIco(ICO.calendario) + esc(fecha) + '</span><span class="' + pozaTono + '">' + svgIco(ICO.thermo) + 'Poza ' + (lh ? lh.temp + ' °C' : 'sin lectura') + '</span></div></div>' + meIlustracion() + '</section>' +
+      '<div class="me-kpis">' +
+        meKpi('roturas', 'celeste', 'Roturas hoy', rHoy.length, '', {t:rots.length + ' esta semana'}) +
+        meKpi('tnc', rAtr.length ? 'rojo' : 'gris', 'Atrasadas', rAtr.length, '', {t:rAtr.length ? 'por registrar' : 'al día', tono:rAtr.length ? 'rojo' : 'verde'}) +
+        meKpi('disenos', 'verde', 'Diseños abiertos', dCont.length, '', {t:dis.length + ' elaborados en la semana'}) +
+        meKpi('actividades', 'indigo', 'Actividades', hechas, '/ ' + acts.length, {t:(acts.length ? Math.round(hechas / acts.length * 100) : 0) + '% completado', tono:acts.length && hechas === acts.length ? 'verde' : ''}) +
+        meKpi('proyectos', 'ambar', 'Proyectos activos', proys.length, '', {t:'con trabajo esta semana'}) +
+      '</div>' +
+      '<div class="me-fila2">' +
+        '<section class="me-card me-hoy"><div class="me-card-cab"><h3>' + (esEquipo() ? 'Pendientes del equipo' : 'Lo mío') + '</h3><span class="me-sub">' + total + ' por atender</span></div>' +
+          (total ? meSeccion('Hoy', rHoy.length, 'celeste', rHoy.map(meFilaRotura), 'hoy') + meSeccion('Atrasadas', rAtr.length, 'rojo', rAtr.map(meFilaRotura), 'atr') + meSeccion('Diseños por continuar', dCont.length, 'gris', dCont.map(meFilaDiseno), 'dis')
+            : '<div class="me-vacio grande">' + svgIco(ICO.actividades) + '<b>Todo al día</b><span>No hay roturas ni diseños pendientes.</span></div>') + '</section>' +
+        meRoturasSemanas() +
+      '</div>' +
+      meSemanaHtml(lunes, acts, rots) +
+      '<div class="me-fila2">' +
+        '<section class="me-card me-lst">' + tabsHtml + cuerpoTab + '</section>' +
+        meAvanceProyectos() +
+      '</div>' +
+    '</div>' +
+    '<aside class="me-lado">' +
+      meCalendario() +
       '<section class="me-card me-poza" data-ms-acc="poza"><div class="me-card-cab"><h3>Poza de curado</h3><span class="me-sub">' + Lab.configNum('poza_min') + '–' + Lab.configNum('poza_max') + ' °C</span></div>' +
         '<div class="me-poza-hoy"><span class="me-temp ' + (lh ? (enRango(lh.temp) ? 'ok' : 'mal') : 'sin') + '">' + (lh ? lh.temp + '<small>°C</small>' : '—') + '</span><span>' + (lh ? (enRango(lh.temp) ? 'En rango' : 'Fuera de rango') + ' · ' + esc(lh.hora || '') : 'Sin lectura hoy') + '</span></div>' +
         '<div class="me-poza-graf"><canvas id="poza-chart-mini"></canvas></div><span class="me-sub">Últimos 7 días</span></section>' +
-      meSemanaHtml(lunes, acts, rots) +
-      (esEquipo() ? meEquipoHtml() : '') +
-      '<section class="me-card me-lst">' + tabsHtml + cuerpoTab + '</section>' +
-    '</div></div>';
+      (esEquipo() ? meEquipoHtml() : meProximas()) +
+    '</aside>' +
+  '</div>';
   dibujarPoza('poza-chart-mini', 7, false);
   if(typeof renderModbar === 'function' && panelActual === 'inicio') renderModbar();
 };
 document.addEventListener('click', function(e){
   var m = e.target.closest('[data-me-mas]');
-  if(!m) return;
-  msExpandido[m.dataset.meMas] = !msExpandido[m.dataset.meMas];
-  renderMiSemana();
+  if(m){ msExpandido[m.dataset.meMas] = !msExpandido[m.dataset.meMas]; renderMiSemana(); return; }
+  var mes = e.target.closest('[data-ms-mes]');
+  if(mes){
+    var p = msMes.split('-'), dt = new Date(Number(p[0]), Number(p[1]) - 1 + Number(mes.dataset.msMes), 1);
+    msMes = dt.getFullYear() + '-' + (dt.getMonth() < 9 ? '0' : '') + (dt.getMonth() + 1);
+    renderMiSemana(); return;
+  }
+  var cal = e.target.closest('[data-ms-cal]');
+  if(cal){ msLunes = lunesDe(cal.dataset.msCal); renderMiSemana(); abrirDiaMs(cal.dataset.msCal); return; }
+  var sem = e.target.closest('[data-ms-sem]');
+  if(sem){ msLunes = sem.dataset.msSem; msMes = msLunes.slice(0, 7); renderMiSemana(); }
 });
