@@ -1,6 +1,6 @@
 /* Service worker — estrategia "red primero": siempre intenta la versión más reciente
    y solo usa la caché cuando no hay conexión. Así un nuevo despliegue se ve de inmediato. */
-const CACHE = 'sistema-id-v34';
+const CACHE = 'sistema-id-v35';
 const CORE = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const CORE = [
   './css/elegante.css',
   './css/estudio.css',
   './css/cinta.css',
+  './css/encabezado.css',
   './data/disenos-reales.js',
   './js/core/utils.js',
   './js/core/fechas.js',

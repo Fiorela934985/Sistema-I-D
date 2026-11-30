@@ -102,21 +102,6 @@ Object.assign(ICO, {
   correo:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
 });
 
-/* La cinta suma Vista y Acciones de la pantalla abierta */
-var _renderModbarOrden = renderModbar;
-renderModbar = function(){
-  _renderModbarOrden();
-  var bar = document.getElementById('modbar');
-  if(!bar) return;
-  var h = hubActual().hub;
-  var herr = (h.acc || []).filter(function(a){ return !a.perm || can(a.perm); });
-  ordenarCabeceras();
-  var extra = gruposEspejo(herr);
-  if(!extra.length) return;
-  var html = extra.map(function(g){ return rbGrupo(g.g, g.items, g.cls || (g.g === 'Acciones' ? 'rb-esp-acc' : 'rb-esp-vista')); }).join('');
-  var ancla = bar.querySelector('.rb-acc');
-  if(ancla) ancla.insertAdjacentHTML('beforebegin', html); else bar.querySelector('.rb-cinta').insertAdjacentHTML('beforeend', html);
-};
 document.body.classList.add('con-espejo');
 /* Una cabecera que quedó sin nada visible (todo pasó a la cinta) no ocupa espacio */
 function ordenarCabeceras(){
