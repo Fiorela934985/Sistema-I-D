@@ -179,6 +179,31 @@ document.getElementById('rr-new-btn').addEventListener('click', function(){
   toast('Estudio creado');
 });
 
+/* El RR está conectado a sus diseños: cada vez que se abre, toma los promedios por edad de las roturas registradas */
+function sincronizarRR(estudio){
+  if(!estudio || !estudio.tipos) return false;
+  var cambio = false;
+  estudio.edades = estudio.edades || [];
+  estudio.tipos.forEach(function(t){
+    var d = t.origenDisenoCodigo ? disenoPorCodigo(t.origenDisenoCodigo) : null;
+    if(!d || typeof nombreUnificadoPromedio !== 'function') return;
+    var comb = nombreUnificadoPromedio(d) || {};
+    Object.keys(comb).forEach(function(dia){
+      var prom = comb[dia] && comb[dia].promedio;
+      if(prom === undefined || prom === null || !isFinite(parseFloat(prom))) return;
+      var fila = estudio.edades.filter(function(x){ return x.edad === dia + ' d'; })[0];
+      if(!fila){ fila = {edad:dia + ' d', requisito:'', valores:{}}; estudio.edades.push(fila); cambio = true; }
+      fila.valores = fila.valores || {};
+      if(String(fila.valores[t.id]) !== String(prom)){ fila.valores[t.id] = prom; cambio = true; }
+    });
+    t.valores = t.valores || {};
+    if(!t.valores.ac && d.amcEfectiva){ t.valores.ac = d.amcEfectiva; cambio = true; }
+    if(!t.valores.cvd && d.cvdTotal){ t.valores.cvd = d.cvdTotal; cambio = true; }
+  });
+  if(cambio){ estudio.edades.sort(function(a, b){ return parseFloat(a.edad) - parseFloat(b.edad); }); save('sid10_rr', rrEstudios); }
+  return cambio;
+}
+
 function renderRRDetail(){
   var estudio = rrFind(rrActiveId);
   var titleEl = document.getElementById('rr-current-title');
@@ -191,6 +216,7 @@ function renderRRDetail(){
     return;
   }
   titleEl.textContent = estudio.nombre;
+  sincronizarRR(estudio);
   addTipoBtn.style.display = 'inline-block';
 
   if(!estudio.cabecera) estudio.cabecera = {planta:'', ubicacion:'Laboratorio I+D', colaborador:'', responsable:'', fecha:todayISO()};
@@ -204,7 +230,7 @@ function renderRRDetail(){
         '<div class="rrp-field"><b>Fecha</b><input type="date" data-cab="fecha" value="'+esc(cab.fecha||'')+'"></div>' +
         '<div class="rrp-field"><b>Ubicación</b><input data-cab="ubicacion" value="'+esc(cab.ubicacion||'')+'"></div>' +
         '<div class="rrp-field"><b>Colaborador</b><input data-cab="colaborador" value="'+esc(cab.colaborador||'')+'" placeholder="Iniciales"></div>' +
-        '<div class="rrp-field"><b>Proyecto</b><input value="'+esc(estudio.proyectoId ? proyectoNombre(estudio.proyectoId) : estudio.nombre)+'" readonly></div>' +
+        '<div class="rrp-field"><b>Proyecto</b><input class="rr-link" value="'+esc(estudio.proyectoId ? proyectoNombre(estudio.proyectoId) : estudio.nombre)+'" readonly'+(estudio.proyectoId ? ' data-rr-proy="'+esc(proyectoNombre(estudio.proyectoId))+'" data-tip="Abrir el proyecto en el archivador"' : '')+'></div>' +
         '<div class="rrp-field"><b>Responsable</b><input data-cab="responsable" value="'+esc(cab.responsable||'')+'" placeholder="Nombre"></div>' +
       '</div>' +
     '</div>';
@@ -212,6 +238,7 @@ function renderRRDetail(){
   var theadCols = '<th>Diseño</th>' + estudio.tipos.map(function(t,ti){
     return '<th><div class="rr-th-inner">' +
       '<input class="rr-tipo-name" data-ti="'+ti+'" value="'+esc(t.nombre)+'">' +
+      (t.origenDisenoCodigo && disenoPorCodigo(t.origenDisenoCodigo) ? '<button class="rr-ver-dis" data-rr-dis="'+esc(t.origenDisenoCodigo)+'" data-tip="Ver diseño '+esc(t.origenDisenoCodigo)+'">↗</button>' : '') +
       (estudio.tipos.length>1 ? '<button class="rr-del-col" data-perm="rr:editar" data-ti="'+ti+'" title="Eliminar tipo">×</button>' : '') +
     '</div></th>';
   }).join('') + '<th>Observ.</th>';
@@ -586,4 +613,11 @@ document.getElementById('rr-exportar').addEventListener('click', function(){
     registrarHistorial('Exportó', 'Reporte RR', estudio.nombre);
     toast('Reporte RR exportado a Excel');
   }
+});
+
+document.addEventListener('click', function(e){
+  var p = e.target.closest('[data-rr-proy]');
+  if(p){ abrirExpediente(p.dataset.rrProy, 'informes'); return; }
+  var d = e.target.closest('[data-rr-dis]');
+  if(d){ var x = disenoPorCodigo(d.dataset.rrDis); if(x) openDesignModal(x); }
 });

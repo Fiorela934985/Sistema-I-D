@@ -394,6 +394,11 @@ ruta('PUT', '/api/proyectos/:id', async (req, env, s, p) => {
   const edades = [...new Set((b.edades || []).map(Number).filter((x) => x > 0))].sort((x, y) => x - y);
   if (Object.values(etapas).includes('endurecido') && !edades.length) falla(400, 'ElegÃ­ al menos una edad de rotura');
   const objetivos = (b.objetivos || []).map((o) => {
+    if (!o.ensayo_id) {
+      const t = texto(o.descripcion, 200);
+      if (!t) falla(400, 'Objetivo vacío');
+      return { id: texto(o.id, 60) || nuevoId(), descripcion: t, ensayo_id: null, edad_dias: null, operador: null, valor_min: null, valor_max: null, unidad: '' };
+    }
     if (!ensayos.includes(o.ensayo_id)) falla(400, 'Un objetivo usa un ensayo que no estÃ¡ en el proyecto');
     if (!['>=', '<=', 'entre', '='].includes(o.operador) || numero(o.valor_min) === null) falla(400, 'Objetivo incompleto');
     if (o.operador === 'entre' && !(numero(o.valor_max) > numero(o.valor_min))) falla(400, 'En un objetivo "entre", el valor hasta debe ser mayor');

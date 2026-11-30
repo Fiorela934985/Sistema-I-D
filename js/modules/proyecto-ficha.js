@@ -140,6 +140,8 @@ function etapaProyecto(ficha){
 /* ---------- objetivos y su cumplimiento ---------- */
 var OPERADORES = {'>=':'≥', '<=':'≤', 'entre':'entre', '=':'='};
 function textoObjetivo(o){
+  if(typeof o === 'string') return o;
+  if(!o.ensayo_id) return o.descripcion || '';
   var e = Lab.ensayo(o.ensayo_id);
   var cond = o.operador === 'entre' ? 'entre ' + o.valor_min + ' y ' + o.valor_max : (OPERADORES[o.operador] || o.operador) + ' ' + o.valor_min;
   return (o.descripcion ? o.descripcion + ': ' : '') + (e ? e.nombre : 'Ensayo') + (o.edad_dias ? ' a ' + o.edad_dias + ' d' : '') + ' ' + cond + ' ' + (o.unidad || '');
@@ -159,6 +161,7 @@ function valorObjetivo(o, lista){
   return v.length ? promedio(v) : NaN;
 }
 function cumplimientoObjetivo(o, lista){
+  if(typeof o === 'string' || !o.ensayo_id) return {estado:'texto', valor:NaN};
   var v = valorObjetivo(o, lista);
   if(!isFinite(v)) return {estado:'sin-datos', valor:NaN};
   var ok = o.operador === '>=' ? v >= o.valor_min : o.operador === '<=' ? v <= o.valor_min : o.operador === 'entre' ? (v >= o.valor_min && v <= o.valor_max) : Math.abs(v - o.valor_min) < 1e-9;

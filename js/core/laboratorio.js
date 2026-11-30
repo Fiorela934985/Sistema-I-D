@@ -11,8 +11,10 @@ var ETAPAS_ENSAYO = [
   {id:'elaboracion', label:'Elaboración'},
   {id:'fresco', label:'Estado fresco'},
   {id:'endurecido', label:'Estado endurecido'},
-  {id:'otro', label:'Otro'}
+  {id:'otro', label:'Ensayos químicos'}
 ];
+/* Físicos: de caracterización a estado endurecido. Químicos: etapa «otro» (así no cambia la base de datos) */
+function grupoDeEtapa(id){ return id === 'otro' ? 'quimico' : 'fisico'; }
 var LABORATORIOS = ['DINO Pacasmayo', 'Cementos Pacasmayo'];
 
 function campo(clave, etiqueta, unidad, tipo){ return {clave:clave, etiqueta:etiqueta, unidad:unidad || '', tipo:tipo || 'numero'}; }

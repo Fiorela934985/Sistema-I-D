@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/estudio.css">
 <link rel="stylesheet" href="css/cinta.css">
 <link rel="stylesheet" href="css/encabezado.css">
+<link rel="stylesheet" href="css/proyectos2.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
@@ -923,16 +924,17 @@ if(typeof Chart === 'undefined'){
         <div class="hist-toolbar proy-toolbar">
           <input type="text" id="proy-buscar" placeholder="Buscar proyecto o código…">
           <select id="proy-f-responsable"><option value="">Todos los responsables</option></select>
-          <select id="proy-f-tipo"><option value="">Todos los tipos</option></select>
+          <select id="proy-f-estado"><option value="">Abiertos y cerrados</option><option value="Abierto">Abiertos</option><option value="Cerrado">Cerrados</option></select>
           <select id="proy-f-anio"><option value="">Todos los años</option></select>
-          <label class="proy-agrupar">Agrupar por
-            <select id="proy-agrupar"><option value="fecha">Fecha</option><option value="estado">Estado</option><option value="responsable">Responsable</option></select>
-          </label>
         </div>
         <div class="proy-layout">
           <div id="proy-grupos"></div>
-          <aside class="card proy-radar"><div class="section-num">Radar de proyectos</div><div id="proy-radar"></div></aside>
+          <aside class="card proy-radar" id="proy-radar"></aside>
         </div>
+      </div>
+      <div id="proy-archivo" style="display:none;">
+        <div class="hist-toolbar proy-toolbar"><input type="text" id="arch-buscar" placeholder="Buscar proyecto o código…"></div>
+        <div id="arch-grid" class="arch-grid"></div>
       </div>
       <div id="proy-expediente" style="display:none;"></div>
     </section>

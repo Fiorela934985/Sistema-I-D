@@ -131,6 +131,38 @@ function meCalendario(){
     '<div class="me-cal-g">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function(x){ return '<em>' + x + '</em>'; }).join('') + celdas + '</div>' +
     '<div class="me-leyenda"><span><i class="c"></i>Roturas</span><span><i class="r"></i>Atrasadas</span><span><i class="v"></i>Actividades</span></div></section>';
 }
+/* Poza de curado como el clima: temperatura de hoy, banda del rango y los últimos 7 días en verde (dentro) o rojo (fuera) */
+function mePozaClima(){
+  var min = Number(Lab.configNum('poza_min')), max = Number(Lab.configNum('poza_max')), hoy = todayISO();
+  var dias = [];
+  for(var i = 6; i >= 0; i--){ var iso = addDaysISO(hoy, -i); dias.push({iso:iso, l:lecturaDelDia(iso)}); }
+  var lh = dias[6].l;
+  var temps = dias.filter(function(d){ return d.l; }).map(function(d){ return Number(d.l.temp); });
+  var lo = Math.min.apply(null, temps.concat([min - 2])), hi = Math.max.apply(null, temps.concat([max + 2]));
+  var W = 280, H = 64, px = function(k){ return 14 + k * (W - 28) / 6; }, py = function(t){ return H - 6 - (t - lo) / (hi - lo) * (H - 12); };
+  var seg = [], tramo = [];
+  dias.forEach(function(d, k){ if(d.l) tramo.push(px(k).toFixed(1) + ',' + py(Number(d.l.temp)).toFixed(1)); else { if(tramo.length > 1) seg.push(tramo); tramo = []; } });
+  if(tramo.length > 1) seg.push(tramo);
+  var svg = '<svg class="pz-graf" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+    '<rect x="0" y="' + py(max).toFixed(1) + '" width="' + W + '" height="' + (py(min) - py(max)).toFixed(1) + '" class="pz-banda"/>' +
+    '<line x1="0" x2="' + W + '" y1="' + py(max).toFixed(1) + '" y2="' + py(max).toFixed(1) + '" class="pz-lim"/><line x1="0" x2="' + W + '" y1="' + py(min).toFixed(1) + '" y2="' + py(min).toFixed(1) + '" class="pz-lim"/>' +
+    seg.map(function(t){ return '<polyline points="' + t.join(' ') + '" class="pz-linea"/>'; }).join('') +
+    dias.map(function(d, k){ return d.l ? '<circle cx="' + px(k).toFixed(1) + '" cy="' + py(Number(d.l.temp)).toFixed(1) + '" r="3.6" class="' + (enRango(d.l.temp) ? 'ok' : 'mal') + '"/>' : ''; }).join('') + '</svg>';
+  var icoOk = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.6"/></svg>';
+  var icoMal = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>';
+  var icoSin = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/></svg>';
+  var est = lh ? (enRango(lh.temp) ? 'ok' : 'mal') : 'sin';
+  return '<section class="me-card pz" data-ms-acc="poza" data-tip="Registrar lectura de la poza">' +
+    '<div class="pz-cab"><span>Poza de curado</span><em>' + min + '–' + max + ' °C</em></div>' +
+    '<div class="pz-hoy"><span class="pz-ico ' + est + '">' + svgIco(ICO.thermo) + '</span><b class="' + est + '">' + (lh ? fmt(Number(lh.temp), 1) : '—') + '<small>°C</small></b>' +
+      '<span class="pz-est"><b class="' + est + '">' + (lh ? (enRango(lh.temp) ? 'En rango' : 'Fuera de rango') : 'Sin lectura') + '</b><small>' + (lh ? 'Hoy ' + esc(lh.hora || '') : 'Hoy') + '</small></span></div>' +
+    svg +
+    '<div class="pz-dias">' + dias.map(function(d){
+      var dt = new Date(d.iso + 'T00:00:00'), e = d.l ? (enRango(d.l.temp) ? 'ok' : 'mal') : 'sin';
+      return '<span class="pz-dia ' + e + (d.iso === hoy ? ' hoy' : '') + '"><small>' + (d.iso === hoy ? 'Hoy' : DIAS_SEMANA_CORTOS[(dt.getDay() + 6) % 7]) + '</small>' +
+        (e === 'ok' ? icoOk : e === 'mal' ? icoMal : icoSin) + '<b>' + (d.l ? fmt(Number(d.l.temp), 1) + '°' : '—') + '</b></span>';
+    }).join('') + '</div></section>';
+}
 /* Próximas roturas (columna derecha en Mío) */
 function meProximas(){
   var hoy = todayISO();
@@ -169,8 +201,8 @@ renderMiSemana = function(){
   var pozaTono = lh ? (enRango(lh.temp) ? 'verde' : 'rojo') : 'ambar';
   cont.innerHTML = '<div class="me2">' +
     '<div class="me-main">' +
-      '<section class="me-hero"><div class="me-hero-t"><h2>' + esc(saludo) + '</h2><p>' + (esEquipo() ? 'Así va el laboratorio esta semana.' : 'Esto es lo que te toca esta semana.') + '</p>' +
-        '<div class="me-hero-chips"><span>' + svgIco(ICO.calendario) + esc(fecha) + '</span><span class="' + pozaTono + '">' + svgIco(ICO.thermo) + 'Poza ' + (lh ? lh.temp + ' °C' : 'sin lectura') + '</span></div></div>' + meIlustracion() + '</section>' +
+      '<section class="me-hero"><div class="me-hero-t"><h2>' + esc(saludo) + '</h2>' +
+        '<div class="me-hero-chips"><span>' + svgIco(ICO.calendario) + esc(fecha) + '</span></div></div>' + meIlustracion() + '</section>' +
       '<div class="me-kpis">' +
         meKpi('roturas', 'celeste', 'Roturas hoy', rHoy.length, '', {t:rots.length + ' esta semana'}) +
         meKpi('tnc', rAtr.length ? 'rojo' : 'gris', 'Atrasadas', rAtr.length, '', {t:rAtr.length ? 'por registrar' : 'al día', tono:rAtr.length ? 'rojo' : 'verde'}) +
@@ -192,13 +224,10 @@ renderMiSemana = function(){
     '</div>' +
     '<aside class="me-lado">' +
       meCalendario() +
-      '<section class="me-card me-poza" data-ms-acc="poza"><div class="me-card-cab"><h3>Poza de curado</h3><span class="me-sub">' + Lab.configNum('poza_min') + '–' + Lab.configNum('poza_max') + ' °C</span></div>' +
-        '<div class="me-poza-hoy"><span class="me-temp ' + (lh ? (enRango(lh.temp) ? 'ok' : 'mal') : 'sin') + '">' + (lh ? lh.temp + '<small>°C</small>' : '—') + '</span><span>' + (lh ? (enRango(lh.temp) ? 'En rango' : 'Fuera de rango') + ' · ' + esc(lh.hora || '') : 'Sin lectura hoy') + '</span></div>' +
-        '<div class="me-poza-graf"><canvas id="poza-chart-mini"></canvas></div><span class="me-sub">Últimos 7 días</span></section>' +
+      mePozaClima() +
       (esEquipo() ? meEquipoHtml() : meProximas()) +
     '</aside>' +
   '</div>';
-  dibujarPoza('poza-chart-mini', 7, false);
   if(typeof renderModbar === 'function' && panelActual === 'inicio') renderModbar();
 };
 document.addEventListener('click', function(e){
