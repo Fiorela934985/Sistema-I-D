@@ -1,10 +1,10 @@
-/* ERP Laboratorio I+D — API en Cloudflare Workers + D1.
-   Reglas que se aplican aquí, en el servidor (no en el navegador):
-   · los permisos se verifican en cada petición según el rol de la sesión;
-   · nada se borra: los registros se anulan o desactivan con motivo;
-   · toda edición exige motivo y queda en historial_cambios con el valor anterior y el nuevo. */
+/* ERP Laboratorio I+D â€” API en Cloudflare Workers + D1.
+   Reglas que se aplican aquÃ­, en el servidor (no en el navegador):
+   Â· los permisos se verifican en cada peticiÃ³n segÃºn el rol de la sesiÃ³n;
+   Â· nada se borra: los registros se anulan o desactivan con motivo;
+   Â· toda ediciÃ³n exige motivo y queda en historial_cambios con el valor anterior y el nuevo. */
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const PBKDF2_ITERACIONES = 100000;
 const SESION_HORAS = 12;
 
@@ -58,7 +58,7 @@ const texto = (v, max = 500) => (v === undefined || v === null) ? null : String(
 const numero = (v) => (v === '' || v === null || v === undefined || !isFinite(Number(v))) ? null : Number(v);
 const bool = (v) => (v === true || v === 1 || v === '1' || v === 'true') ? 1 : 0;
 
-/* ---------------- sesión y permisos ---------------- */
+/* ---------------- sesiÃ³n y permisos ---------------- */
 async function sesionDe(req, env) {
   const auth = req.headers.get('Authorization') || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
@@ -72,8 +72,8 @@ async function sesionDe(req, env) {
   return fila;
 }
 function exigir(sesion, permiso) {
-  if (!sesion) falla(401, 'Sesión vencida o inválida');
-  if (permiso && sesion.rol !== 'admin' && !sesion.permisos.includes(permiso)) falla(403, 'Tu rol no tiene permiso para esta acción');
+  if (!sesion) falla(401, 'SesiÃ³n vencida o invÃ¡lida');
+  if (permiso && sesion.rol !== 'admin' && !sesion.permisos.includes(permiso)) falla(403, 'Tu rol no tiene permiso para esta acciÃ³n');
 }
 
 /* ---------------- historial (7.5, 7.11, 8.4) ---------------- */
@@ -93,17 +93,17 @@ async function guardar(env, sesion, { tabla, clave = 'id', id, valores, modulo, 
   if (!previa) {
     await env.DB.prepare(`INSERT INTO ${tabla} (${clave}, ${columnas.join(', ')}) VALUES (?${', ?'.repeat(columnas.length)})`)
       .bind(id, ...columnas.map((c) => valores[c])).run();
-    await registrar(env, sesion, { accion: 'Creó', modulo, entidadId: id, codigo, despues: valores, motivo: motivo || null });
+    await registrar(env, sesion, { accion: 'CreÃ³', modulo, entidadId: id, codigo, despues: valores, motivo: motivo || null });
     return { creado: true };
   }
   const antes = {}, despues = {};
   columnas.forEach((c) => { if (String(previa[c] ?? '') !== String(valores[c] ?? '')) { antes[c] = previa[c]; despues[c] = valores[c]; } });
   if (!Object.keys(despues).length) return { creado: false, sinCambios: true };
-  if (!texto(motivo)) falla(400, 'Indicá el motivo del cambio');
+  if (!texto(motivo)) falla(400, 'IndicÃ¡ el motivo del cambio');
   const cambiadas = Object.keys(despues);
   await env.DB.prepare(`UPDATE ${tabla} SET ${cambiadas.map((c) => c + ' = ?').join(', ')} WHERE ${clave} = ?`)
     .bind(...cambiadas.map((c) => despues[c]), id).run();
-  await registrar(env, sesion, { accion: 'Editó', modulo, entidadId: id, codigo, antes, despues, motivo: texto(motivo) });
+  await registrar(env, sesion, { accion: 'EditÃ³', modulo, entidadId: id, codigo, antes, despues, motivo: texto(motivo) });
   return { creado: false };
 }
 
@@ -118,17 +118,17 @@ ruta('GET', '/api/estado', async (req, env) => {
 
 ruta('POST', '/api/instalar', async (req, env) => {
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM usuarios').first();
-  if (n.n > 0) falla(409, 'El sistema ya está instalado');
+  if (n.n > 0) falla(409, 'El sistema ya estÃ¡ instalado');
   const b = await cuerpo(req);
   const usuario = texto(b.usuario, 30)?.toUpperCase();
   if (!usuario || !/^[A-Z0-9._-]{3,30}$/.test(usuario)) falla(400, 'Usuario: 3 a 30 caracteres, sin espacios');
-  if (!texto(b.nombre)) falla(400, 'Ingresá el nombre completo');
-  if (String(b.clave || '').length < 8) falla(400, 'La contraseña debe tener al menos 8 caracteres');
+  if (!texto(b.nombre)) falla(400, 'IngresÃ¡ el nombre completo');
+  if (String(b.clave || '').length < 8) falla(400, 'La contraseÃ±a debe tener al menos 8 caracteres');
   const id = texto(b.id, 60) || nuevoId();
   const sal = aleatorio(16);
   await env.DB.prepare('INSERT INTO usuarios (id, usuario, nombre, iniciales, correo, rol, activo, clave_hash, clave_sal) VALUES (?,?,?,?,?,?,1,?,?)')
     .bind(id, usuario, texto(b.nombre, 120), texto(b.iniciales, 8), texto(b.correo, 160), 'admin', await hashClave(b.clave, sal), sal).run();
-  await registrar(env, { id, usuario, rol: 'admin' }, { accion: 'Creó', modulo: 'Usuarios', entidadId: id, codigo: usuario, detalle: 'Instalación del sistema: primer administrador' });
+  await registrar(env, { id, usuario, rol: 'admin' }, { accion: 'CreÃ³', modulo: 'Usuarios', entidadId: id, codigo: usuario, detalle: 'InstalaciÃ³n del sistema: primer administrador' });
   return { ok: true };
 });
 
@@ -136,7 +136,7 @@ ruta('POST', '/api/login', async (req, env) => {
   const b = await cuerpo(req);
   const u = await env.DB.prepare('SELECT * FROM usuarios WHERE usuario = ?').bind(String(b.usuario || '').trim().toUpperCase()).first();
   const hash = u ? await hashClave(String(b.clave || ''), u.clave_sal) : await hashClave('x', 'x');
-  if (!u || !u.activo || !igualSeguro(hash, u.clave_hash)) falla(401, 'Usuario o contraseña incorrectos');
+  if (!u || !u.activo || !igualSeguro(hash, u.clave_hash)) falla(401, 'Usuario o contraseÃ±a incorrectos');
   const token = aleatorio(32);
   const expira = new Date(Date.now() + SESION_HORAS * 3600e3).toISOString();
   await env.DB.batch([
@@ -144,7 +144,7 @@ ruta('POST', '/api/login', async (req, env) => {
     env.DB.prepare('UPDATE usuarios SET ultimo_acceso = ? WHERE id = ?').bind(ahora(), u.id),
     env.DB.prepare('DELETE FROM sesiones WHERE expira_en < ?').bind(ahora())
   ]);
-  await registrar(env, u, { accion: 'Ingresó', modulo: 'Sesión', entidadId: u.id, codigo: u.usuario });
+  await registrar(env, u, { accion: 'IngresÃ³', modulo: 'SesiÃ³n', entidadId: u.id, codigo: u.usuario });
   const sesion = await sesionDe(new Request('http://x', { headers: { Authorization: 'Bearer ' + token } }), env);
   return { token, expira, usuario: sesion };
 });
@@ -152,7 +152,7 @@ ruta('POST', '/api/login', async (req, env) => {
 ruta('POST', '/api/logout', async (req, env, s) => {
   const auth = req.headers.get('Authorization') || '';
   if (auth.startsWith('Bearer ')) await env.DB.prepare('DELETE FROM sesiones WHERE token = ?').bind(await sha256(auth.slice(7))).run();
-  if (s) await registrar(env, s, { accion: 'Salió', modulo: 'Sesión', entidadId: s.id, codigo: s.usuario });
+  if (s) await registrar(env, s, { accion: 'SaliÃ³', modulo: 'SesiÃ³n', entidadId: s.id, codigo: s.usuario });
   return { ok: true };
 });
 
@@ -162,11 +162,11 @@ ruta('PUT', '/api/yo/clave', async (req, env, s) => {
   exigir(s);
   const b = await cuerpo(req);
   const u = await env.DB.prepare('SELECT * FROM usuarios WHERE id = ?').bind(s.id).first();
-  if (!igualSeguro(await hashClave(String(b.actual || ''), u.clave_sal), u.clave_hash)) falla(400, 'La contraseña actual no es correcta');
-  if (String(b.nueva || '').length < 8) falla(400, 'La nueva contraseña debe tener al menos 8 caracteres');
+  if (!igualSeguro(await hashClave(String(b.actual || ''), u.clave_sal), u.clave_hash)) falla(400, 'La contraseÃ±a actual no es correcta');
+  if (String(b.nueva || '').length < 8) falla(400, 'La nueva contraseÃ±a debe tener al menos 8 caracteres');
   const sal = aleatorio(16);
   await env.DB.prepare('UPDATE usuarios SET clave_hash = ?, clave_sal = ? WHERE id = ?').bind(await hashClave(b.nueva, sal), sal, s.id).run();
-  await registrar(env, s, { accion: 'Editó', modulo: 'Usuarios', entidadId: s.id, codigo: s.usuario, detalle: 'Cambió su contraseña', motivo: 'Cambio de contraseña propio' });
+  await registrar(env, s, { accion: 'EditÃ³', modulo: 'Usuarios', entidadId: s.id, codigo: s.usuario, detalle: 'CambiÃ³ su contraseÃ±a', motivo: 'Cambio de contraseÃ±a propio' });
   return { ok: true };
 });
 
@@ -203,8 +203,8 @@ ruta('PUT', '/api/usuarios/:id', async (req, env, s, p) => {
   const b = await cuerpo(req);
   const usuario = texto(b.usuario, 30)?.toUpperCase();
   if (!usuario || !/^[A-Z0-9._-]{3,30}$/.test(usuario)) falla(400, 'Usuario: 3 a 30 caracteres, sin espacios');
-  if (!ROLES.includes(b.rol)) falla(400, 'Rol inválido');
-  if (!texto(b.nombre)) falla(400, 'Ingresá el nombre completo');
+  if (!ROLES.includes(b.rol)) falla(400, 'Rol invÃ¡lido');
+  if (!texto(b.nombre)) falla(400, 'IngresÃ¡ el nombre completo');
   const previa = await env.DB.prepare('SELECT * FROM usuarios WHERE id = ?').bind(p.id).first();
   const valores = { usuario, nombre: texto(b.nombre, 120), iniciales: texto(b.iniciales, 8), correo: texto(b.correo, 160), rol: b.rol, activo: bool(b.activo ?? 1) };
   if (previa && previa.usuario !== usuario) falla(400, 'El nombre de usuario no se cambia');
@@ -213,23 +213,23 @@ ruta('PUT', '/api/usuarios/:id', async (req, env, s, p) => {
     if (admins.n <= 1) falla(400, 'Tiene que quedar al menos un administrador activo');
   }
   if (!previa) {
-    if (String(b.clave || '').length < 8) falla(400, 'La contraseña debe tener al menos 8 caracteres');
+    if (String(b.clave || '').length < 8) falla(400, 'La contraseÃ±a debe tener al menos 8 caracteres');
     const existe = await env.DB.prepare('SELECT id FROM usuarios WHERE usuario = ?').bind(usuario).first();
     if (existe) falla(409, 'Ya existe un usuario con ese nombre');
     valores.clave_sal = aleatorio(16);
     valores.clave_hash = await hashClave(b.clave, valores.clave_sal);
     await env.DB.prepare('INSERT INTO usuarios (id, usuario, nombre, iniciales, correo, rol, activo, clave_hash, clave_sal) VALUES (?,?,?,?,?,?,?,?,?)')
       .bind(p.id, valores.usuario, valores.nombre, valores.iniciales, valores.correo, valores.rol, valores.activo, valores.clave_hash, valores.clave_sal).run();
-    await registrar(env, s, { accion: 'Creó', modulo: 'Usuarios', entidadId: p.id, codigo: usuario, despues: { nombre: valores.nombre, rol: valores.rol, correo: valores.correo } });
+    await registrar(env, s, { accion: 'CreÃ³', modulo: 'Usuarios', entidadId: p.id, codigo: usuario, despues: { nombre: valores.nombre, rol: valores.rol, correo: valores.correo } });
     return { ok: true };
   }
   await guardar(env, s, { tabla: 'usuarios', id: p.id, valores, modulo: 'Usuarios', codigo: usuario, motivo: b.motivo });
   if (b.clave) {
-    if (String(b.clave).length < 8) falla(400, 'La contraseña debe tener al menos 8 caracteres');
+    if (String(b.clave).length < 8) falla(400, 'La contraseÃ±a debe tener al menos 8 caracteres');
     const sal = aleatorio(16);
     await env.DB.prepare('UPDATE usuarios SET clave_hash = ?, clave_sal = ? WHERE id = ?').bind(await hashClave(b.clave, sal), sal, p.id).run();
     await env.DB.prepare('DELETE FROM sesiones WHERE usuario_id = ?').bind(p.id).run();
-    await registrar(env, s, { accion: 'Editó', modulo: 'Usuarios', entidadId: p.id, codigo: usuario, detalle: 'Contraseña restablecida', motivo: texto(b.motivo) || 'Restablecimiento de contraseña' });
+    await registrar(env, s, { accion: 'EditÃ³', modulo: 'Usuarios', entidadId: p.id, codigo: usuario, detalle: 'ContraseÃ±a restablecida', motivo: texto(b.motivo) || 'Restablecimiento de contraseÃ±a' });
   }
   if (!valores.activo) await env.DB.prepare('DELETE FROM sesiones WHERE usuario_id = ?').bind(p.id).run();
   return { ok: true };
@@ -237,14 +237,14 @@ ruta('PUT', '/api/usuarios/:id', async (req, env, s, p) => {
 
 ruta('PUT', '/api/permisos/:rol', async (req, env, s, p) => {
   exigir(s, 'config:laboratorio');
-  if (!['lider', 'tecnico'].includes(p.rol)) falla(400, 'Solo se editan los permisos de Líder y Técnico');
+  if (!['lider', 'tecnico'].includes(p.rol)) falla(400, 'Solo se editan los permisos de LÃ­der y TÃ©cnico');
   const b = await cuerpo(req);
-  if (!texto(b.motivo)) falla(400, 'Indicá el motivo del cambio');
+  if (!texto(b.motivo)) falla(400, 'IndicÃ¡ el motivo del cambio');
   const nuevos = [...new Set((b.permisos || []).map(String))];
   const previos = (await env.DB.prepare('SELECT permiso FROM permisos_rol WHERE rol = ?').bind(p.rol).all()).results.map((r) => r.permiso);
   await env.DB.batch([env.DB.prepare('DELETE FROM permisos_rol WHERE rol = ?').bind(p.rol)]
     .concat(nuevos.map((perm) => env.DB.prepare('INSERT INTO permisos_rol (rol, permiso) VALUES (?,?)').bind(p.rol, perm))));
-  await registrar(env, s, { accion: 'Editó', modulo: 'Permisos', codigo: p.rol, antes: previos, despues: nuevos, motivo: texto(b.motivo) });
+  await registrar(env, s, { accion: 'EditÃ³', modulo: 'Permisos', codigo: p.rol, antes: previos, despues: nuevos, motivo: texto(b.motivo) });
   return { ok: true };
 });
 
@@ -261,7 +261,7 @@ ruta('PUT', '/api/personal/:usuarioId', async (req, env, s, p) => {
 ruta('PUT', '/api/capacitaciones/:id', async (req, env, s, p) => {
   exigir(s, 'personal:autorizar');
   const b = await cuerpo(req);
-  if (!texto(b.nombre)) falla(400, 'Indicá el nombre de la capacitación');
+  if (!texto(b.nombre)) falla(400, 'IndicÃ¡ el nombre de la capacitaciÃ³n');
   await guardar(env, s, { tabla: 'capacitaciones', id: p.id, modulo: 'Personal', codigo: texto(b.nombre, 120), motivo: b.motivo,
     valores: { usuario_id: texto(b.usuario_id, 60), nombre: texto(b.nombre, 200), fecha: texto(b.fecha, 10), horas: numero(b.horas), entidad: texto(b.entidad, 120) } });
   return { ok: true };
@@ -270,7 +270,7 @@ ruta('PUT', '/api/capacitaciones/:id', async (req, env, s, p) => {
 ruta('POST', '/api/capacitaciones/:id/anular', async (req, env, s, p) => {
   exigir(s, 'personal:autorizar');
   const b = await cuerpo(req);
-  if (!texto(b.motivo)) falla(400, 'Indicá el motivo');
+  if (!texto(b.motivo)) falla(400, 'IndicÃ¡ el motivo');
   await guardar(env, s, { tabla: 'capacitaciones', id: p.id, modulo: 'Personal', motivo: b.motivo, valores: { anulada: 1, motivo_anulacion: texto(b.motivo) } });
   return { ok: true };
 });
@@ -279,14 +279,14 @@ ruta('PUT', '/api/autorizaciones/:id', async (req, env, s, p) => {
   exigir(s, 'personal:autorizar');
   const b = await cuerpo(req);
   const previa = await env.DB.prepare('SELECT id FROM autorizaciones WHERE id = ?').bind(p.id).first();
-  if (previa) falla(409, 'Una autorización no se edita: revocala y otorgá una nueva');
+  if (previa) falla(409, 'Una autorizaciÃ³n no se edita: revocala y otorgÃ¡ una nueva');
   const u = await env.DB.prepare('SELECT usuario FROM usuarios WHERE id = ?').bind(b.usuario_id).first();
   const e = await env.DB.prepare('SELECT codigo FROM ensayos WHERE id = ?').bind(b.ensayo_id).first();
   if (!u || !e) falla(400, 'Usuario o ensayo inexistente');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.desde || ''))) falla(400, 'Fecha "desde" inválida');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.desde || ''))) falla(400, 'Fecha "desde" invÃ¡lida');
   await env.DB.prepare('UPDATE autorizaciones SET vigente = 0, revocada_en = ?, revocada_por = ?, motivo_revocacion = ? WHERE usuario_id = ? AND ensayo_id = ? AND vigente = 1')
-    .bind(ahora(), s.id, 'Reemplazada por una nueva autorización', b.usuario_id, b.ensayo_id).run();
-  await guardar(env, s, { tabla: 'autorizaciones', id: p.id, modulo: 'Personal', codigo: u.usuario + ' · ' + e.codigo,
+    .bind(ahora(), s.id, 'Reemplazada por una nueva autorizaciÃ³n', b.usuario_id, b.ensayo_id).run();
+  await guardar(env, s, { tabla: 'autorizaciones', id: p.id, modulo: 'Personal', codigo: u.usuario + ' Â· ' + e.codigo,
     valores: { usuario_id: b.usuario_id, ensayo_id: b.ensayo_id, desde: b.desde, autorizado_por: s.id, vigente: 1 } });
   return { ok: true };
 });
@@ -294,10 +294,10 @@ ruta('PUT', '/api/autorizaciones/:id', async (req, env, s, p) => {
 ruta('POST', '/api/autorizaciones/:id/revocar', async (req, env, s, p) => {
   exigir(s, 'personal:autorizar');
   const b = await cuerpo(req);
-  if (!texto(b.motivo)) falla(400, 'Indicá el motivo');
+  if (!texto(b.motivo)) falla(400, 'IndicÃ¡ el motivo');
   const a = await env.DB.prepare('SELECT a.*, u.usuario, e.codigo FROM autorizaciones a JOIN usuarios u ON u.id = a.usuario_id JOIN ensayos e ON e.id = a.ensayo_id WHERE a.id = ?').bind(p.id).first();
-  if (!a) falla(404, 'Autorización no encontrada');
-  await guardar(env, s, { tabla: 'autorizaciones', id: p.id, modulo: 'Personal', codigo: a.usuario + ' · ' + a.codigo, motivo: b.motivo,
+  if (!a) falla(404, 'AutorizaciÃ³n no encontrada');
+  await guardar(env, s, { tabla: 'autorizaciones', id: p.id, modulo: 'Personal', codigo: a.usuario + ' Â· ' + a.codigo, motivo: b.motivo,
     valores: { vigente: 0, revocada_en: ahora(), revocada_por: s.id, motivo_revocacion: texto(b.motivo) } });
   return { ok: true };
 });
@@ -305,9 +305,9 @@ ruta('POST', '/api/autorizaciones/:id/revocar', async (req, env, s, p) => {
 ruta('PUT', '/api/ensayos/:id', async (req, env, s, p) => {
   exigir(s, 'config:laboratorio');
   const b = await cuerpo(req);
-  if (!texto(b.codigo) || !texto(b.nombre)) falla(400, 'Código y nombre son obligatorios');
-  if (!ETAPAS.includes(b.etapa)) falla(400, 'Etapa inválida');
-  await guardar(env, s, { tabla: 'ensayos', id: p.id, modulo: 'Ensayos y métodos', codigo: texto(b.codigo, 20), motivo: b.motivo,
+  if (!texto(b.codigo) || !texto(b.nombre)) falla(400, 'CÃ³digo y nombre son obligatorios');
+  if (!ETAPAS.includes(b.etapa)) falla(400, 'Etapa invÃ¡lida');
+  await guardar(env, s, { tabla: 'ensayos', id: p.id, modulo: 'Ensayos y mÃ©todos', codigo: texto(b.codigo, 20), motivo: b.motivo,
     valores: { codigo: texto(b.codigo, 20).toUpperCase(), nombre: texto(b.nombre, 200), etapa: b.etapa, metodo: texto(b.metodo, 120), version: texto(b.version, 20),
       unidades: texto(b.unidades, 60), campos: JSON.stringify(Array.isArray(b.campos) ? b.campos : []), activo: bool(b.activo ?? 1) } });
   return { ok: true };
@@ -316,10 +316,10 @@ ruta('PUT', '/api/ensayos/:id', async (req, env, s, p) => {
 ruta('PUT', '/api/flujos/:id', async (req, env, s, p) => {
   exigir(s, 'config:laboratorio');
   const b = await cuerpo(req);
-  if (!texto(b.tipo_proyecto)) falla(400, 'Indicá el tipo de proyecto');
+  if (!texto(b.tipo_proyecto)) falla(400, 'IndicÃ¡ el tipo de proyecto');
   const edades = (b.edades_defecto || []).map(Number).filter((x) => x > 0);
-  if (!edades.length) falla(400, 'Indicá al menos una edad de rotura');
-  await guardar(env, s, { tabla: 'flujos', id: p.id, modulo: 'Ensayos y métodos', codigo: texto(b.tipo_proyecto, 80), motivo: b.motivo,
+  if (!edades.length) falla(400, 'IndicÃ¡ al menos una edad de rotura');
+  await guardar(env, s, { tabla: 'flujos', id: p.id, modulo: 'Ensayos y mÃ©todos', codigo: texto(b.tipo_proyecto, 80), motivo: b.motivo,
     valores: { tipo_proyecto: texto(b.tipo_proyecto, 80), descripcion: texto(b.descripcion, 300), edades_defecto: JSON.stringify(edades),
       pasos: JSON.stringify(Array.isArray(b.pasos) ? b.pasos : []), activo: bool(b.activo ?? 1) } });
   return { ok: true };
@@ -329,7 +329,7 @@ ruta('PUT', '/api/tolerancias/:id', async (req, env, s, p) => {
   exigir(s, 'config:laboratorio');
   const b = await cuerpo(req);
   if (!(numero(b.edad_horas) > 0) || !(numero(b.tolerancia_horas) > 0)) falla(400, 'Edad y tolerancia deben ser mayores que cero');
-  await guardar(env, s, { tabla: 'tolerancias', id: p.id, modulo: 'Ensayos y métodos', codigo: texto(b.etiqueta, 20), motivo: b.motivo,
+  await guardar(env, s, { tabla: 'tolerancias', id: p.id, modulo: 'Ensayos y mÃ©todos', codigo: texto(b.etiqueta, 20), motivo: b.motivo,
     valores: { edad_horas: numero(b.edad_horas), etiqueta: texto(b.etiqueta, 20), tolerancia_horas: numero(b.tolerancia_horas) } });
   return { ok: true };
 });
@@ -337,7 +337,7 @@ ruta('PUT', '/api/tolerancias/:id', async (req, env, s, p) => {
 ruta('PUT', '/api/configuracion/:clave', async (req, env, s, p) => {
   exigir(s, 'config:laboratorio');
   const b = await cuerpo(req);
-  await guardar(env, s, { tabla: 'configuracion', clave: 'clave', id: p.clave, modulo: 'Ensayos y métodos', codigo: p.clave, motivo: b.motivo,
+  await guardar(env, s, { tabla: 'configuracion', clave: 'clave', id: p.clave, modulo: 'Ensayos y mÃ©todos', codigo: p.clave, motivo: b.motivo,
     valores: { valor: texto(b.valor, 200) } });
   return { ok: true };
 });
@@ -372,19 +372,19 @@ ruta('PUT', '/api/proyectos/:id', async (req, env, s, p) => {
   exigir(s, 'proyectos:editar');
   const b = await cuerpo(req);
   const nombre = texto(b.nombre, 120), codigo = texto(b.codigo, 30)?.toUpperCase();
-  if (!nombre) falla(400, 'Ingresá el nombre del proyecto');
-  if (!codigo) falla(400, 'Ingresá el código');
+  if (!nombre) falla(400, 'IngresÃ¡ el nombre del proyecto');
+  if (!codigo) falla(400, 'IngresÃ¡ el cÃ³digo');
   const fecha = (v) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null;
   const ini = fecha(b.fecha_inicio), fin = fecha(b.fecha_fin);
   if (ini && fin && fin < ini) falla(400, 'La fecha de fin no puede ser anterior al inicio');
   const repetido = await env.DB.prepare('SELECT id FROM proyectos WHERE (nombre = ? OR codigo = ?) AND id <> ?').bind(nombre, codigo, p.id).first();
-  if (repetido) falla(409, 'Ya existe un proyecto con ese nombre o código');
+  if (repetido) falla(409, 'Ya existe un proyecto con ese nombre o cÃ³digo');
   if (!(await env.DB.prepare('SELECT id FROM flujos WHERE id = ?').bind(b.tipo_flujo_id || '').first())) falla(400, 'Tipo de proyecto inexistente');
-  if (!(await env.DB.prepare('SELECT id FROM usuarios WHERE id = ? AND activo = 1').bind(b.responsable_id || '').first())) falla(400, 'Elegí un responsable activo');
+  if (!(await env.DB.prepare('SELECT id FROM usuarios WHERE id = ? AND activo = 1').bind(b.responsable_id || '').first())) falla(400, 'ElegÃ­ un responsable activo');
   const equipo = [...new Set((b.equipo || []).map(String))];
   for (const u of equipo) if (!(await env.DB.prepare('SELECT id FROM usuarios WHERE id = ?').bind(u).first())) falla(400, 'Usuario del equipo inexistente');
   const ensayos = [...new Set((b.ensayos || []).map(String))];
-  if (!ensayos.length) falla(400, 'Elegí al menos un ensayo');
+  if (!ensayos.length) falla(400, 'ElegÃ­ al menos un ensayo');
   const etapas = {};
   for (const e of ensayos) {
     const fila = await env.DB.prepare('SELECT etapa FROM ensayos WHERE id = ?').bind(e).first();
@@ -392,9 +392,9 @@ ruta('PUT', '/api/proyectos/:id', async (req, env, s, p) => {
     etapas[e] = fila.etapa;
   }
   const edades = [...new Set((b.edades || []).map(Number).filter((x) => x > 0))].sort((x, y) => x - y);
-  if (Object.values(etapas).includes('endurecido') && !edades.length) falla(400, 'Elegí al menos una edad de rotura');
+  if (Object.values(etapas).includes('endurecido') && !edades.length) falla(400, 'ElegÃ­ al menos una edad de rotura');
   const objetivos = (b.objetivos || []).map((o) => {
-    if (!ensayos.includes(o.ensayo_id)) falla(400, 'Un objetivo usa un ensayo que no está en el proyecto');
+    if (!ensayos.includes(o.ensayo_id)) falla(400, 'Un objetivo usa un ensayo que no estÃ¡ en el proyecto');
     if (!['>=', '<=', 'entre', '='].includes(o.operador) || numero(o.valor_min) === null) falla(400, 'Objetivo incompleto');
     if (o.operador === 'entre' && !(numero(o.valor_max) > numero(o.valor_min))) falla(400, 'En un objetivo "entre", el valor hasta debe ser mayor');
     return { id: texto(o.id, 60) || nuevoId(), descripcion: texto(o.descripcion, 200) || '-', ensayo_id: o.ensayo_id, edad_dias: numero(o.edad_dias), operador: o.operador,
@@ -409,7 +409,7 @@ ruta('PUT', '/api/proyectos/:id', async (req, env, s, p) => {
     antes = {}; despues = {};
     for (const k of Object.keys(nuevo)) if (JSON.stringify(previo[k] ?? '') !== JSON.stringify(nuevo[k] ?? '')) { antes[k] = previo[k]; despues[k] = nuevo[k]; }
     if (!Object.keys(despues).length) return { ok: true, sinCambios: true };
-    if (!texto(b.motivo)) falla(400, 'Indicá el motivo del cambio');
+    if (!texto(b.motivo)) falla(400, 'IndicÃ¡ el motivo del cambio');
   }
   const stmts = [];
   if (previo) stmts.push(env.DB.prepare('UPDATE proyectos SET codigo = ?, nombre = ?, tipo_flujo_id = ?, responsable_id = ?, fecha_inicio = ?, fecha_fin = ? WHERE id = ?')
@@ -425,16 +425,16 @@ ruta('PUT', '/api/proyectos/:id', async (req, env, s, p) => {
   ensayos.forEach((e) => stmts.push(env.DB.prepare('INSERT INTO proyecto_ensayos (proyecto_id, ensayo_id, edades) VALUES (?,?,?)')
     .bind(p.id, e, etapas[e] === 'endurecido' ? JSON.stringify(edades) : null)));
   await env.DB.batch(stmts);
-  await registrar(env, s, { accion: previo ? 'Editó' : 'Creó', modulo: 'Proyectos', entidadId: p.id, codigo, proyecto: nombre,
+  await registrar(env, s, { accion: previo ? 'EditÃ³' : 'CreÃ³', modulo: 'Proyectos', entidadId: p.id, codigo, proyecto: nombre,
     antes: previo ? antes : undefined, despues: previo ? despues : { codigo, nombre, tipo: b.tipo_flujo_id, ensayos: ensayos.length, edades }, motivo: texto(b.motivo) });
   return { ok: true };
 });
 
-/* Eventos que registran los módulos que todavía guardan en el navegador (fases 2 a 7) */
+/* Eventos que registran los mÃ³dulos que todavÃ­a guardan en el navegador (fases 2 a 7) */
 ruta('POST', '/api/historial', async (req, env, s) => {
   exigir(s);
   const b = await cuerpo(req);
-  if (!texto(b.accion) || !texto(b.modulo)) falla(400, 'Faltan acción y módulo');
+  if (!texto(b.accion) || !texto(b.modulo)) falla(400, 'Faltan acciÃ³n y mÃ³dulo');
   await registrar(env, s, { accion: texto(b.accion, 40), modulo: texto(b.modulo, 60), entidadId: texto(b.entidad_id, 80), codigo: texto(b.codigo, 80),
     detalle: texto(b.detalle, 1000), antes: b.antes, despues: b.despues, motivo: texto(b.motivo, 500), proyecto: texto(b.proyecto, 120) });
   return { ok: true };
@@ -454,9 +454,9 @@ ruta('GET', '/api/historial', async (req, env, s) => {
   return filas.results;
 });
 
-/* ---------------- registros del laboratorio (Fase 4): diseños, roturas, lotes, informes, no conformes ----------------
+/* ---------------- registros del laboratorio (Fase 4): diseÃ±os, roturas, lotes, informes, no conformes ----------------
    Cada documento se guarda completo en registros.datos. Nada se borra: se marca anulado con motivo.
-   Regla 7: un informe solo pasa a aprobado o emitido con permiso de aprobar, y lo aprueba alguien distinto de quien lo elaboró. */
+   Regla 7: un informe solo pasa a aprobado o emitido con permiso de aprobar, y lo aprueba alguien distinto de quien lo elaborÃ³. */
 const COLECCIONES = {
   disenos: ['disenos:crear', 'resultados:registrar', 'roturas:registrar'],
   roturas: ['roturas:registrar'],
@@ -474,10 +474,10 @@ const COLECCIONES = {
 };
 const sesion_esTecnico = (s) => s && s.rol !== 'admin' && !s.permisos.includes('actividades:publicar');
 function exigirAlguno(sesion, permisos) {
-  if (!sesion) falla(401, 'Sesión vencida o inválida');
-  if (sesion.rol !== 'admin' && !permisos.some((p) => sesion.permisos.includes(p))) falla(403, 'Tu rol no tiene permiso para esta acción');
+  if (!sesion) falla(401, 'SesiÃ³n vencida o invÃ¡lida');
+  if (sesion.rol !== 'admin' && !permisos.some((p) => sesion.permisos.includes(p))) falla(403, 'Tu rol no tiene permiso para esta acciÃ³n');
 }
-const MODULO_COLECCION = { disenos: 'Diseño', roturas: 'Rotura', lotes: 'Lote de agregado', informes: 'Informes', tnc: 'Trabajo no conforme', contadores: 'Códigos', planes: 'Planificación', actividades: 'Actividades', correos: 'Correos', semanas: 'Actividades', poza: 'Poza de curado', documentos: 'Documentos', thermocrete: 'Thermocrete' };
+const MODULO_COLECCION = { disenos: 'DiseÃ±o', roturas: 'Rotura', lotes: 'Lote de agregado', informes: 'Informes', tnc: 'Trabajo no conforme', contadores: 'CÃ³digos', planes: 'PlanificaciÃ³n', actividades: 'Actividades', correos: 'Correos', semanas: 'Actividades', poza: 'Poza de curado', documentos: 'Documentos', thermocrete: 'Thermocrete' };
 
 ruta('GET', '/api/registros', async (req, env, s) => {
   exigir(s);
@@ -493,11 +493,11 @@ ruta('POST', '/api/registros', async (req, env, s) => {
   const b = await cuerpo(req);
   const items = Array.isArray(b.items) ? b.items : [];
   if (!items.length) return { ok: true, n: 0 };
-  if (items.length > 200) falla(400, 'Demasiados registros en un envío');
+  if (items.length > 200) falla(400, 'Demasiados registros en un envÃ­o');
   const sentencias = [];
   for (const it of items) {
     const col = String(it.coleccion || '');
-    if (!COLECCIONES[col]) falla(400, 'Colección desconocida');
+    if (!COLECCIONES[col]) falla(400, 'ColecciÃ³n desconocida');
     exigirAlguno(s, COLECCIONES[col]);
     const id = texto(it.id, 120);
     if (!id) falla(400, 'Registro sin id');
@@ -511,29 +511,29 @@ ruta('POST', '/api/registros', async (req, env, s) => {
     if (col === 'informes') {
       const ePrev = (antes && antes.estado) || 'borrador';
       const eNuevo = datos.estado || 'borrador';
-      if (ePrev === 'emitido' && eNuevo === 'emitido' && previa.datos !== json) falla(409, 'El informe ya fue emitido: crea una nueva versión para cambiarlo');
+      if (ePrev === 'emitido' && eNuevo === 'emitido' && previa.datos !== json) falla(409, 'El informe ya fue emitido: crea una nueva versiÃ³n para cambiarlo');
       if (!previa && (eNuevo === 'aprobado' || eNuevo === 'emitido')) {
         exigir(s, 'informes:aprobar');
       } else if (eNuevo !== ePrev && (eNuevo === 'aprobado' || eNuevo === 'emitido')) {
         exigir(s, 'informes:aprobar');
-        if (eNuevo === 'emitido' && ePrev !== 'aprobado') falla(400, 'Un informe no se emite sin revisión y aprobación');
+        if (eNuevo === 'emitido' && ePrev !== 'aprobado') falla(400, 'Un informe no se emite sin revisiÃ³n y aprobaciÃ³n');
         if (eNuevo === 'aprobado') {
-          if (datos.aprobado_por !== s.id) falla(400, 'La aprobación debe registrarse con tu usuario');
-          if (datos.elaborado_por === s.id && s.rol !== 'admin') falla(403, 'Quien elaboró el informe no puede aprobarlo');
+          if (datos.aprobado_por !== s.id) falla(400, 'La aprobaciÃ³n debe registrarse con tu usuario');
+          if (datos.elaborado_por === s.id && s.rol !== 'admin') falla(403, 'Quien elaborÃ³ el informe no puede aprobarlo');
         }
       }
     }
     if (col === 'actividades' && sesion_esTecnico(s)) {
       const antesA = antes || {};
       const soloMarca = antes && Object.keys(datos).every((k) => ['hecha', 'hecha_en', 'hecha_por'].includes(k) || JSON.stringify(datos[k]) === JSON.stringify(antesA[k]));
-      if (!soloMarca || antesA.responsable_id !== s.id) falla(403, 'El técnico solo marca como hechas sus propias actividades');
+      if (!soloMarca || antesA.responsable_id !== s.id) falla(403, 'El tÃ©cnico solo marca como hechas sus propias actividades');
     }
     if (col === 'tnc') {
       const a = antes || {};
       const gestion = ['evaluacion', 'decision', 'cierre'].some((k) => JSON.stringify(a[k] || null) !== JSON.stringify(datos[k] || null)) || (a.estado && a.estado !== datos.estado);
       if (gestion) exigir(s, 'tnc:cerrar');
     }
-    if (anulado && !(previa && previa.anulado) && !texto(datos.motivo_anulacion)) falla(400, 'Indicá el motivo de la anulación');
+    if (anulado && !(previa && previa.anulado) && !texto(datos.motivo_anulacion)) falla(400, 'IndicÃ¡ el motivo de la anulaciÃ³n');
     sentencias.push(env.DB.prepare(
       'INSERT INTO registros (coleccion, id, proyecto, codigo, datos, anulado, version, actualizado_por, actualizado_en) VALUES (?,?,?,?,?,?,1,?,?) ' +
       'ON CONFLICT(coleccion, id) DO UPDATE SET proyecto = excluded.proyecto, codigo = excluded.codigo, datos = excluded.datos, anulado = excluded.anulado, version = registros.version + 1, actualizado_por = excluded.actualizado_por, actualizado_en = excluded.actualizado_en'
@@ -541,12 +541,12 @@ ruta('POST', '/api/registros', async (req, env, s) => {
     if (anulado && !(previa && previa.anulado)) {
       sentencias.push(env.DB.prepare(
         'INSERT INTO historial_cambios (id, usuario_id, usuario, rol, accion, modulo, entidad_id, codigo, detalle, valor_anterior, valor_nuevo, motivo, proyecto) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
-      ).bind(nuevoId(), s.id, s.usuario, s.rol, 'Anuló', MODULO_COLECCION[col], id, texto(datos.codigo, 120), null, JSON.stringify({ anulado: 0 }), JSON.stringify({ anulado: 1 }), texto(datos.motivo_anulacion), texto(datos.proyecto || datos.proyectoId, 200)));
+      ).bind(nuevoId(), s.id, s.usuario, s.rol, 'AnulÃ³', MODULO_COLECCION[col], id, texto(datos.codigo, 120), null, JSON.stringify({ anulado: 0 }), JSON.stringify({ anulado: 1 }), texto(datos.motivo_anulacion), texto(datos.proyecto || datos.proyectoId, 200)));
     }
     if (col === 'informes' && antes && (antes.estado || 'borrador') !== (datos.estado || 'borrador')) {
       sentencias.push(env.DB.prepare(
         'INSERT INTO historial_cambios (id, usuario_id, usuario, rol, accion, modulo, entidad_id, codigo, detalle, valor_anterior, valor_nuevo, motivo, proyecto) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
-      ).bind(nuevoId(), s.id, s.usuario, s.rol, 'Cambió estado', 'Informes', id, texto(datos.codigo, 120), texto(datos.nombre, 200), JSON.stringify({ estado: antes.estado || 'borrador' }), JSON.stringify({ estado: datos.estado }), texto(datos.motivo_estado), texto(datos.proyecto || datos.proyectoId, 200)));
+      ).bind(nuevoId(), s.id, s.usuario, s.rol, 'CambiÃ³ estado', 'Informes', id, texto(datos.codigo, 120), texto(datos.nombre, 200), JSON.stringify({ estado: antes.estado || 'borrador' }), JSON.stringify({ estado: datos.estado }), texto(datos.motivo_estado), texto(datos.proyecto || datos.proyectoId, 200)));
     }
   }
   await env.DB.batch(sentencias);
@@ -554,7 +554,7 @@ ruta('POST', '/api/registros', async (req, env, s) => {
 });
 
 /* ---------- Inventario (base D1 "inventario", solo lectura) ----------
-   Equipos con su calibración vigente (regla 5) y materiales con su stock. El ERP nunca escribe en el inventario. */
+   Equipos con su calibraciÃ³n vigente (regla 5) y materiales con su stock. El ERP nunca escribe en el inventario. */
 function mesesFrecuencia(f, otro) {
   const t = String(f || '').toUpperCase();
   if (t === 'NO APLICA' || !t) return 0;
@@ -563,9 +563,9 @@ function mesesFrecuencia(f, otro) {
   if (t === 'TRIMESTRAL') return 3;
   if (t === 'MENSUAL') return 1;
   const o = String(otro || '').toUpperCase();
-  let m = /CADA\s+(\d+)\s+AÑOS?/.exec(o); if (m) return Number(m[1]) * 12;
+  let m = /CADA\s+(\d+)\s+AÃ‘OS?/.exec(o); if (m) return Number(m[1]) * 12;
   m = /CADA\s+(\d+)\s+MESES?/.exec(o); if (m) return Number(m[1]);
-  m = /(\d+)\s+VECES\s+AL\s+AÑO/.exec(o); if (m) return Math.max(1, Math.round(12 / Number(m[1])));
+  m = /(\d+)\s+VECES\s+AL\s+AÃ‘O/.exec(o); if (m) return Math.max(1, Math.round(12 / Number(m[1])));
   return 12;
 }
 function sumarMeses(iso, meses) {
@@ -576,10 +576,10 @@ function sumarMeses(iso, meses) {
 function estadoCalibracion(e, hoy) {
   const meses = mesesFrecuencia(e.frecuencia_calibracion, e.frecuencia_otro);
   if (e.estado !== 'HABILITADO') return { vigente: false, vence: '', motivo: e.estado === 'PRESTADO' ? 'Prestado' : 'Inhabilitado' };
-  if (!meses) return { vigente: true, vence: '', motivo: 'No requiere calibración' };
-  if (e.estado_calibracion !== 'CALIBRADO' || !e.fecha_ultima_calibracion) return { vigente: false, vence: '', motivo: 'Sin calibración registrada' };
+  if (!meses) return { vigente: true, vence: '', motivo: 'No requiere calibraciÃ³n' };
+  if (e.estado_calibracion !== 'CALIBRADO' || !e.fecha_ultima_calibracion) return { vigente: false, vence: '', motivo: 'Sin calibraciÃ³n registrada' };
   const vence = sumarMeses(e.fecha_ultima_calibracion, meses);
-  return vence && vence >= hoy ? { vigente: true, vence, motivo: 'Calibrado' } : { vigente: false, vence, motivo: 'Calibración vencida' };
+  return vence && vence >= hoy ? { vigente: true, vence, motivo: 'Calibrado' } : { vigente: false, vence, motivo: 'CalibraciÃ³n vencida' };
 }
 ruta('GET', '/api/inventario/equipos', async (req, env, s) => {
   exigir(s);
@@ -608,7 +608,7 @@ ruta('GET', '/api/inventario/materiales', async (req, env, s) => {
 export default {
   async fetch(req, env) {
     const cors = cabecerasCors(req, env);
-    // El sitio se sirve desde la misma dirección: todo lo que no es /api/ son archivos del sitio
+    // El sitio se sirve desde la misma direcciÃ³n: todo lo que no es /api/ son archivos del sitio
     if (env.ASSETS && !new URL(req.url).pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const partes = new URL(req.url).pathname.split('/').filter(Boolean);

@@ -43,44 +43,51 @@ var ICO = {
 /* Módulos en el orden del proceso del laboratorio; cada pestaña indica su cláusula de la norma */
 var HUBS = [
   {id:'inicio', l:'Inicio', ico:'inicio', tabs:[{l:'Inicio', p:'inicio', ico:'inicio'}]},
-  {id:'proyectos', l:'Proyectos', sec:'Laboratorio', ico:'proyectos', tabs:[
-    {l:'Proyectos', p:'proyectos', ico:'proyectos', iso:'7.1', isoT:'Revisión de solicitudes'},
-    {l:'Resumen del plan', p:'planificacion', v:'hub', ico:'resumen', iso:'7.1', isoT:'Planificación del trabajo'},
-    {l:'Plan de trabajo', p:'planificacion', v:'plan', ico:'plan', iso:'7.1', isoT:'Planificación del trabajo'},
-    {l:'Actividades', p:'planificacion', v:'actividades', ico:'actividades', iso:'6.2', isoT:'Asignación del personal'},
-    {l:'Calendario', p:'calendario', ico:'calendario'}]},
-  {id:'ensayos', l:'Ensayos', ico:'ensayos', tabs:[
-    {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', iso:'7.5', isoT:'Registros técnicos'},
-    {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', iso:'7.2', isoT:'Métodos de ensayo'},
-    {l:'Thermocrete', p:'thermocrete', ico:'thermo', iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
-    {l:'Roturas', p:'roturas', ico:'roturas', badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
-    {l:'Etiquetas', p:'etiquetas', ico:'etiquetas', iso:'7.4', isoT:'Manipulación de los ítems de ensayo'}]},
+  {id:'proyectos', l:'Proyectos', sec:'Laboratorio', ico:'proyectos', acc:[{l:'Nuevo proyecto', crear:'proyecto', ico:'proyectos', perm:'proyectos:editar'}, {l:'Actividad', crear:'actividad', ico:'actividades', perm:'actividades:publicar'}], tabs:[
+    {l:'Proyectos', p:'proyectos', ico:'proyectos', g:'Proyecto', iso:'7.1', isoT:'Revisión de solicitudes'},
+    {l:'Resumen', p:'planificacion', v:'hub', ico:'resumen', g:'Planificación', iso:'7.1', isoT:'Planificación del trabajo'},
+    {l:'Plan de trabajo', p:'planificacion', v:'plan', ico:'plan', g:'Planificación', iso:'7.1', isoT:'Planificación del trabajo'},
+    {l:'Actividades', p:'planificacion', v:'actividades', ico:'actividades', g:'Planificación', iso:'6.2', isoT:'Asignación del personal'},
+    {l:'Calendario', p:'calendario', ico:'calendario', g:'Planificación'}]},
+  {id:'ensayos', l:'Ensayos', ico:'ensayos', acc:[{l:'Nuevo diseño', crear:'diseno', ico:'disenos', perm:'disenos:crear'}, {l:'Importar curva', crear:'thermo', ico:'thermo', perm:'resultados:registrar'}, {l:'Registrar rotura', crear:'rotura', ico:'roturas', perm:'roturas:registrar'}], tabs:[
+    {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', req:['diseno'], iso:'7.5', isoT:'Registros técnicos'},
+    {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', req:['fresco', 'elaboracion'], iso:'7.2', isoT:'Métodos de ensayo'},
+    {l:'Thermocrete', p:'thermocrete', ico:'thermo', g:'Estado fresco', req:['fresco'], iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
+    {l:'Roturas', p:'roturas', ico:'roturas', g:'Estado endurecido', req:['endurecido'], badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
+    {l:'Etiquetas', p:'etiquetas', ico:'etiquetas', g:'Muestras', req:['elaboracion', 'endurecido'], iso:'7.4', isoT:'Manipulación de los ítems de ensayo'}]},
   {id:'resultados', l:'Resultados', ico:'resultados', tabs:[
-    {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
-    {l:'Informes', p:'reporte-rr', v:'informes', ico:'informe', iso:'7.8', isoT:'Informe de resultados'}]},
+    {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', g:'Resultados', req:['endurecido'], iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
+    {l:'Informes', p:'reporte-rr', v:'informes', ico:'informe', g:'Informe', iso:'7.8', isoT:'Informe de resultados'}]},
   {id:'calidad', l:'Calidad', sec:'Sistema de gestión', ico:'calidad', tabs:[
-    {l:'Trabajo no conforme', p:'no-conforme', ico:'tnc', iso:'7.10', isoT:'Trabajo no conforme'},
-    {l:'Documentos', p:'documentos', ico:'docs', iso:'8.3', isoT:'Control de documentos'},
-    {l:'Trazabilidad', p:'historial', ico:'traza', iso:'8.4', isoT:'Control de registros'}]},
+    {l:'No conforme', p:'no-conforme', ico:'tnc', g:'Control', iso:'7.10', isoT:'Trabajo no conforme'},
+    {l:'Documentos', p:'documentos', ico:'docs', g:'Documentación', iso:'8.3', isoT:'Control de documentos'},
+    {l:'Trazabilidad', p:'historial', ico:'traza', g:'Documentación', iso:'8.4', isoT:'Control de registros'}]},
   {id:'recursos', l:'Recursos', ico:'recursos', tabs:[
-    {l:'Personal', p:'personal', ico:'personal', iso:'6.2', isoT:'Personal'},
-    {l:'Equipos', p:'equipos', v:'equipos', ico:'equipos', iso:'6.4', isoT:'Equipamiento'},
-    {l:'Insumos', p:'equipos', v:'materiales', ico:'insumos', iso:'6.6', isoT:'Productos suministrados externamente'},
-    {l:'Materiales de diseño', p:'componentes', ico:'mezcla'}]},
+    {l:'Personal', p:'personal', ico:'personal', g:'Personal', iso:'6.2', isoT:'Personal'},
+    {l:'Equipos', p:'equipos', v:'equipos', ico:'equipos', g:'Equipamiento', iso:'6.4', isoT:'Equipamiento'},
+    {l:'Insumos', p:'equipos', v:'materiales', ico:'insumos', g:'Equipamiento', iso:'6.6', isoT:'Productos suministrados externamente'},
+    {l:'Materiales', p:'componentes', ico:'mezcla', g:'Catálogos'}]},
   {id:'analisis', l:'Análisis', sec:'Mejora', ico:'analisis', tabs:[
-    {l:'Indicadores', p:'reportes', ico:'indicadores', iso:'8.9', isoT:'Revisión por la dirección'},
-    {l:'Base histórica', p:'base-historica', ico:'base'},
-    {l:'Predicción', p:'prediccion', ico:'prediccion'},
-    {l:'Asistente', p:'asistente', ico:'asistente'}]},
+    {l:'Indicadores', p:'reportes', ico:'indicadores', g:'Seguimiento', iso:'8.9', isoT:'Revisión por la dirección'},
+    {l:'Base histórica', p:'base-historica', ico:'base', g:'Seguimiento'},
+    {l:'Predicción', p:'prediccion', ico:'prediccion', g:'Inteligencia'},
+    {l:'Asistente', p:'asistente', ico:'asistente', g:'Inteligencia'}]},
   {id:'admin', l:'Administración', sec:'Configuración', ico:'admin', tabs:[
-    {l:'Usuarios y roles', p:'usuarios', ico:'usuarios', iso:'6.2', isoT:'Autorizaciones del personal'},
-    {l:'Ensayos y métodos', p:'ensayos-metodos', ico:'metodos', iso:'7.2', isoT:'Selección y validación de métodos'},
-    {l:'Ajustes', p:'ajustes', ico:'ajustes'}]}
+    {l:'Usuarios y roles', p:'usuarios', ico:'usuarios', g:'Acceso', iso:'6.2', isoT:'Autorizaciones del personal'},
+    {l:'Ensayos y métodos', p:'ensayos-metodos', ico:'metodos', g:'Métodos', iso:'7.2', isoT:'Selección y validación de métodos'},
+    {l:'Ajustes', p:'ajustes', ico:'ajustes', g:'Sistema'}]}
 ];
 var HUB_EXTRA = {archivador:'proyectos'};
 var hubUltima = load('sid_hub_ultima', {});
 
-function tabPermitida(t){ return !usuarioActual || can('ver:' + t.p); }
+/* Con un proyecto activo, la cinta muestra solo lo que se eligió hacer en ese proyecto (sus etapas de ensayo) */
+function fichaActiva(){ return typeof proyectoFlujo !== 'undefined' && proyectoFlujo && typeof fichaDeProyecto === 'function' ? fichaDeProyecto(proyectoFlujo) : null; }
+function etapasActivas(){ var f = fichaActiva(); return f && (f.ensayos || []).length ? etapasDelChecklist(f) : null; }
+function tabPermitida(t){
+  if(usuarioActual && !can('ver:' + t.p)) return false;
+  var et = t.req ? etapasActivas() : null;
+  return !et || t.req.some(function(x){ return et[x]; });
+}
 function vistaDePanel(p){
   if(p === 'planificacion') return typeof planVista !== 'undefined' ? planVista : 'hub';
   if(p === 'reporte-rr') return typeof rrVista !== 'undefined' ? rrVista : 'cargas';
@@ -130,23 +137,33 @@ function badgeDe(t){
   return b && b.style.display !== 'none' && Number(b.textContent) > 0 ? Number(b.textContent) : 0;
 }
 
-/* ---------- menú lateral ---------- */
+/* ---------- menú lateral (solo celular) y pestañas de módulos en la barra superior ---------- */
 function renderHubNav(){
   var nav = document.getElementById('hub-nav');
-  if(!nav) return;
+  var top = document.getElementById('mod-tabs');
   var act = hubActual().hub.id;
-  var html = '', secAnt = null;
+  var html = '', secAnt = null, tops = '';
   HUBS.forEach(function(h){
     if(!h.tabs.some(tabPermitida)) return;
     if(h.sec && h.sec !== secAnt){ html += '<div class="hub-sec">' + esc(h.sec) + '</div>'; secAnt = h.sec; }
-    var n = h.tabs.reduce(function(a, t){ return a + badgeDe(t); }, 0);
+    var n = h.tabs.reduce(function(a, t){ return a + (tabPermitida(t) ? badgeDe(t) : 0); }, 0);
     html += '<button class="hub-item' + (h.id === act ? ' activo' : '') + '" data-hub="' + h.id + '" aria-label="' + esc(h.l) + '">' + svgIco(ICO[h.ico]) +
-      '<span class="hub-l">' + esc(h.l) + '</span>' + (n ? '<span class="hub-badge">' + n + '</span>' : '') + (h.tabs.length > 1 ? '<span class="hub-chev"></span>' : '') + '</button>';
+      '<span class="hub-l">' + esc(h.l) + '</span>' + (n ? '<span class="hub-badge">' + n + '</span>' : '') + '</button>';
+    tops += '<button class="mt-item' + (h.id === act ? ' activo' : '') + '" data-hub="' + h.id + '">' + svgIco(ICO[h.ico]) + '<span>' + esc(h.l) + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
   });
-  nav.innerHTML = html;
+  if(nav) nav.innerHTML = html;
+  if(top){ top.innerHTML = tops; ajustarModTabs(); }
 }
+/* Si los módulos no caben en la barra, los inactivos quedan solo con su ícono */
+function ajustarModTabs(){
+  var top = document.getElementById('mod-tabs');
+  if(!top) return;
+  top.classList.remove('compacto');
+  if(top.scrollWidth > top.clientWidth + 1) top.classList.add('compacto');
+}
+window.addEventListener('resize', function(){ clearTimeout(window._tModTabs); window._tModTabs = setTimeout(ajustarModTabs, 120); });
 
-/* Panel flotante con las secciones del módulo al pasar el cursor */
+/* Al pasar el cursor por un módulo de la barra superior se despliegan sus secciones */
 var hubFly = document.createElement('div');
 hubFly.className = 'hub-fly';
 document.body.appendChild(hubFly);
@@ -155,7 +172,7 @@ function mostrarHubFly(btn){
   var h = HUBS.filter(function(x){ return x.id === btn.dataset.hub; })[0];
   if(!h || window.innerWidth <= 980) return;
   var tabs = h.tabs.filter(tabPermitida);
-  if(tabs.length < 2 && !document.body.classList.contains('sidebar-mini')){ ocultarHubFly(); return; }
+  if(tabs.length < 2){ ocultarHubFly(); return; }
   hubFlyId = h.id;
   var cur = hubActual();
   hubFly.innerHTML = '<div class="hf-tit">' + esc(h.l) + '</div>' + tabs.map(function(t){
@@ -164,19 +181,20 @@ function mostrarHubFly(btn){
       (n ? '<b class="hf-n">' + n + '</b>' : (t.iso ? '<em>' + t.iso + '</em>' : '')) + '</button>';
   }).join('');
   var r = btn.getBoundingClientRect();
-  hubFly.style.left = (r.right + 10) + 'px';
-  hubFly.style.top = Math.min(r.top - 6, window.innerHeight - 60 - tabs.length * 40) + 'px';
+  hubFly.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 256)) + 'px';
+  hubFly.style.top = (r.bottom + 6) + 'px';
   hubFly.classList.add('show');
 }
 function ocultarHubFly(){ hubFly.classList.remove('show'); hubFlyId = ''; }
 document.addEventListener('mouseover', function(e){
-  var b = e.target.closest('#hub-nav .hub-item');
-  if(b){ clearTimeout(hubFlyT); if(hubFlyId !== b.dataset.hub) hubFlyT = setTimeout(function(){ mostrarHubFly(b); }, 140); return; }
+  var b = e.target.closest('#mod-tabs .mt-item');
+  if(b){ clearTimeout(hubFlyT); if(hubFlyId !== b.dataset.hub) hubFlyT = setTimeout(function(){ mostrarHubFly(b); }, 260); return; }
   if(e.target.closest('.hub-fly')){ clearTimeout(hubFlyT); return; }
-  if(hubFlyId){ clearTimeout(hubFlyT); hubFlyT = setTimeout(ocultarHubFly, 220); }
+  clearTimeout(hubFlyT);
+  if(hubFlyId) hubFlyT = setTimeout(ocultarHubFly, 220);
 });
 document.addEventListener('click', function(e){
-  var b = e.target.closest('#hub-nav .hub-item');
+  var b = e.target.closest('#hub-nav .hub-item, #mod-tabs .mt-item');
   if(b){ ocultarHubFly(); irAHub(b.dataset.hub); cerrarMenuMovil(); return; }
   var f = e.target.closest('[data-hf]');
   if(f){
@@ -185,36 +203,125 @@ document.addEventListener('click', function(e){
   }
 });
 
-/* ---------- barra del módulo con sus pestañas ---------- */
+/* ---------- cinta del módulo: secciones agrupadas con íconos grandes ---------- */
+var cintaCompacta = load('sid_cinta_compacta', false);
 function renderModbar(){
   var bar = document.getElementById('modbar');
   if(!bar) return;
   var cur = hubActual(), h = cur.hub;
   var tabs = h.tabs.filter(tabPermitida);
   document.body.classList.toggle('sin-modbar', h.id === 'inicio');
-  if(cur.tab) { hubUltima[h.id] = tabs.indexOf(cur.tab); save('sid_hub_ultima', hubUltima); }
+  document.body.classList.toggle('cinta-compacta', !!cintaCompacta);
+  if(cur.tab){ hubUltima[h.id] = h.tabs.indexOf(cur.tab); save('sid_hub_ultima', hubUltima); }
   var t = cur.tab;
-  var extra = !t ? panelInfo(panelActual).label : '';
-  bar.innerHTML = h.id === 'inicio' ? '' :
-    '<div class="mb-fila">' +
-      '<span class="mb-ico">' + svgIco(ICO[h.ico]) + '</span>' +
-      '<div class="mb-tit"><span class="mb-mod">' + esc(h.l) + '</span><h1>' + esc(t ? t.l : extra) + '</h1></div>' +
+  if(h.id === 'inicio'){ bar.innerHTML = ''; renderHubNav(); return; }
+  var grupos = [];
+  tabs.forEach(function(x){
+    var nombre = x.g || h.l;
+    var g = grupos.filter(function(y){ return y.l === nombre; })[0];
+    if(!g){ g = {l:nombre, items:[]}; grupos.push(g); }
+    g.items.push(x);
+  });
+  var acciones = (h.acc || []).filter(function(a){ return !a.perm || can(a.perm); });
+  var boton = function(x){
+    var i = h.tabs.indexOf(x), n = badgeDe(x);
+    return '<button class="rb-btn' + (x === t ? ' activo' : '') + '" data-mbt="' + h.id + ':' + i + '"' + (x.iso ? ' data-tip="ISO/IEC 17025 · ' + x.iso + ' · ' + esc(x.isoT || '') + '"' : '') + '>' +
+      '<span class="rb-i">' + svgIco(ICO[x.ico] || ICO[h.ico]) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="rb-l">' + esc(x.l) + '</span></button>';
+  };
+  var fa = fichaActiva();
+  bar.innerHTML = '<div class="rb-cinta">' + grupos.map(function(g){
+      return '<div class="rb-g"><div class="rb-items">' + g.items.map(boton).join('') + '</div><span class="rb-gl">' + esc(g.l) + '</span></div>';
+    }).join('') +
+    (acciones.length ? '<div class="rb-g rb-acc"><div class="rb-items">' + acciones.map(function(a){
+      return '<button class="rb-btn" data-rb-crear="' + a.crear + '"><span class="rb-i">' + svgIco(ICO[a.ico]) + '<i class="rb-mas">+</i></span><span class="rb-l">' + esc(a.l) + '</span></button>';
+    }).join('') + '</div><span class="rb-gl">Herramientas</span></div>' : '') +
+    '<div class="rb-ctx">' +
+      '<div class="rb-tit"><span>' + esc(h.l) + (fa ? ' · ' + esc(fa.nombre) : '') + '</span><h1>' + esc(t ? t.l : panelInfo(panelActual).label) + '</h1></div>' +
       (t && t.iso ? '<span class="mb-iso" data-tip="ISO/IEC 17025 · ' + esc(t.isoT || '') + '"><i>17025</i>' + t.iso + '</span>' : '') +
-    '</div>' +
-    (tabs.length > 1 ? '<nav class="mb-tabs" role="tablist">' + tabs.map(function(x){
-      var i = h.tabs.indexOf(x), n = badgeDe(x);
-      return '<button class="mb-tab' + (x === t ? ' activo' : '') + '" role="tab" data-mbt="' + h.id + ':' + i + '">' + svgIco(ICO[x.ico] || ICO[h.ico]) + '<span>' + esc(x.l) + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
-    }).join('') + '</nav>' : '');
+      '<button class="rb-plegar" data-rb-plegar data-tip="' + (cintaCompacta ? 'Mostrar cinta' : 'Compactar cinta') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (cintaCompacta ? '<path d="M6 9l6 6 6-6"/>' : '<path d="M18 15l-6-6-6 6"/>') + '</svg></button>' +
+    '</div></div>';
   renderHubNav();
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-mbt]');
-  if(!b) return;
-  var p = b.dataset.mbt.split(':'), h = HUBS.filter(function(x){ return x.id === p[0]; })[0];
-  irATab(h.tabs[Number(p[1])]);
+  if(b){ var p = b.dataset.mbt.split(':'), h = HUBS.filter(function(x){ return x.id === p[0]; })[0]; irATab(h.tabs[Number(p[1])]); return; }
+  var c = e.target.closest('[data-rb-crear]');
+  if(c){ var o = document.querySelector('#tb-crear-menu [data-crear="' + c.dataset.rbCrear + '"]'); if(o) o.click(); return; }
+  if(e.target.closest('[data-rb-plegar]')){ cintaCompacta = !cintaCompacta; save('sid_cinta_compacta', cintaCompacta); renderModbar(); }
 });
 
-/* Cada cambio de pantalla, sub-sección o vista actualiza el menú y la barra del módulo */
+/* ---------- proyecto activo: el espacio de trabajo se arma con lo elegido en el proyecto ---------- */
+function elegirProyectoGlobal(nombre){
+  if(nombre) fijarProyectoFlujo(nombre);
+  else { proyectoFlujo = null; save('sid_proyecto_flujo', null); }
+  if(typeof tcFiltro !== 'undefined'){ tcFiltro.proy = nombre || ''; tcSel = null; }
+  if(typeof ultimaVistaFlujo !== 'undefined') ultimaVistaFlujo = '';
+  var cal = document.getElementById('cal-proyecto'); if(cal && !nombre) cal.value = '';
+  document.querySelectorAll('.fmt-filtros [data-ff="proyecto"]').forEach(function(x){ x.value = ''; x.dispatchEvent(new Event('change', {bubbles:true})); });
+  renderProyectoSel();
+  var cur = hubActual();
+  if(panelActual === 'proyectos'){ if(nombre) abrirExpediente(nombre, 'resumen'); else cerrarExpediente(); }
+  else if(cur.tab && !tabPermitida(cur.tab)) irAHub(cur.hub.id);
+  else { if(PANEL_HOOKS[panelActual]) PANEL_HOOKS[panelActual](); if(typeof actualizarFlujo === 'function') actualizarFlujo(); }
+  renderModbar();
+  toast(nombre ? 'Espacio de trabajo: ' + nombre : 'Todos los proyectos');
+}
+function renderProyectoSel(){
+  var b = document.getElementById('ps-btn');
+  if(!b) return;
+  var f = fichaActiva();
+  document.body.classList.toggle('con-proyecto', !!f);
+  b.innerHTML = svgIco(ICO.proyectos) + '<span class="ps-txt"><small>Proyecto</small><b>' + esc(f ? f.nombre : 'Todos') + '</b></span><i class="ps-chev"></i>';
+}
+function etapasTexto(f){ var e = etapasDelChecklist(f); return ETAPAS_ENSAYO.filter(function(x){ return e[x.id]; }).map(function(x){ return x.label; }).join(' · '); }
+function renderProyectoPop(q){
+  var pop = document.getElementById('ps-pop');
+  var nq = normalizar(q || '');
+  var lista = PROYECTO_CATALOGO.map(function(n){ return fichaDeProyecto(n); }).filter(function(f){ return f && (!nq || normalizar(f.nombre + ' ' + (f.codigo || '')).indexOf(nq) > -1); });
+  pop.querySelector('.ps-lista').innerHTML = (nq ? '' : '<button class="ps-op' + (!proyectoFlujo ? ' activo' : '') + '" data-ps=""><b>Todos los proyectos</b><small>Vista general del laboratorio</small></button>') +
+    lista.map(function(f){
+      var nd = disenos.filter(function(d){ return proyectoNombre(d.proyectoId) === f.nombre && !d.anulado; }).length;
+      return '<button class="ps-op' + (f.nombre === proyectoFlujo ? ' activo' : '') + '" data-ps="' + esc(f.nombre) + '"><b>' + esc(f.nombre) + '</b><small><span class="mono">' + esc(f.codigo || '') + '</span>' + ' · ' + nd + ' diseño' + (nd === 1 ? '' : 's') + '</small></button>';
+    }).join('') + (lista.length ? '' : '<p class="nota-sm" style="padding:8px 12px;">Sin coincidencias.</p>');
+}
+document.addEventListener('click', function(e){
+  var wrap = document.getElementById('ps-wrap');
+  if(!wrap) return;
+  if(e.target.closest('#ps-btn')){
+    var abrir = !wrap.classList.contains('abierto');
+    wrap.classList.toggle('abierto', abrir);
+    if(abrir){ var q = document.getElementById('ps-q'); q.value = ''; renderProyectoPop(''); setTimeout(function(){ q.focus(); }, 30); }
+  } else {
+    var op = e.target.closest('[data-ps]');
+    if(op){ wrap.classList.remove('abierto'); elegirProyectoGlobal(op.dataset.ps || null); return; }
+    if(!wrap.contains(e.target)) wrap.classList.remove('abierto');
+  }
+  var um = document.getElementById('tb-user-wrap');
+  if(um){
+    if(e.target.closest('[data-salir]')){ um.classList.remove('abierto'); document.getElementById('btn-logout').click(); }
+    else if(e.target.closest('.tb-user')) um.classList.toggle('abierto');
+    else if(!um.contains(e.target)) um.classList.remove('abierto');
+  }
+});
+document.addEventListener('input', function(e){ if(e.target.id === 'ps-q') renderProyectoPop(e.target.value); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ var w = document.getElementById('ps-wrap'); if(w) w.classList.remove('abierto'); }
+  if(e.key === 'Enter' && e.target.id === 'ps-q'){ var op = document.querySelector('#ps-pop [data-ps]'); if(op) op.click(); }
+});
+
+/* Con proyecto activo, los formatos se filtran a ese proyecto sin pedirlo */
+if(typeof leerFiltros === 'function'){
+  var _leerFiltrosNav = leerFiltros;
+  leerFiltros = function(pre){ var f = _leerFiltrosNav(pre); if(!f.proyecto && proyectoFlujo) f.proyecto = proyectoFlujo; return f; };
+}
+/* Al entrar a Proyectos con un proyecto activo se abre su espacio de trabajo */
+var _irATabBase = irATab;
+irATab = function(t){
+  _irATabBase(t);
+  if(t.p === 'proyectos' && proyectoFlujo && typeof expedienteProyecto !== 'undefined' && !expedienteProyecto) abrirExpediente(proyectoFlujo, 'resumen');
+};
+
+/* Cada cambio de pantalla, sub-sección o vista actualiza la barra y la cinta */
 ['showPanel', 'showSubTab', 'mostrarVistaPlan', 'mostrarVistaRR', 'aplicarPermisos'].forEach(function(n){
   var orig = window[n];
   if(typeof orig !== 'function') return;
@@ -222,13 +329,29 @@ document.addEventListener('click', function(e){
 });
 var _mostrarVistaEquipos = mostrarVistaEquipos;
 mostrarVistaEquipos = function(v){ _mostrarVistaEquipos(v); renderModbar(); };
+var _abrirExpNav = abrirExpediente;
+abrirExpediente = function(n, t){ _abrirExpNav(n, t); renderProyectoSel(); renderModbar(); };
 
 (function montarNavegador(){
   var side = document.getElementById('side-nav');
   side.insertAdjacentHTML('beforebegin', '<nav class="hub-nav" id="hub-nav" aria-label="Módulos"></nav>');
+  var bar = document.querySelector('.topbar');
+  document.getElementById('tb-menu').insertAdjacentHTML('afterend',
+    '<div class="tb-marca"><img src="assets/logo-nexus.png" alt=""><span>Sistema <b>I+D</b></span></div><nav class="mod-tabs" id="mod-tabs" aria-label="Módulos"></nav>');
+  document.getElementById('tb-search').insertAdjacentHTML('beforebegin',
+    '<div class="ps-wrap" id="ps-wrap"><button class="ps-btn" id="ps-btn" type="button"></button><div class="ps-pop" id="ps-pop">' +
+      '<div class="ps-buscar"><input type="search" id="ps-q" placeholder="Buscar proyecto" autocomplete="off"></div><div class="ps-lista"></div></div></div>');
+  var user = bar.querySelector('.tb-user');
+  if(user){
+    var w = document.createElement('div');
+    w.className = 'tb-user-wrap'; w.id = 'tb-user-wrap';
+    user.parentNode.insertBefore(w, user); w.appendChild(user);
+    w.insertAdjacentHTML('beforeend', '<div class="tb-user-pop"><button data-salir><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</button></div>');
+  }
   var content = document.querySelector('main.content');
   content.insertAdjacentHTML('afterbegin', '<div class="modbar" id="modbar"></div>');
   var rb = document.getElementById('nav-roturas-badge');
   if(rb && window.MutationObserver) new MutationObserver(function(){ renderModbar(); }).observe(rb, {attributes:true, childList:true, characterData:true, subtree:true});
+  renderProyectoSel();
   renderModbar();
 })();
