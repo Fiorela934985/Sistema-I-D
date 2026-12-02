@@ -257,19 +257,8 @@ html[data-theme="dark"] .cal-celda.sel{box-shadow:0 0 0 2px #fff !important;}
 .cw-btn em{position:static;}
 .cw-btn.sem{min-width:0;}
 .cw-g.gal{min-width:min(300px,100%);}
-.cw-gal{height:36px;}
-.cw-gal-f{padding:2px;}
-.cw-p{width:auto;max-width:190px;padding:0 11px;}
-.cw-p.todos{flex-direction:row;align-items:center;width:auto;gap:6px;}
-.cw-p.todos svg{width:16px;height:16px;align-self:center;}
-.cw-p b{display:block;white-space:nowrap;text-overflow:ellipsis;}
-.cw-p small{display:none;}
 .cw-g.gal{flex:1 1 0;min-width:0;}
 .cw-g.gal .cw-b{flex:1;min-width:0;}
-.cw-gal{height:auto;}
-.cw-gal-f{flex-wrap:wrap;gap:2px;max-height:108px;overflow:hidden auto;}
-.cw-gal > button{display:none;}
-.cw-p{height:32px;}
 .cw-g.con-n > small{display:block;order:-1;margin-right:6px;min-height:0;}
 @media (max-width:980px){ .cw-g{border:0;padding:3px 4px;} .cw-g.gal{flex-basis:100%;} }
 
@@ -299,3 +288,7 @@ html[data-theme="dark"] .cal-celda.sel{box-shadow:0 0 0 2px #fff !important;}
 .eq-stock{color:#2f7d2a;font-size:.95rem;white-space:nowrap;}
 .eq-stock.bajo{color:#c02f2f;}
 #panel-equipos .eq-kpis{display:flex;flex-wrap:wrap;}
+/* Proyectos: galeria en una sola fila, con codigo y flechas */
+.cw-gal{height:66px;}
+.cw-g.gal{padding:7px 8px;}
+@media (min-width:981px){ .cw-fila:has(.cw-g.gal){flex-wrap:nowrap;} }
