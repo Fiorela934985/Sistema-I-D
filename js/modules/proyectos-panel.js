@@ -522,7 +522,7 @@ document.getElementById('proy-expediente').addEventListener('click', function(e)
     showPanel('disenos'); showSubTab('calcular');
     fillProyectoCatalogoSelect(document.getElementById('pp-proyecto'), expedienteProyecto);
     fillPpIteracionSelect(expedienteProyecto, '');
-    refreshNombrePreview();
+    LectorMezcla.refrescar();
     return;
   }
   var act = e.target.closest('[data-exp-act]');

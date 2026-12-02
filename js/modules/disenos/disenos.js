@@ -153,58 +153,8 @@ document.getElementById('confirm-accept').addEventListener('click', function(){
 function duplicateDesignToForm(d){
   showPanel('disenos');
   showSubTab('calcular');
-  fillProyectoCatalogoSelect(document.getElementById('pp-proyecto'), d.proyectoId || '');
-  registrarIteracion(proyectoNombre(d.proyectoId), d.iteracionId);
-  fillPpIteracionSelect(proyectoNombre(d.proyectoId), d.iteracionId);
-  document.getElementById('dis-colaborador').value = d.colaborador || '';
-  document.getElementById('dis-responsable').value = d.responsable || '';
-  componentesAdicionales = (d.componentesAdicionales || []).slice();
-  renderComponentesAdicionales();
-  document.getElementById('dis-planta').value = d.planta || '';
-  syncLaboratorio();
-  document.getElementById('dis-ndiseno').value = disenos.length + 1;
-  var tipoIdx = selectedTipoConcretoIndexByLabel(d.tipo);
-  document.getElementById('dis-tipo-concreto').value = tipoIdx >= 0 ? tipoIdx : '';
-  document.getElementById('dis-fc').value = d.fc || '';
-  document.getElementById('dis-ft').value = d.ft || '';
-  document.getElementById('dis-edad').value = d.edad || '';
-  document.getElementById('dis-tmn').value = d.tmn || '';
-  if(d.agregadoGrueso){
-    var aggIdx = -1;
-    for(var k=0;k<componentes.length;k++){ if(componentes[k].categoria==='Piedra' && componentes[k].nombre===d.agregadoGrueso){ aggIdx=k; break; } }
-    document.getElementById('dis-agregado-grueso').value = aggIdx>=0 ? aggIdx : '';
-  }
-  document.getElementById('dis-slump').value = d.slump || '';
-  document.getElementById('dis-exposicion').value = d.exposicion || '';
-  document.getElementById('dis-aire').value = d.aire || '';
-  document.getElementById('dis-desv-std').value = d.desvStd || '';
-  document.getElementById('dis-amc-efectiva').value = d.amcEfectiva || '';
-  document.getElementById('dis-agua-req').value = d.aguaReq || '';
-  document.getElementById('dis-pct-fino').value = d.pctFino || '';
-  document.getElementById('dis-pct-grueso').value = d.pctGrueso || '';
-  document.getElementById('dis-sufijo').value = '';
-  document.getElementById('hoja-nombre-editar-wrap').style.display = 'block';
-  document.getElementById('dis-estado-view').value = 'Iniciado';
-  if(d.extra){
-    document.querySelectorAll('#sub-calcular [data-key]').forEach(function(el){
-      if(d.extra[el.dataset.key] !== undefined) el.value = d.extra[el.dataset.key];
-    });
-  }
-  function findIdxByNombre(nombre){
-    for(var k=0;k<componentes.length;k++){ if(componentes[k].nombre === nombre) return k; }
-    return -1;
-  }
-  if(d.cementoMat){ var cIdx = findIdxByNombre(d.cementoMat); document.getElementById('dis-cemento-mat').value = cIdx>=0?cIdx:''; }
-  document.getElementById('dis-cemento-peso').value = d.cementoPeso || '';
-  if(d.aguaMat){ var aIdx = findIdxByNombre(d.aguaMat); document.getElementById('dis-agua-mat').value = aIdx>=0?aIdx:''; }
-  if(d.aditivoMat){ var dIdx = findIdxByNombre(d.aditivoMat); document.getElementById('dis-aditivo-mat').value = dIdx>=0?dIdx:''; }
-  document.getElementById('dis-aditivo-peso').value = d.aditivoPeso || '';
-  rebuildIncidenciaTable();
-  recalcFcr();
-  renderMezclaDisplay();
-  refreshNombrePreview();
-  toast('Diseño duplicado — editalo y presioná "Registrar Diseño" para guardarlo como uno nuevo');
-  document.getElementById('sub-calcular').scrollIntoView({behavior:'smooth', block:'start'});
+  if(d.iteracionId) registrarIteracion(proyectoNombre(d.proyectoId), d.iteracionId);
+  LectorMezcla.duplicar(d);
 }
 
 function handleCardAction(e){

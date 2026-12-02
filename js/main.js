@@ -2,22 +2,11 @@
 'use strict';
 
 /* ================= INIT ================= */
-buildPlantaSelect();
-buildTipoConcretoSelect();
-rebuildAllMaterialSelects();
-buildLimitesTable();
 renderComponentesPanel();
 refreshAllProyectoSelects();
-document.querySelectorAll('.acc-head').forEach(function(head){
-  head.addEventListener('click', function(){ head.closest('.params-col').classList.toggle('collapsed'); });
-});
 sincronizarEvidenciasRoturas();
 renderAllDesignViews();
-syncLaboratorio();
-document.getElementById('dis-fecha-mezcla').value = todayISO();
 document.getElementById('ro-fecha-elab').value = todayISO();
-renderMezclaDisplay();
-refreshNombrePreview();
 renderRRStudyList();
 renderRRDetail();
 renderRoturasAll();
@@ -27,6 +16,12 @@ showSubTab('calcular');
 
 /* ================= LOGIN ================= */
 var loginView = document.getElementById('login-view');
+/* La foto grande del ingreso acompaña suavemente al cursor */
+loginView.addEventListener('mousemove', function(e){
+  var f = document.getElementById('lg-fotos');
+  f.style.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(3));
+  f.style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(3));
+});
 var loadingViewEl = document.getElementById('loading-view');
 
 function entrarAlSistema(){

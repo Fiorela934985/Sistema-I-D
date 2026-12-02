@@ -35,14 +35,13 @@ function aplicarProyectoFlujo(){
   var vista = panelActual + '/' + subTabDisenos;
   if(vista === ultimaVistaFlujo) return;
   ultimaVistaFlujo = vista;
-  if(panelActual === 'disenos' && subTabDisenos === 'calcular' && typeof programarPronostico === 'function') programarPronostico();
   if(!proyectoFlujo) return;
   if(panelActual === 'disenos' && subTabDisenos === 'calcular'){
     var pp = document.getElementById('pp-proyecto');
     if(!pp.value){
       fillProyectoCatalogoSelect(pp, proyectoFlujo);
       fillPpIteracionSelect(proyectoFlujo, '');
-      refreshNombrePreview();
+      LectorMezcla.refrescar();
     }
   } else if(panelActual === 'calendario'){
     document.getElementById('cal-proyecto').value = proyectoFlujo;

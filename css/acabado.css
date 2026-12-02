@@ -44,8 +44,8 @@ html[data-theme="dark"] .topbar{background:rgba(15,31,38,.92);}
 .chart-card h4{font-size:.95rem;color:var(--text);}
 .inicio-col-title{font-size:1rem;}
 .section-title-row h3,.rr-toolbar h4,.exp-iter-head h4,.pc-head h4,.cal-dia h4,.cal-toolbar h3{font-weight:700;letter-spacing:-.01em;}
-.exp-header h2{font-size:1.65rem;font-weight:800;letter-spacing:-.02em;}
-.inicio-bienvenido{font-size:clamp(1.6rem,2.4vw,2.1rem);font-weight:800;letter-spacing:-.025em;}
+.exp-header h2{font-size:1.65rem;font-weight:700;letter-spacing:-.02em;}
+.inicio-bienvenido{font-size:clamp(1.6rem,2.4vw,2.1rem);font-weight:700;letter-spacing:-.025em;}
 .inicio-fecha-hora{font-size:.95rem;}
 
 /* ---------- Tarjetas: blancas con borde fino y sombra suave ---------- */
@@ -62,7 +62,7 @@ html[data-theme="dark"] .topbar{background:rgba(15,31,38,.92);}
 .kpi-grid{gap:clamp(10px,1.1vw,16px);}
 .kpi-card{padding:clamp(14px,1.2vw,20px) clamp(14px,1.3vw,22px);}
 .kpi-card::after{width:3px;}
-.kpi-num{font-size:1.65rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text);}
+.kpi-num{font-size:1.65rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text);}
 .kpi-label{font-size:.78rem;line-height:1.35;}
 .kpi-icon{width:2.6rem;height:2.6rem;border-radius:10px;}
 .kpi-icon svg{width:1.2rem;height:1.2rem;}
@@ -118,7 +118,7 @@ thead th{font-size:.68rem;}
 .acceso-txt b{font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .acceso-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sem-dia{border-radius:var(--radio);padding:.8rem .4rem;}
-.sem-dia b{font-family:var(--font-display);font-weight:800;font-size:1.4rem;}
+.sem-dia b{font-family:var(--font-display);font-weight:700;font-size:1.4rem;}
 
 /* ---------- Encabezado del expediente ---------- */
 .exp-header{border-radius:16px;padding:clamp(16px,1.8vw,26px);box-shadow:0 18px 40px -24px rgba(10,61,79,.6);}

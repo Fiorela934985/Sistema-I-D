@@ -22,7 +22,8 @@ function espVisible(el){
 function espTexto(el){ return (el.textContent || '').replace(/\s+/g, ' ').trim().replace(/^\+\s*/, ''); }
 function espIcono(t){
   var n = normalizar(t);
-  if(/excel|xlsx|csv/.test(n)) return 'excel';
+  if(/excel|xlsx|csv|exportar/.test(n)) return 'excel';
+  if(/editar/.test(n)) return 'editar';
   if(/pdf|pptx|imprimir|reporte/.test(n)) return 'imprimir';
   if(/actualizar/.test(n)) return 'refrescar';
   if(/publicar|enviar|reportar/.test(n)) return 'enviar';
@@ -92,6 +93,7 @@ document.addEventListener('click', function(e){
 /* Íconos que usan la Vista y las Acciones */
 Object.assign(ICO, {
   mas:'<path d="M12 5v14M5 12h14"/>',
+  editar:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   vista:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
   tabla:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
   excel:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 12l6 6M15 12l-6 6"/>',

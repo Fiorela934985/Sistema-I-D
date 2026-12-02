@@ -133,7 +133,7 @@ document.getElementById('bh-quitar-demo').addEventListener('click', function(){
   if(!exigir('datos:respaldo')) return;
   var n = disenosDeDemostracion().length;
   if(!n) return;
-  if(!confirm('Se eliminarán ' + n + ' diseños de demostración con sus roturas. Los diseños reales (importados del CSV o creados con la calculadora) no se tocan.\n\nRecomendación: descargá antes un respaldo. ¿Continuar?')) return;
+  if(!confirm('Se eliminarán ' + n + ' diseños de demostración con sus roturas. Los diseños reales (importados del CSV o registrados en el sistema) no se tocan.\n\nRecomendación: descargá antes un respaldo. ¿Continuar?')) return;
   var r = eliminarDatosDemostracion();
   toast('Se quitaron ' + r.disenos + ' diseños y ' + r.cargas + ' roturas de demostración');
   renderAllDesignViews();

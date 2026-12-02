@@ -157,7 +157,6 @@ document.getElementById('comp-tbody').addEventListener('click', function(e){
     save('sid10_componentes', componentes);
     if(compEditingIndex === idx) resetCompForm();
     renderComponentesPanel();
-    rebuildAllMaterialSelects();
     toast('Componente eliminado');
   }
 });
@@ -189,5 +188,4 @@ document.getElementById('comp-add').addEventListener('click', function(){
   save('sid10_componentes', componentes);
   resetCompForm();
   renderComponentesPanel();
-  rebuildAllMaterialSelects();
 });

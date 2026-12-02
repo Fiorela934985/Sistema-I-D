@@ -71,10 +71,10 @@ html[data-theme="dark"] .topbar{background:var(--surface);}
 /* ================= TIPOGRAFÍA Y ENCABEZADOS ================= */
 h1,h2,h3,h4,h5{color:var(--text);}
 .content-header{border-bottom:1px solid var(--line);}
-.content-header h2{font-size:1.45rem;font-weight:650;letter-spacing:-.015em;}
+.content-header h2{font-size:1.45rem;font-weight:700;letter-spacing:-.015em;}
 .content-header p{color:var(--text-muted);}
-.section-num{color:var(--text);font-weight:650;}
-.inicio-col-title{text-transform:none;letter-spacing:-.005em;font-weight:650;font-size:.98rem;color:var(--text);}
+.section-num{color:var(--text);font-weight:700;}
+.inicio-col-title{text-transform:none;letter-spacing:-.005em;font-weight:700;font-size:.98rem;color:var(--text);}
 .inicio-col-title .icol-icon{display:none;}
 .inicio-bienvenido{font-weight:700;letter-spacing:-.02em;}
 .inicio-fecha-hora,.inicio-fecha-hora b{color:var(--text-muted);font-family:var(--font-body);font-weight:500;}
@@ -216,7 +216,7 @@ th input.rr-tipo-name{color:var(--text);}
 
 /* ================= CALENDARIO ================= */
 .cal-toolbar{gap:8px;}
-.cal-toolbar h3{font-size:1.1rem;font-weight:650;min-width:180px;}
+.cal-toolbar h3{font-size:1.1rem;font-weight:700;min-width:180px;}
 .cal-nav{width:32px;height:32px;border-radius:8px;font-size:1.1rem;border-color:var(--line-2);}
 .cal-leyenda{gap:12px;font-size:.72rem;}
 .cal-layout{grid-template-columns:1fr 320px;gap:20px;}

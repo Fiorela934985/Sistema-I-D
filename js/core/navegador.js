@@ -70,11 +70,12 @@ var HUBS = [
     {l:'Personal', p:'personal', ico:'personal', g:'Personal', iso:'6.2', isoT:'Personal'},
     {l:'Equipos', p:'equipos', v:'equipos', ico:'equipos', g:'Inventario', iso:'6.4', isoT:'Equipamiento'},
     {l:'Insumos', p:'equipos', v:'materiales', ico:'insumos', g:'Inventario', iso:'6.6', isoT:'Productos suministrados externamente'},
-    {l:'Materiales de diseño', p:'componentes', ico:'mezcla', g:'Calculadora'}]},
+    {l:'Materiales de diseño', p:'componentes', ico:'mezcla', g:'Diseño'}]},
   {id:'calidad', l:'Calidad', ico:'calidad', tabs:[
     {l:'Documentos', p:'documentos', ico:'docs', g:'Calidad', iso:'8.3', isoT:'Control de documentos'},
-    {l:'Trabajo no conforme', p:'no-conforme', ico:'tnc', g:'Calidad', iso:'7.10', isoT:'Trabajo no conforme'},
-    {l:'Historial de cambios', p:'historial', ico:'traza', g:'Calidad', iso:'8.4', isoT:'Control de registros'}]},
+    {l:'Trabajo no conforme', p:'no-conforme', ico:'tnc', g:'Calidad', iso:'7.10', isoT:'Trabajo no conforme'}]},
+  {id:'auditoria', l:'Auditoría', ico:'traza', tabs:[
+    {l:'Auditoría', p:'historial', ico:'traza', g:'Registro de cambios', iso:'8.4', isoT:'Control de registros'}]},
   {id:'inteligencia', l:'Inteligencia', ico:'analisis', tabs:[
     {l:'Indicadores', p:'reportes', ico:'indicadores', g:'Inteligencia', iso:'8.9', isoT:'Revisión por la dirección'},
     {l:'Base histórica', p:'base-historica', ico:'base', g:'Inteligencia'},
@@ -216,73 +217,93 @@ document.addEventListener('click', function(e){
   }
 });
 
-/* ---------- encabezado del módulo: ícono, título y subtítulo · pestañas de secciones · botones de la pantalla ---------- */
+/* ---------- cinta (ribbon): grupos con botones de ícono y texto; en Proyectos, la fila de todos los proyectos ---------- */
 var RB_FN = {
   semAnt:function(){ msLunes = addDaysISO(msLunes, -7); renderMiSemana(); },
   semHoy:function(){ msLunes = lunesDe(todayISO()); renderMiSemana(); },
   semSig:function(){ msLunes = addDaysISO(msLunes, 7); renderMiSemana(); },
   poza:function(){ abrirRegistroPoza(); }
 };
-function ehBoton(o, cls){
-  return '<button class="eh-btn ' + (cls || '') + (o.activo ? ' activo' : '') + '" ' + o.at + (o.tip ? ' data-tip="' + esc(o.tip) + '"' : '') + '>' +
-    (o.ico ? svgIco(o.ico) : '') + (o.l ? '<span>' + esc(o.l) + '</span>' : '') + '</button>';
+var cintaOculta = load('sid_cinta_oculta', false);
+document.body.classList.toggle('cinta-oculta', cintaOculta);
+function cwBtn(o, cls){
+  return '<button class="cw-btn ' + (cls || '') + (o.activo ? ' activo' : '') + '" ' + o.at + (o.tip ? ' data-tip="' + esc(o.tip) + '"' : '') + (o.l ? '' : ' aria-label="' + esc(o.tip || '') + '"') + '>' +
+    (o.ico ? svgIco(o.ico) : '') + (o.l ? '<span>' + esc(o.l) + '</span>' : '') + (o.n ? '<em>' + o.n + '</em>' : '') + '</button>';
 }
+function cwGrupo(nombre, html, cls){ return '<div class="cw-g ' + (cls || '') + '"><div class="cw-b">' + html + '</div><small>' + esc(nombre) + '</small></div>'; }
+function cwProyectos(){
+  var fichas = (PROYECTO_CATALOGO || []).map(function(x){ return fichaDeProyecto(x); }).filter(Boolean);
+  var abierto = panelActual === 'proyectos' ? expedienteProyecto : null;
+  return '<div class="cw-gal"><button data-cw-mover="-1" aria-label="Proyectos anteriores">' + svgIco(ICO.izq) + '</button><div class="cw-gal-f" id="cw-gal">' +
+    '<button class="cw-p todos' + (!abierto && proyVista === 'archivo' ? ' activo' : '') + '" data-cw-proy="">' + svgIco(ICO.resumen) + '<b>Todos</b></button>' +
+    fichas.map(function(f){
+      return '<button class="cw-p' + (f.nombre === abierto ? ' activo' : '') + '" data-cw-proy="' + esc(f.nombre) + '" data-tip="' + esc(f.nombre) + '"><b>' + esc(f.nombre) + '</b><small>' + esc(f.codigo || '') + '</small></button>';
+    }).join('') + '</div><button data-cw-mover="1" aria-label="Más proyectos">' + svgIco(ICO.der) + '</button></div>';
+}
+var cwHubAnt = '', cwProyAnt = null;
 function renderModbar(){
   var bar = document.getElementById('modbar');
   if(!bar) return;
   var cur = hubActual(), h = cur.hub, t = cur.tab;
   var tabs = h.tabs.filter(tabPermitida);
   if(t){ hubUltima[h.id] = h.tabs.indexOf(t); save('sid_hub_ultima', hubUltima); }
-  /* Pestañas: una línea fina separa los grupos del proceso */
-  var gAnt = null, pest = '';
-  if(tabs.length > 1) tabs.forEach(function(x){
-    var g = x.g || h.l, n = badgeDe(x), i = h.tabs.indexOf(x);
-    if(gAnt !== null && g !== gAnt) pest += '<i class="eh-div"></i>';
-    gAnt = g;
-    var tip = g + (x.iso ? ' · ISO/IEC 17025 ' + x.iso + (x.isoT ? ' · ' + x.isoT : '') : '');
-    pest += '<button class="eh-tab' + (x === t ? ' activo' : '') + '" data-mbt="' + h.id + ':' + i + '" data-tip="' + esc(tip) + '">' + esc(x.l) + (n ? '<em>' + n + '</em>' : '') + '</button>';
-  });
-  /* Botones de la pantalla: vista (segmentos), semana, acciones y, al final, lo nuevo */
   var herr = (h.acc || []).filter(function(a){ return !a.perm || can(a.perm); });
   if(typeof ordenarCabeceras === 'function') ordenarCabeceras();
   var esp = typeof gruposEspejo === 'function' ? gruposEspejo(herr) : [];
-  var acc = '';
-  esp.filter(function(g){ return g.g === 'Vista'; }).forEach(function(g){
-    acc += '<div class="eh-seg">' + g.items.map(function(b){ return ehBoton({at:b.at, l:b.l, activo:b.activo}); }).join('') + '</div>';
+  var de = function(g){ return esp.filter(function(x){ return x.g === g; }); };
+  var html = '';
+  /* Secciones del módulo, agrupadas por proceso. En Proyectos, la galería ya es la lista de proyectos. */
+  var grupos = [];
+  (h.id === 'proyectos' ? tabs.filter(function(x){ return x.v !== 'archivo'; }) : tabs).forEach(function(x){
+    var g = x.g || h.l, ult = grupos[grupos.length - 1];
+    if(!ult || ult.g !== g) grupos.push(ult = {g:g, items:[]});
+    ult.items.push(x);
   });
+  if(h.id === 'proyectos'){ html += cwGrupo('Proyectos', cwProyectos(), 'gal'); grupos.forEach(function(g){ g.g = 'Análisis'; }); }
+  grupos.forEach(function(g){
+    html += cwGrupo(g.g, g.items.map(function(x){
+      var tip = x.iso ? 'ISO/IEC 17025 ' + x.iso + (x.isoT ? ' · ' + x.isoT : '') : '';
+      return cwBtn({at:'data-mbt="' + h.id + ':' + h.tabs.indexOf(x) + '"', ico:ICO[x.ico] || ICO[h.ico], l:x.l, activo:x === t, n:badgeDe(x), tip:tip});
+    }).join(''));
+  });
+  de('Vista').forEach(function(g){ html += cwGrupo('Vista', g.items.map(function(b){ return cwBtn(b); }).join('')); });
   (h.extra || []).forEach(function(g){
-    if(g.g === 'Semana' && typeof msLunes !== 'undefined'){
-      acc += '<div class="eh-sem">' + ehBoton({at:'data-rb-fn="semAnt"', ico:ICO.izq, tip:'Semana anterior'}, 'eh-ico') +
-        ehBoton({at:'data-rb-fn="semHoy"', l:rangoSemanaTexto(msLunes), tip:'Ir a esta semana'}, 'eh-sem-l') +
-        ehBoton({at:'data-rb-fn="semSig"', ico:ICO.der, tip:'Semana siguiente'}, 'eh-ico') + '</div>';
-    }
-  });
-  esp.filter(function(g){ return g.g === 'Acciones'; }).forEach(function(g){
-    acc += g.items.map(function(b){ return ehBoton(b, 'eh-sec'); }).join('');
+    if(g.g === 'Semana' && typeof msLunes !== 'undefined') html += cwGrupo('Semana', cwBtn({at:'data-rb-fn="semAnt"', ico:ICO.izq, tip:'Semana anterior'}, 'chico') +
+      cwBtn({at:'data-rb-fn="semHoy"', ico:ICO.calendario, l:rangoSemanaTexto(msLunes), tip:'Ir a esta semana'}, 'sem') + cwBtn({at:'data-rb-fn="semSig"', ico:ICO.der, tip:'Semana siguiente'}, 'chico'));
   });
   var nuevos = herr.map(function(a){ return {at:'data-rb-fn="' + a.fn + '"', ico:ICO[a.ico], l:a.l}; });
-  esp.filter(function(g){ return g.g === 'Nuevo'; }).forEach(function(g){ nuevos = nuevos.concat(g.items); });
-  acc += nuevos.map(function(b){ return ehBoton({at:b.at, ico:ICO.mas, l:b.l}, 'eh-pri'); }).join('');
-  /* Título y subtítulo */
-  var titulo = t ? t.l : panelInfo(panelActual).label;
-  var sub = (titulo !== h.l ? h.l : '') + (t && t.iso ? (titulo !== h.l ? ' · ' : '') + 'ISO/IEC 17025 ' + t.iso + (t.isoT ? ' · ' + t.isoT : '') : '');
-  bar.innerHTML = '<div class="eh">' +
-    '<div class="eh-id"><span class="eh-logo">' + svgIco(ICO[(t && t.ico) || h.ico] || ICO[h.ico]) + '</span><div class="eh-txt"><b>' + esc(titulo) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>' +
-    (pest ? '<nav class="eh-tabs">' + pest + '</nav>' : '') +
-    (acc ? '<div class="eh-acc">' + acc + '</div>' : '') + '</div>';
-  ajustarEh();
+  de('Nuevo').forEach(function(g){ nuevos = nuevos.concat(g.items); });
+  if(nuevos.length) html += cwGrupo('Nuevo', nuevos.map(function(b){ return cwBtn(b, 'nuevo'); }).join(''));
+  var acc = de('Acciones').map(function(g){ return g.items.map(function(b){ return cwBtn(b); }).join(''); }).join('');
+  if(acc) html += cwGrupo('Acciones', acc);
+  var gal = document.getElementById('cw-gal'), x0 = gal ? gal.scrollLeft : 0, fila = bar.querySelector('.cw-fila'), f0 = fila && cwHubAnt === h.id ? fila.scrollLeft : 0;
+  bar.innerHTML = '<div class="cw"><div class="cw-fila">' + html + '</div><button class="cw-min" data-cw-min data-tip="' + (cintaOculta ? 'Mostrar la cinta' : 'Ocultar la cinta') + '" aria-label="Mostrar u ocultar la cinta">' + svgIco(ICO.izq) + '</button></div>';
+  bar.querySelector('.cw-fila').scrollLeft = f0;
+  gal = document.getElementById('cw-gal');
+  if(gal){
+    gal.scrollLeft = x0;
+    var a = gal.querySelector('.cw-p.activo');
+    if(a && (cwProyAnt !== expedienteProyecto || cwHubAnt !== h.id)) gal.scrollLeft = a.offsetLeft - gal.offsetLeft - (gal.clientWidth - a.offsetWidth) / 2;
+    cwProyAnt = expedienteProyecto;
+  }
+  cwHubAnt = h.id;
   renderHubNav();
+  ajustarCinta();
 }
-/* Si no cabe en una fila, las pestañas bajan a una segunda línea */
-function ajustarEh(){
-  var e = document.querySelector('#modbar .eh');
-  if(!e) return;
-  e.classList.remove('eh-2');
-  var tb = e.querySelector('.eh-tabs');
-  if(e.scrollWidth > e.clientWidth + 1 || (tb && tb.scrollWidth > tb.clientWidth + 1) || window.innerWidth <= 980) e.classList.add('eh-2');
+/* Lo que queda fijo debajo de la cinta (p. ej. la barra de Nuevo diseño) usa esta altura */
+function ajustarCinta(){
+  var bar = document.getElementById('modbar');
+  document.documentElement.style.setProperty('--lm-top', (50 + bar.offsetHeight) + 'px');
 }
-window.addEventListener('resize', function(){ clearTimeout(window._tEh); window._tEh = setTimeout(ajustarEh, 120); });
+function alternarCinta(v){ cintaOculta = v; save('sid_cinta_oculta', v); document.body.classList.toggle('cinta-oculta', v); renderModbar(); }
+window.addEventListener('resize', function(){ clearTimeout(window._tCw); window._tCw = setTimeout(ajustarCinta, 120); });
+document.addEventListener('dblclick', function(e){ if(e.target.closest('#mod-tabs .mt-item')) alternarCinta(!cintaOculta); });
 document.addEventListener('click', function(e){
+  if(e.target.closest('[data-cw-min]')){ alternarCinta(!cintaOculta); return; }
+  var mv = e.target.closest('[data-cw-mover]');
+  if(mv){ var gl = document.getElementById('cw-gal'); gl.scrollBy({left:Number(mv.dataset.cwMover) * gl.clientWidth * .8, behavior:'smooth'}); return; }
+  var pr = e.target.closest('[data-cw-proy]');
+  if(pr){ if(pr.dataset.cwProy) abrirExpediente(pr.dataset.cwProy, expedienteProyecto ? expedienteTab : 'resumen'); else mostrarVistaProy('archivo'); renderModbar(); window.scrollTo({top:0}); return; }
   var b = e.target.closest('[data-mbt]');
   if(b){ var p = b.dataset.mbt.split(':'), h = HUBS.filter(function(x){ return x.id === p[0]; })[0]; irATab(h.tabs[Number(p[1])]); return; }
   var f = e.target.closest('[data-rb-fn]');

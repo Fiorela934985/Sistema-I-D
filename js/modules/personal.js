@@ -28,7 +28,7 @@ function renderFichasPersonal(){
       var f = Lab.personalDe(u.id) || {};
       var caps = Lab.capacitacionesDe(u.id).length;
       var auts = Lab.autorizaciones().filter(function(a){ return a.usuario_id === u.id && a.vigente; }).length;
-      return '<tr><td><span class="sb-avatar chico rol-'+u.rol+'">'+esc(inicialesUsuario(u))+'</span></td>' +
+      return '<tr><td><span class="sb-avatar chico rol-'+u.rol+'">'+esc(avatarIniciales(u))+'</span></td>' +
         '<td><b>'+esc(u.nombre || u.usuario)+'</b><div class="nota-sm mono">'+esc(u.usuario)+'</div></td>' +
         '<td><span class="tb-rol-chip rol-'+u.rol+'">'+esc(rolLabel(u.rol))+'</span></td>' +
         '<td>'+(f.puesto ? esc(f.puesto) : '<span class="chip-falta">Falta</span>')+'</td>' +

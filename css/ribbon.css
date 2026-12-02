@@ -1,0 +1,73 @@
+/* Sistema I+D — Ribbon (como Word): pestañas de módulos arriba y, debajo, la cinta con grupos. Reemplaza al menú lateral en escritorio. */
+@media (min-width:981px){
+  .sidebar,html:not([data-theme="dark"]) .sidebar{display:none !important;}
+  body,body.sidebar-mini{--sidebar-w:0px;}
+  .main-col{margin-left:0 !important;}
+  .topbar .tb-marca,.topbar .tb-user-wrap{display:flex !important;}
+  .topbar .mod-tabs{display:flex !important;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;}
+  .topbar .tb-search,.topbar .tb-search:focus-within{width:210px;flex-shrink:0;margin-right:0 !important;}
+  .topbar .tb-actions{margin-left:0;flex-shrink:0;}
+  .topbar .tb-marca{align-items:center;gap:8px;flex-shrink:0;}
+  .topbar .tb-marca span{white-space:nowrap;}
+}
+@media (min-width:981px) and (max-width:1240px){ .topbar .tb-marca span{display:none;} .topbar .tb-search,.topbar .tb-search:focus-within{width:150px;} }
+/* lo fijo (barra, cinta y Registrar) necesita que ningún contenedor corte el desplazamiento */
+html,body,#app-shell,.main-col,main.content,#panel-disenos,#sub-calcular{overflow:visible !important;}
+html{overflow-x:clip !important;}
+.topbar{position:sticky !important;top:0;z-index:60;}
+/* pestañas */
+.mod-tabs{align-self:stretch;align-items:stretch;gap:0;}
+.mt-item,.mt-item.activo,body.sin-modbar .mt-item.activo{position:relative;align-self:stretch !important;height:auto;padding:0 13px;border:0;border-radius:0;background:none;white-space:nowrap;flex-shrink:0;}
+.mt-item svg{display:none;}
+.mod-tabs.compacto .mt-item span{display:inline !important;}
+.mod-tabs.compacto .mt-item{padding:0 8px;font-size:.8rem;}
+.mt-item.activo,body.sin-modbar .mt-item.activo{color:var(--s-celeste-osc);font-weight:700;}
+.mt-item.activo::after{content:"" !important;display:block !important;position:absolute;left:10px;right:10px;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0;background:var(--s-celeste) !important;}
+/* cinta */
+.modbar,body .modbar,html[data-theme="dark"] .modbar{position:sticky;top:50px;z-index:30;border-bottom:1px solid var(--s-borde) !important;box-shadow:0 6px 14px -14px rgba(16,36,48,.5) !important;padding:0 !important;}
+.cw{position:relative;display:flex;align-items:stretch;height:92px;background:#f7f9fa;}
+html[data-theme="dark"] .cw{background:var(--s-superficie);}
+.cw-fila{display:flex;align-items:stretch;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:0 10px;scrollbar-width:thin;}
+.cw-g{display:flex;flex-direction:column;flex-shrink:0;padding:6px 8px 3px;border-right:1px solid var(--s-borde-2);}
+.cw-g:last-child{border-right:0;}
+.cw-b{display:flex;align-items:stretch;gap:2px;flex:1;min-height:0;}
+.cw-g > small{text-align:center;font-size:.66rem;line-height:15px;color:var(--s-texto-2);white-space:nowrap;}
+.cw-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:62px;max-width:96px;padding:3px 8px;border:1px solid transparent;border-radius:5px;background:none;color:var(--s-texto);font-size:.74rem;line-height:1.15;text-align:center;cursor:pointer;}
+.cw-btn svg{width:24px;height:24px;flex-shrink:0;color:var(--s-celeste);stroke-width:1.6;}
+.cw-btn:hover{background:#e6eff4;}
+html[data-theme="dark"] .cw-btn:hover{background:var(--s-tenue);}
+.cw-btn.activo{background:#dceff7;border-color:#a9d6e8;font-weight:700;color:var(--s-celeste-osc);}
+html[data-theme="dark"] .cw-btn.activo{background:var(--s-celeste-claro);border-color:var(--s-celeste);}
+.cw-btn:focus-visible{outline:2px solid var(--s-celeste);outline-offset:-2px;}
+.cw-btn[disabled]{opacity:.45;pointer-events:none;}
+.cw-btn.nuevo svg{color:#3f9d36;stroke-width:2.2;}
+.cw-btn em{position:absolute;top:0;right:10px;min-width:16px;padding:0 4px;border-radius:8px;background:#d64545;color:#fff;font-style:normal;font-size:.64rem;font-weight:700;line-height:16px;}
+.cw-btn.sem{min-width:104px;}
+.cw-btn.chico{min-width:30px;padding:0;}
+.cw-btn.chico svg{width:17px;height:17px;color:var(--s-texto-2);}
+/* galería de proyectos (como "Estilos" en Word) */
+.cw-g.gal{flex:1 1 360px;min-width:300px;}
+.cw-gal{position:relative;display:flex;flex:1;min-width:0;min-height:0;border:1px solid var(--s-borde-2);border-radius:6px;background:var(--s-superficie);}
+.cw-gal-f{display:flex;gap:3px;flex:1;min-width:0;padding:3px;overflow-x:auto;scrollbar-width:none;}
+.cw-gal-f::-webkit-scrollbar{display:none;}
+.cw-gal > button{width:24px;border:0;background:none;color:var(--s-texto-2);cursor:pointer;flex-shrink:0;}
+.cw-gal > button:hover{background:var(--s-tenue);}
+.cw-gal > button svg{width:15px;height:15px;}
+.cw-p{display:flex;flex-direction:column;justify-content:center;gap:3px;width:128px;flex-shrink:0;padding:2px 9px;border:1px solid transparent;border-radius:4px;background:none;text-align:left;color:var(--s-texto);cursor:pointer;}
+.cw-p.todos{width:74px;align-items:center;}
+.cw-p.todos svg{width:22px;height:22px;color:var(--s-celeste);}
+.cw-p b{font-size:.76rem;line-height:1.15;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cw-p small{font-size:.67rem;color:var(--s-texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cw-p:hover{background:var(--s-tenue);}
+.cw-p.activo{background:#dceff7;border-color:#7cc3de;color:var(--s-celeste-osc);}
+html[data-theme="dark"] .cw-p.activo{background:var(--s-celeste-claro);}
+.cw-p:focus-visible{outline:2px solid var(--s-celeste);outline-offset:-2px;}
+/* ocultar / mostrar */
+.cw-min{align-self:flex-end;width:28px;height:24px;border:0;background:none;color:var(--s-texto-2);cursor:pointer;flex-shrink:0;}
+.cw-min:hover{color:var(--s-celeste-osc);}
+.cw-min svg{width:14px;height:14px;transform:rotate(90deg);}
+body.cinta-oculta .cw{height:26px;}
+body.cinta-oculta .cw-fila{visibility:hidden;}
+body.cinta-oculta .cw-min svg{transform:rotate(-90deg);}
+@media (max-width:980px){ .modbar,body .modbar,html[data-theme="dark"] .modbar{position:static;} .cw-g.gal{min-width:260px;} }
+@media print{ .modbar{display:none !important;} }

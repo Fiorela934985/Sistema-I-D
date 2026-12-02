@@ -27,7 +27,7 @@ function renderAjustes(){
   applySettingsToUI();
   var u = usuarioActual;
   document.getElementById('cuenta-resumen').innerHTML = u ?
-    '<div class="cuenta-fila"><span class="sb-avatar rol-'+u.rol+'">'+esc(inicialesUsuario(u))+'</span><div><b>'+esc(u.nombre||u.usuario)+'</b><span>'+esc(u.usuario)+' · '+esc(rolLabel(u.rol))+'</span></div></div>' +
+    '<div class="cuenta-fila"><span class="sb-avatar rol-'+u.rol+'">'+esc(avatarIniciales(u))+'</span><div><b>'+esc(u.nombre||u.usuario)+'</b><span>'+esc(u.usuario)+' · '+esc(rolLabel(u.rol))+'</span></div></div>' +
     '<p class="nota-sm">'+esc((ROLES_DEF[u.rol]||{}).desc||'')+'</p>' : '';
   var usado = 0;
   for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(/^sid/.test(k)) usado += (localStorage.getItem(k)||'').length; }

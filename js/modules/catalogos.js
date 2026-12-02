@@ -43,16 +43,6 @@ var PLANTA_LAB = [
   {nombre:'KAM-Coam', codigo:'KAM', lab:'KAM-Coa'},
   {nombre:'KAM-Salaverry', codigo:'KAM', lab:'KAM-Sal'}
 ];
-function buildPlantaSelect(){
-  var sel = document.getElementById('dis-planta');
-  sel.innerHTML = PLANTA_LAB.map(function(p){ return '<option value="'+esc(p.nombre)+'">'+esc(p.nombre)+'</option>'; }).join('');
-}
-function syncLaboratorio(){
-  var planta = document.getElementById('dis-planta').value;
-  var info = PLANTA_LAB.filter(function(p){ return p.nombre === planta; })[0];
-  document.getElementById('dis-laboratorio').value = info ? info.lab : '';
-}
-document.getElementById('dis-planta').addEventListener('change', syncLaboratorio);
 
 /* ================= DÍAS DE ROTURA (predeterminado / personalizado) ================= */
 function buildDiasCustomChecks(containerId, prefix){
@@ -91,12 +81,6 @@ var TIPO_CONCRETO_DEFS = [
   {label:'Concreto por relación a/mc', code:'C'},
   {label:'Concreto de alta resistencia', code:'C'}
 ];
-function buildTipoConcretoSelect(){
-  var sel = document.getElementById('dis-tipo-concreto');
-  sel.innerHTML = '<option value="">Elegí un tipo…</option>' + TIPO_CONCRETO_DEFS.map(function(t,i){
-    return '<option value="'+i+'">'+esc(t.label)+' ('+t.code+')</option>';
-  }).join('');
-}
 function selectedTipoConcretoIndexByLabel(label){
   for(var i=0;i<TIPO_CONCRETO_DEFS.length;i++){ if(TIPO_CONCRETO_DEFS[i].label === label) return i; }
   return -1;

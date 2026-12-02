@@ -1,0 +1,79 @@
+/* Sistema I+D — Ingreso: marco redondeado, formulario a la izquierda y fotos reales de laboratorio a la derecha */
+#login-view{display:flex !important;align-items:center !important;justify-content:center !important;padding:28px !important;overflow:auto;background:#f3f9fc !important;}
+#login-view.hidden{display:none !important;}
+/* círculos del fondo, con movimiento lento */
+.lg-fondo{position:fixed;inset:0;overflow:hidden;pointer-events:none;}
+.lg-fondo i{position:absolute;border-radius:50%;background:linear-gradient(145deg,#7fc9e6,#2b9fca);}
+.lg-fondo i:nth-child(1){width:46vw;height:46vw;right:-13vw;top:-24vw;animation:lg-deriva 18s ease-in-out infinite alternate;}
+.lg-fondo i:nth-child(2){width:50vw;height:50vw;left:-21vw;bottom:-27vw;background:linear-gradient(145deg,#5bb7dc,#0a8fbf);animation:lg-deriva 22s ease-in-out infinite alternate-reverse;}
+.lg-fondo i:nth-child(3){width:110px;height:110px;left:20vw;top:3vh;background:linear-gradient(145deg,#9bd48f,#4caf3e);animation:lg-deriva 14s ease-in-out infinite alternate;}
+@keyframes lg-deriva{from{transform:translate(0,0);}to{transform:translate(2.4vw,2.8vh);}}
+
+.lg{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);width:min(1180px,100%);min-height:min(690px,calc(100vh - 56px));margin:auto;background:#fff;border:5px solid #0a7fb0;border-radius:36px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(8,70,100,.5);animation:lg-entra .7s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes lg-entra{from{opacity:0;transform:translateY(22px) scale(.985);}to{opacity:1;transform:none;}}
+
+/* formulario */
+#login-view .lg .login-card{position:relative;display:flex;flex-direction:column;justify-content:center;width:auto;max-width:none;margin:0;padding:96px 60px 56px;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;align-self:stretch;justify-self:stretch;min-width:0;}
+#login-view .lg .login-card::before,#login-view .lg .login-card::after{display:none;}
+.lg-marca{position:absolute;left:36px;top:30px;display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:700;color:#14303c;}
+.lg-marca img{width:34px;height:34px;object-fit:contain;}
+.lg-marca b{color:#0a8fbf;}
+#login-view .lg .login-title{margin:0 0 8px;font-size:2.3rem;font-weight:700;letter-spacing:-.02em;color:#14303c;text-align:left;}
+#login-view .lg .login-title::before{display:none;}
+#login-view .lg .login-sub{display:block;margin:0 0 34px;font-size:.9rem;color:#66777f;text-align:left;}
+#login-view .lg #login-form{width:100%;}
+.lg-label{display:block;font-size:.8rem;font-weight:700;color:#14303c;margin-top:4px;}
+#login-view .lg .login-field{width:100%;height:44px;box-sizing:border-box;padding:0;margin:0 0 20px;background:none;border:0;border-bottom:1.5px solid #d3e0e7;border-radius:0;box-shadow:none;transition:border-color .2s;}
+#login-view .lg .login-field:focus-within{border-color:#0a8fbf;background:none;box-shadow:0 1.5px 0 #0a8fbf;}
+#login-view .lg .login-field input{height:100%;font-size:.95rem;color:#14303c;}
+#login-view .lg .login-field input::placeholder{color:#9aa9b1;}
+#login-view .lg .login-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#14303c;}
+#login-view .lg .login-eye{display:flex;padding:8px;border:0;background:none;color:#7d909a;cursor:pointer;}
+#login-view .lg .login-eye:hover{color:#0a8fbf;}
+#login-view .lg .login-error{min-height:20px;margin:0 0 8px;font-size:.82rem;color:#c93b3b;}
+#login-view .lg .login-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;min-width:176px;height:48px;margin:0;padding:0 28px;border:0;border-radius:10px;background:#0a8fbf;color:#fff;font-size:.95rem;font-weight:700;box-shadow:0 16px 26px -14px rgba(10,143,191,.85);transition:background .2s,box-shadow .2s;}
+#login-view .lg .login-btn:hover{background:#087aa4;}
+#login-view .lg .login-btn svg{transition:transform .2s;}
+#login-view .lg .login-btn:hover svg{transform:translateX(4px);}
+#login-view .lg .login-btn:focus-visible{outline:3px solid #9bd5ec;outline-offset:2px;}
+#login-view .lg .login-btn:disabled{opacity:.6;}
+
+/* fotos */
+.lg-fotos{position:relative;min-width:0;--mx:0;--my:0;}
+.lg-foto{position:absolute;overflow:hidden;background:#dbe6eb;}
+.lg-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.lg-grande{inset:54px 46px 96px 34px;border-radius:30px;transform:translate(calc(var(--mx) * -8px),calc(var(--my) * -8px));transition:transform .5s ease-out;}
+.lg-grande figure{position:absolute;inset:0;margin:0;opacity:0;animation:lg-pasa 21s infinite;}
+.lg-grande figure img{animation:lg-acerca 21s infinite;transform-origin:60% 60%;}
+.lg-grande figure:nth-child(2),.lg-grande figure:nth-child(2) img{animation-delay:7s;}
+.lg-grande figure:nth-child(3),.lg-grande figure:nth-child(3) img{animation-delay:14s;}
+.lg-grande figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,48,68,0) 58%,rgba(6,48,68,.72));}
+.lg-grande figcaption{position:absolute;right:26px;bottom:22px;z-index:1;color:#fff;font-size:1.05rem;font-weight:700;}
+@keyframes lg-pasa{0%{opacity:0;}5%,33.3%{opacity:1;}38.3%,100%{opacity:0;}}
+@keyframes lg-acerca{0%{transform:scale(1);}40%,100%{transform:scale(1.12);}}
+.lg-chica{border:6px solid #fff;box-shadow:0 22px 40px -20px rgba(6,48,68,.65);}
+.lg-c1{left:2px;bottom:44px;width:30%;aspect-ratio:4/5;border-radius:22px;animation:lg-flota 7s ease-in-out infinite;}
+.lg-c2{right:18px;top:26px;width:24%;aspect-ratio:1;border-radius:50%;animation:lg-flota 8.5s ease-in-out infinite reverse;}
+@keyframes lg-flota{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.lg-cred{position:absolute;right:46px;bottom:30px;margin:0;font-size:.68rem;color:#75868e;}
+.lg-cred a{color:inherit;}
+
+@media (max-width:900px){
+  #login-view{padding:14px !important;}
+  .lg{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:26px;border-width:4px;}
+  .lg-fotos{order:-1;height:230px;}
+  .lg-grande{inset:0;border-radius:0;}
+  .lg-c1{display:none;}
+  .lg-c2{width:96px;right:18px;top:18px;}
+  .lg-grande figcaption{font-size:.9rem;bottom:14px;}
+  .lg-cred{right:auto;left:14px;bottom:10px;max-width:56%;color:#fff;z-index:2;font-size:.6rem;text-shadow:0 1px 3px rgba(0,0,0,.7);}
+  #login-view .lg .login-card{padding:80px 28px 32px;}
+  .lg-marca{left:28px;top:24px;}
+  #login-view .lg .login-title{font-size:1.8rem;}
+  #login-view .lg .login-sub{margin-bottom:22px;}
+  #login-view .lg .login-btn{width:100%;}
+}
+@media (prefers-reduced-motion:reduce){
+  .lg,.lg *,.lg-fondo i{animation:none !important;transition:none !important;}
+  .lg-grande figure:first-child{opacity:1;}
+}

@@ -4,11 +4,13 @@
 /* ---- Vista de diseño: modal + impresión + Excel ---- */
 var modalEl = document.getElementById('design-modal');
 var currentModalDesign = null;
+/* Columna D: dosis en % o código del agregado (AF 1, AG 2) */
+function dosisTexto(v){ v = String(v || '').trim(); return /^[\d.,]+$/.test(v) ? v + '%' : v; }
 function mezclaTableHtml(d){
   var rows = (d.mix||[]).map(function(item){
     return '<tr>' +
       '<td class="mezcla-nombre">'+esc(item.nombre)+'</td>' +
-      '<td>'+(item.dosis?esc(item.dosis)+'%':'-')+'</td>' +
+      '<td>'+(esc(dosisTexto(item.dosis))||'-')+'</td>' +
       '<td>'+n(item.pesoSeco).toFixed(2)+'</td>' +
       '<td>'+n(item.volAbs).toFixed(3)+'</td>' +
       '<td>'+n(item.pesoSSS).toFixed(2)+'</td>' +
@@ -39,6 +41,9 @@ function openDesignModal(d){
   currentModalDesign = d;
   document.getElementById('design-modal-body').innerHTML = mezclaTableHtml(d);
   modalEl.classList.add('show');
+  if(d.captura) LectorMezcla.capturaUrl(d.codigo).then(function(u){
+    if(u && currentModalDesign === d) document.getElementById('design-modal-body').insertAdjacentHTML('beforeend', '<div class="lm-evid lm-evid-modal"><img src="' + esc(u) + '" alt="Captura de la composición de mezcla"></div>');
+  });
 }
 document.getElementById('design-modal-close').addEventListener('click', function(){ modalEl.classList.remove('show'); });
 modalEl.addEventListener('click', function(e){ if(e.target === modalEl) modalEl.classList.remove('show'); });
@@ -52,7 +57,7 @@ document.getElementById('design-modal-excel').addEventListener('click', function
     ['Materiales','D','Peso Seco (kg/m3)','Vol. Abs. (m3)','Peso SSS (kg/m3)','Peso Húmedo (kg/m3)','Batch (kg)','CVD (S/.)']
   ];
   (d.mix||[]).forEach(function(item){
-    rows.push([item.nombre, item.dosis?item.dosis+'%':'', n(item.pesoSeco), Number(n(item.volAbs).toFixed(3)), Number(n(item.pesoSSS).toFixed(2)), Number(n(item.pesoHumedo).toFixed(2)), Number(n(item.batch).toFixed(3)), Number(n(item.cvd).toFixed(2))]);
+    rows.push([item.nombre, dosisTexto(item.dosis), n(item.pesoSeco), Number(n(item.volAbs).toFixed(3)), Number(n(item.pesoSSS).toFixed(2)), Number(n(item.pesoHumedo).toFixed(2)), Number(n(item.batch).toFixed(3)), Number(n(item.cvd).toFixed(2))]);
   });
   var totals = (d.mix||[]).reduce(function(a,it){ a.peso+=n(it.pesoSeco); a.vol+=n(it.volAbs); a.sss+=n(it.pesoSSS); a.hum+=n(it.pesoHumedo); a.batch+=n(it.batch); a.cvd+=n(it.cvd); return a; }, {peso:0,vol:0,sss:0,hum:0,batch:0,cvd:0});
   rows.push(['Total','',Number(totals.peso.toFixed(2)),Number(totals.vol.toFixed(3)),Number(totals.sss.toFixed(2)),Number(totals.hum.toFixed(2)),Number(totals.batch.toFixed(3)),Number(totals.cvd.toFixed(2))]);

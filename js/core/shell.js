@@ -77,7 +77,7 @@ navItems.forEach(function(btn){
     if(btn.dataset.panel === 'componentes'){ activeCompCat = null; }
     showPanel(btn.dataset.panel);
     if(btn.dataset.panel === 'componentes'){ renderComponentesPanel(); }
-    // Diseños abre la calculadora (paso 2) y Resultados el histórico (paso 4); sin permiso de crear, siempre el histórico
+    // Diseños abre su formato y Resultados el histórico (paso 4); sin permiso de crear, siempre el histórico
     if(btn.dataset.panel === 'disenos'){ showSubTab(btn.dataset.sub || 'tabla'); }
     if(btn.dataset.panel === 'roturas'){ showRoturasSub('pendientes'); }
   });
@@ -124,10 +124,10 @@ document.addEventListener('click', function(e){
 /* Usuario en la barra lateral y la cabecera */
 function renderUsuarioShell(){
   if(!usuarioActual) return;
-  document.getElementById('sb-avatar').textContent = inicialesUsuario(usuarioActual);
+  document.getElementById('sb-avatar').textContent = avatarIniciales(usuarioActual);
   document.getElementById('sb-user-nombre').textContent = usuarioActual.nombre || usuarioActual.usuario;
   document.getElementById('sb-user-rol').textContent = rolLabel(usuarioActual.rol);
-  document.getElementById('tb-avatar').textContent = inicialesUsuario(usuarioActual);
+  document.getElementById('tb-avatar').textContent = avatarIniciales(usuarioActual);
   document.getElementById('tb-avatar').className = 'sb-avatar chico rol-' + usuarioActual.rol;
   document.getElementById('tb-user-nombre').textContent = usuarioActual.nombre || usuarioActual.usuario;
   var chip = document.getElementById('tb-rol-chip');

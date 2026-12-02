@@ -13,7 +13,7 @@ function renderUsuarios(){
   tabla.innerHTML = '<thead><tr><th></th><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody>' +
     usuarios.slice().sort(function(a,b){ return (b.activo - a.activo) || (a.nombre||'').localeCompare(b.nombre||''); }).map(function(u){
       var yo = usuarioActual && u.id === usuarioActual.id;
-      return '<tr' + (u.activo ? '' : ' class="fila-inactiva"') + '><td><span class="sb-avatar chico rol-'+u.rol+'">'+esc(inicialesUsuario(u))+'</span></td>' +
+      return '<tr' + (u.activo ? '' : ' class="fila-inactiva"') + '><td><span class="sb-avatar chico rol-'+u.rol+'">'+esc(avatarIniciales(u))+'</span></td>' +
         '<td class="mono"><b>'+esc(u.usuario)+'</b>'+(yo?' <span class="tag-pill tag-celeste">vos</span>':'')+'</td><td>'+esc(u.nombre||'-')+'</td>' +
         '<td>'+(u.correo ? esc(u.correo) : '<span class="chip-falta">Falta</span>')+'</td>' +
         '<td><span class="tb-rol-chip rol-'+u.rol+'">'+esc(rolLabel(u.rol))+'</span></td>' +

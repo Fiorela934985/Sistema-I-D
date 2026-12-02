@@ -98,15 +98,19 @@ function abrirRegistroPoza(){
   if(!document.getElementById('poza-modal')){
     document.body.insertAdjacentHTML('beforeend', '<div id="poza-modal" class="sid-modal"><div class="modal-card"><div class="modal-header"><h3>Lectura de la poza</h3><button class="modal-close" data-close="poza-modal">×</button></div>' +
       '<div class="modal-body"><div class="pred-form"><div class="pp-field"><label>Fecha</label><input type="date" id="poza-fecha"></div><div class="pp-field"><label>Hora</label><input type="time" id="poza-hora"></div>' +
-      '<div class="pp-field"><label>T° del agua (°C)</label><input type="text" inputmode="decimal" id="poza-temp"></div><div class="pp-field"><label>Observación</label><input type="text" id="poza-obs"></div></div></div>' +
+      '<div class="pp-field"><label>T° del agua (°C)</label><input type="text" inputmode="decimal" id="poza-temp"></div><div class="pp-field"><label>Observación</label><input type="text" id="poza-obs"></div></div><div class="pz-rec" id="poza-recientes"></div></div>' +
       '<div class="modal-actions"><button class="btn-add verde" id="poza-guardar">Registrar</button><button class="btn-add ghost" data-close="poza-modal">Cancelar</button></div></div></div>');
     document.getElementById('poza-guardar').addEventListener('click', guardarLecturaPoza);
+    document.getElementById('poza-recientes').addEventListener('click', function(e){ var a = e.target.closest('[data-pz-anular]'); if(a){ cerrarModal('poza-modal'); anularLecturaPoza(a.dataset.pzAnular); } });
   }
   var t = new Date();
   document.getElementById('poza-fecha').value = todayISO();
   document.getElementById('poza-hora').value = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
   document.getElementById('poza-temp').value = '';
   document.getElementById('poza-obs').value = '';
+  document.getElementById('poza-recientes').innerHTML = lecturasPoza.filter(function(l){ return !l.anulada; }).sort(function(a, b){ return (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')); }).slice(0, 5).map(function(l){
+    return '<div>' + isoToDMY(l.fecha) + ' ' + esc(l.hora || '') + '<b class="' + (enRango(l.temp) ? '' : 'mal') + '">' + fmt(Number(l.temp), 1) + ' °C</b><button type="button" data-pz-anular="' + esc(l.id) + '">Anular</button></div>';
+  }).join('');
   abrirModal('poza-modal');
   setTimeout(function(){ document.getElementById('poza-temp').focus(); }, 60);
 }
@@ -389,7 +393,7 @@ document.addEventListener('click', function(e){
   else if(d === 'disenos'){ showPanel('disenos'); showSubTab('tabla'); }
   else if(d === 'roturas'){ roturasSoloProyecto = false; showPanel('roturas'); showRoturasSub('pendientes'); }
   else if(d === 'tablero'){ planVista = 'actividades'; semanaTablero = msLunes; showPanel('planificacion'); }
-  else if(d === 'poza') abrirPozaDetalle();
+  else if(d === 'poza') abrirPozaVivo();
 });
 
 PANEL_HOOKS.inicio = function(){ renderUsuarioShell(); renderMiSemana(); };

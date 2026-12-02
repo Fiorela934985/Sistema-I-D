@@ -113,11 +113,24 @@ var Sync = (function(){
       return true;
     }).catch(function(e){ if(!e.red) toast('No se pudieron leer los registros del servidor: ' + e.mensaje); return false; });
   }
+  /* Poza en vivo: trae solo las lecturas (sin volver a subir lo recibido) */
+  function refrescarPoza(){
+    if(!activa() || Nube.pendientes()) return Promise.resolve(false);
+    return Nube.pedir('GET', '/api/poza').then(function(r){
+      var rem = r.lecturas || [];
+      lecturasPoza = mezclar(lecturasPoza, rem, function(l){ return l.id; });
+      rem.forEach(function(l){ snap['poza/' + l.id] = hash(JSON.stringify(l) + (l.anulado ? '#a' : '')); });
+      pausado = true;
+      try{ save('sid_poza', lecturasPoza); } finally { pausado = false; }
+      save('sid_sync_snap', snap);
+      return true;
+    }).catch(function(){ return false; });
+  }
   function pendientes(){
     var n = 0;
     Object.keys(MAPA).forEach(function(k){ n += cambios(k, load(k, MAPA[k].unico ? {} : [])).length; });
     return n;
   }
-  return {alGuardar:alGuardar, descargar:descargar, pendientes:pendientes, colecciones:MAPA};
+  return {alGuardar:alGuardar, descargar:descargar, refrescarPoza:refrescarPoza, pendientes:pendientes, colecciones:MAPA};
 })();
 window.alGuardar = Sync.alGuardar;

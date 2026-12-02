@@ -1,6 +1,6 @@
-﻿/* Service worker â€” estrategia "red primero": siempre intenta la versiÃ³n mÃ¡s reciente
-   y solo usa la cachÃ© cuando no hay conexiÃ³n. AsÃ­ un nuevo despliegue se ve de inmediato. */
-const CACHE = 'sistema-id-v39';
+/* Service worker — estrategia "red primero": siempre intenta la versión más reciente
+   y solo usa la caché cuando no hay conexión. Así un nuevo despliegue se ve de inmediato. */
+const CACHE = 'sistema-id-v41';
 const CORE = [
   './',
   './index.html',
@@ -20,6 +20,10 @@ const CORE = [
   './css/encabezado.css',
   './css/proyectos2.css',
   './css/tipografia.css',
+  './css/ribbon.css',
+  './css/lector.css',
+  './css/login.css',
+  './css/profesional.css',
   './data/disenos-reales.js',
   './js/core/utils.js',
   './js/core/fechas.js',
@@ -43,7 +47,7 @@ const CORE = [
   './js/modules/disenos/resultados.js',
   './js/modules/disenos/avisos-fresco.js',
   './js/modules/disenos/informe.js',
-  './js/modules/disenos/calculadora.js',
+  './js/modules/disenos/lector.js',
   './js/modules/archivador.js',
   './js/modules/reporte-rr.js',
   './js/core/analitica.js',
@@ -86,12 +90,17 @@ const CORE = [
   './assets/favicon.svg',
   './assets/logo-nexus.png',
   './assets/logo-dino.png',
+  './assets/login/asentamiento.jpg',
+  './assets/login/medida.jpg',
+  './assets/login/cono.jpg',
+  './assets/login/compresion.jpg',
+  './assets/login/probeta.jpg',
   './assets/tipos-rotura.jpg',
   './manifest.webmanifest'
 ];
 
 self.addEventListener('install', (e) => {
-  // cache: 'reload' â†’ al instalar se baja todo del servidor, no de la cachÃ© HTTP (evita mezclar versiones)
+  // cache: 'reload' → al instalar se baja todo del servidor, no de la caché HTTP (evita mezclar versiones)
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
@@ -106,9 +115,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const propio = new URL(e.request.url).origin === self.location.origin;
-  if (propio && new URL(e.request.url).pathname.startsWith('/api/')) return; // la API nunca pasa por la cachÃ©
-  if (!propio && !/cdnjs|jsdelivr|unpkg|fonts\./.test(e.request.url)) return; // la API del servidor nunca pasa por la cachÃ©
-  // 'no-cache' obliga a preguntar si el archivo cambiÃ³: una publicaciÃ³n nueva se ve de inmediato
+  if (propio && new URL(e.request.url).pathname.startsWith('/api/')) return; // la API nunca pasa por la caché
+  if (!propio && !/cdnjs|jsdelivr|unpkg|fonts\./.test(e.request.url)) return; // la API del servidor nunca pasa por la caché
+  // 'no-cache' obliga a preguntar si el archivo cambió: una publicación nueva se ve de inmediato
   e.respondWith(
     fetch(propio ? new Request(e.request, {cache: 'no-cache'}) : e.request)
       .then((res) => {

@@ -62,14 +62,14 @@ var PANELES = [
   {id:'etiquetas', label:'Etiquetas', grupo:'Formatos'},
   {id:'thermocrete', label:'Thermocrete', grupo:'Ensayos'},
   {id:'equipos', label:'Equipos e insumos', grupo:'Recursos'},
-  {id:'componentes', label:'Materiales de la calculadora', grupo:'Formatos'},
+  {id:'componentes', label:'Materiales de diseño', grupo:'Formatos'},
   {id:'archivador', label:'Archivo de diseños', grupo:'Proyectos'},
   {id:'planificacion', label:'Planificación', grupo:'Planificación'},
   {id:'calendario', label:'Calendario', grupo:'Planificación'},
   {id:'personal', label:'Personal', grupo:'Recursos'},
   {id:'documentos', label:'Documentos', grupo:'Calidad'},
   {id:'no-conforme', label:'Trabajo no conforme', grupo:'Calidad'},
-  {id:'historial', label:'Historial de cambios', grupo:'Calidad'},
+  {id:'historial', label:'Auditoría', grupo:'Auditoría'},
   {id:'reportes', label:'Indicadores', grupo:'Inteligencia'},
   {id:'base-historica', label:'Base histórica', grupo:'Inteligencia'},
   {id:'prediccion', label:'Predicción', grupo:'Inteligencia'},
@@ -94,7 +94,7 @@ var ACCIONES = [
   {id:'tnc:cerrar', label:'Cerrar trabajos no conformes'},
   {id:'tnc:reportar', label:'Reportar trabajos no conformes'},
   {id:'inicio:equipo', label:'Ver el Inicio de todo el equipo'},
-  {id:'componentes:editar', label:'Crear y editar materiales de la calculadora'},
+  {id:'componentes:editar', label:'Crear y editar materiales de diseño'},
   {id:'rr:editar', label:'Crear y editar reportes RR'},
   {id:'evidencias:subir', label:'Subir evidencias fotográficas'},
   {id:'datos:exportar', label:'Exportar datos (Excel / CSV)'},
@@ -200,6 +200,8 @@ function can(permiso){
   return (permisosPorRol[usuarioActual.rol] || []).indexOf(permiso) > -1;
 }
 function rolLabel(rol){ return (ROLES_DEF[rol] || {label:rol}).label; }
+/* Círculo del usuario: solo dos letras, para que siempre quepan */
+function avatarIniciales(u){ return inicialesUsuario(u).slice(0, 2); }
 function inicialesUsuario(u){
   if(!u) return '';
   if(u.iniciales) return u.iniciales.toUpperCase();

@@ -1,0 +1,61 @@
+/* Sistema I+D — Acabado profesional: una sola escala de texto, bordes, tablas, botones y etiquetas. Va al final de todas las hojas. */
+b,strong,h1,h2,h3,h4,h5,th{font-weight:700;}
+.main-col h1,.main-col h2,.main-col h3,.main-col h4{letter-spacing:0;}
+
+/* texto normal en vez de mayúsculas */
+.main-col th,.main-col label,.modal-card th,.modal-card label,.confirm-card label,.main-col .tag-pill,.main-col .section-num,.modal-card .section-num,.me-dia-cab i,.me-fecha,.modal-card h4,.main-col .ro-reg-tag,.main-col .pp-field label,.modal-card .pp-field label,.mezcla-specs b,.exp-kicker,.main-col .pf-grupo-t,.modal-card .tag-pill{text-transform:none !important;letter-spacing:0 !important;}
+
+/* tarjetas y tablas */
+html:not([data-theme="dark"]) main.content{background:#f6f8fa !important;}
+html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) .main-col{background:#f6f8fa !important;}
+.main-col .card,.me2 .me-card,.me-kpi.k2,.arch-k,.arch-carpeta,.lm-card,.lm-barra,.exp-header{border-radius:10px !important;border:1px solid #e2e8ec !important;background:var(--s-superficie);box-shadow:0 1px 2px rgba(16,36,48,.04) !important;}
+html[data-theme="dark"] .main-col .card,html[data-theme="dark"] .me2 .me-card,html[data-theme="dark"] .me-kpi.k2{border-color:var(--s-borde) !important;}
+.data-table thead th{background:#f3f6f8 !important;color:#44555f !important;font-size:.76rem !important;font-weight:700 !important;border-bottom:1px solid #dbe3e8 !important;white-space:nowrap;}
+html[data-theme="dark"] .data-table thead th{background:var(--s-tenue) !important;color:var(--s-texto) !important;border-color:var(--s-borde) !important;}
+.data-table tbody td{font-size:.82rem;border-bottom:1px solid var(--s-tenue);}
+.data-table tbody tr:hover td{background:#f5fafc;}
+html[data-theme="dark"] .data-table tbody tr:hover td{background:var(--s-tenue);}
+.nombre-tecnico{color:var(--s-texto) !important;}
+
+/* botones */
+.main-col .btn-add,.modal-card .btn-add,.confirm-card .btn-add{border-radius:8px !important;box-shadow:none !important;font-weight:700;background-image:none !important;}
+.modal-card .btn-add:not(.ghost):not(.verde),.confirm-card .btn-add:not(.ghost):not(.verde),.main-col .btn-add:not(.ghost):not(.verde):not([disabled]){background-color:#0a8fbf !important;border-color:#0a8fbf !important;color:#fff;}
+.btn-add.verde{background-color:#3f9d36 !important;border-color:#3f9d36 !important;}
+
+/* ventanas */
+.modal-card,.confirm-card{border-radius:12px !important;}
+.modal-header h3{font-size:1.05rem;font-weight:700;}
+#design-modal .mezcla-title-row h4{color:var(--s-texto) !important;font-size:1.05rem;}
+#design-modal .mezcla-specs{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px !important;}
+#design-modal .mezcla-specs > div{display:flex !important;flex-direction:column;align-items:flex-start !important;gap:2px;padding:8px 10px !important;border-radius:8px;background:#f5f8fa !important;font-size:.84rem;text-align:left !important;overflow-wrap:anywhere;}
+#design-modal .mezcla-specs b{font-size:.7rem;color:#66777f;font-weight:400;}
+#design-modal .mezcla-nombre{color:var(--s-texto) !important;}
+.sid-modal,#design-modal,#replicas-modal,#confirm-modal{background-color:rgba(12,38,52,.5) !important;}
+@media (max-width:760px){ #design-modal .mezcla-specs{grid-template-columns:1fr 1fr;} }
+
+/* Inicio */
+.me-hero{border-radius:10px !important;background:linear-gradient(100deg,#e3f2f9,#f0f8f4) !important;border-color:#d7e8ef !important;}
+html[data-theme="dark"] .me-hero{background:var(--s-tenue) !important;border-color:var(--s-borde) !important;}
+.me-kpi.k2::after{display:none !important;}
+.k2-n{font-size:1.75rem;}
+.me-fila2{align-items:start !important;}
+.me2 .me-vacio{padding:18px 10px;}
+.me-dia{border-radius:8px !important;min-height:104px !important;}
+.me-dia-cab b{font-weight:700 !important;font-size:1.05rem !important;}
+.me-dia.hoy{box-shadow:none !important;}
+.sb-avatar{font-size:.72rem;letter-spacing:0;overflow:hidden;}
+.sb-avatar.chico{font-size:.66rem;}
+
+/* Lectura de poza: lecturas recientes */
+.pz-rec{margin-top:14px;border-top:1px solid var(--s-borde);}
+.pz-rec > div{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--s-tenue);font-size:.82rem;}
+.pz-rec b{margin-left:auto;} .pz-rec b.mal{color:#c93b3b;}
+.pz-rec button{border:0;background:none;color:var(--s-texto-2);font-size:.78rem;cursor:pointer;text-decoration:underline;}
+
+/* botones y filtros legibles en todas las listas */
+.main-col .btn-add:not(.ghost):not([disabled]),.modal-card .btn-add:not(.ghost),.confirm-card .btn-add:not(.ghost){color:#fff !important;}
+.main-col [class*="ih-card"],.main-col .kpi-card{border-radius:10px !important;border:1px solid var(--s-borde) !important;box-shadow:none !important;}
+.main-col .chip-falta,.main-col .ih-badge,.main-col .id-card-tipo{text-transform:none !important;letter-spacing:0 !important;}
+.filtro-chip{border-radius:8px !important;}
+.filtro-chip.on{background:#0a8fbf !important;border-color:#0a8fbf !important;color:#fff !important;}
+.pendiente-badge{text-transform:none !important;letter-spacing:0 !important;font-size:.76rem !important;}

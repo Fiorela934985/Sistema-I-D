@@ -25,6 +25,10 @@
 <link rel="stylesheet" href="css/encabezado.css">
 <link rel="stylesheet" href="css/proyectos2.css">
 <link rel="stylesheet" href="css/tipografia.css">
+<link rel="stylesheet" href="css/ribbon.css">
+<link rel="stylesheet" href="css/lector.css">
+<link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/profesional.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
@@ -40,90 +44,34 @@ if(typeof Chart === 'undefined'){
 
 <!-- ============ LOGIN ============ -->
 <div id="login-view">
-  <div class="login-caja">
-  <aside class="login-marca">
-    <div class="lm-logo"><img src="assets/logo-nexus.png" alt=""><span>Sistema I+D</span></div>
-    <svg class="lm-ilustracion" viewBox="0 0 340 210" aria-hidden="true">
-      <defs>
-        <pattern id="arido" width="14" height="14" patternUnits="userSpaceOnUse">
-          <rect width="14" height="14" fill="#c9cfd3"/>
-          <circle cx="3" cy="4" r="1.4" fill="#9aa3a9"/><circle cx="10" cy="9" r="1.8" fill="#aeb6bb"/><circle cx="6" cy="12" r="0.9" fill="#8c959b"/><circle cx="12" cy="2" r="1" fill="#b8bfc4"/>
-        </pattern>
-        <linearGradient id="sombraCil" x1="0" x2="1">
-          <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
-        </linearGradient>
-        <linearGradient id="acero" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e6eef2"/><stop offset="1" stop-color="#9fb0ba"/></linearGradient>
-      </defs>
-      <ellipse cx="170" cy="196" rx="160" ry="8" fill="rgba(0,0,0,.22)"/>
-      <!-- Prensa de compresión -->
-      <rect x="18" y="20" width="10" height="170" rx="3" fill="url(#acero)"/>
-      <rect x="104" y="20" width="10" height="170" rx="3" fill="url(#acero)"/>
-      <rect x="12" y="12" width="108" height="16" rx="4" fill="url(#acero)"/>
-      <rect x="54" y="28" width="24" height="26" rx="3" fill="#9fb0ba"/>
-      <rect x="40" y="54" width="52" height="8" rx="2" fill="#dfe7eb"/>
-      <rect x="12" y="180" width="108" height="12" rx="4" fill="url(#acero)"/>
-      <rect x="40" y="172" width="52" height="8" rx="2" fill="#dfe7eb"/>
-      <!-- probeta en ensayo -->
-      <rect x="46" y="62" width="40" height="110" fill="url(#arido)"/>
-      <rect x="46" y="62" width="40" height="110" fill="url(#sombraCil)"/>
-      <path d="M58 92 L64 118 L56 140" fill="none" stroke="#5b656b" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M74 98 L70 126" fill="none" stroke="#5b656b" stroke-width="1.3" stroke-linecap="round"/>
-      <!-- probetas -->
-      <g transform="translate(140 74)">
-        <ellipse cx="22" cy="0" rx="22" ry="6" fill="#d7dce0"/>
-        <rect x="0" y="0" width="44" height="112" fill="url(#arido)"/><rect x="0" y="0" width="44" height="112" fill="url(#sombraCil)"/>
-        <ellipse cx="22" cy="112" rx="22" ry="6" fill="#a9b1b6"/>
-        <rect x="8" y="40" width="28" height="30" rx="2" fill="#fff"/>
-        <g fill="#14181a"><rect x="11" y="43" width="7" height="7"/><rect x="26" y="43" width="7" height="7"/><rect x="11" y="58" width="7" height="7"/><rect x="21" y="53" width="3" height="3"/><rect x="26" y="60" width="3" height="5"/><rect x="30" y="58" width="3" height="3"/></g>
-      </g>
-      <g transform="translate(196 74)">
-        <ellipse cx="22" cy="0" rx="22" ry="6" fill="#d7dce0"/>
-        <rect x="0" y="0" width="44" height="112" fill="url(#arido)"/><rect x="0" y="0" width="44" height="112" fill="url(#sombraCil)"/>
-        <ellipse cx="22" cy="112" rx="22" ry="6" fill="#a9b1b6"/>
-        <rect x="8" y="40" width="28" height="30" rx="2" fill="#fff"/>
-        <g fill="#14181a"><rect x="11" y="43" width="7" height="7"/><rect x="26" y="43" width="7" height="7"/><rect x="11" y="58" width="7" height="7"/><rect x="22" y="56" width="3" height="3"/><rect x="27" y="61" width="5" height="3"/></g>
-      </g>
-      <!-- cubo -->
-      <g transform="translate(256 120)">
-        <path d="M0 14 L22 2 L66 2 L44 14 Z" fill="#dfe3e6"/>
-        <rect x="0" y="14" width="44" height="52" fill="url(#arido)"/>
-        <path d="M44 14 L66 2 L66 54 L44 66 Z" fill="#aab2b7"/>
-        <rect x="0" y="14" width="44" height="52" fill="url(#sombraCil)" opacity=".5"/>
-      </g>
-    </svg>
-    <div class="lm-texto"><h2>Laboratorio de Concreto I+D</h2></div>
-    <p class="lm-pie-login">Cementos Pacasmayo · NEW I+D - SSCC</p>
-    <ul class="lm-lista">
-      <li><i></i>Diseños de mezcla D-CC-F-148</li>
-      <li><i></i>Roturas de probetas y cubos · NTP 339.034</li>
-      <li><i></i>Curado, trazabilidad y calidad ISO/IEC 17025</li>
-    </ul>
-  </aside>
-  <div class="login-bg-shapes">
-    <span class="lbs s1"></span><span class="lbs s2"></span><span class="lbs s3"></span><span class="lbs s4"></span>
-  </div>
-  <div class="login-card">
-        <h1 class="login-title">Iniciar sesión</h1>
-    <p class="login-sub">Ingresa con tu usuario del laboratorio</p>
-    <form id="login-form" autocomplete="off">
-      <div class="login-field">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <input type="text" id="login-user" placeholder="Usuario" aria-label="Usuario" autocomplete="username">
+  <div class="lg-fondo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="lg">
+    <div class="login-card">
+      <div class="lg-marca"><img src="assets/logo-nexus.png" alt=""><span>Sistema <b>I+D</b></span></div>
+      <h1 class="login-title">Iniciar sesión</h1>
+      <p class="login-sub">Laboratorio de Concreto I+D</p>
+      <form id="login-form" autocomplete="off">
+        <label class="lg-label" for="login-user">Usuario</label>
+        <div class="login-field"><input type="text" id="login-user" placeholder="Escribe tu usuario" autocomplete="username"></div>
+        <label class="lg-label" for="login-pass">Contraseña</label>
+        <div class="login-field">
+          <input type="password" id="login-pass" placeholder="Escribe tu contraseña" autocomplete="current-password">
+          <button type="button" id="login-eye" class="login-eye" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="login-error" id="login-error" role="alert"></div>
+        <button type="submit" class="login-btn" id="login-btn"><span>Ingresar</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </div>
+    <div class="lg-fotos" id="lg-fotos">
+      <div class="lg-foto lg-grande">
+        <figure><img src="assets/login/asentamiento.jpg" alt="Medida del asentamiento del concreto"><figcaption>Asentamiento</figcaption></figure>
+        <figure><img src="assets/login/medida.jpg" alt="Lectura con la regla sobre el cono"><figcaption>Estado fresco</figcaption></figure>
+        <figure><img src="assets/login/cono.jpg" alt="Llenado del cono con concreto"><figcaption>Elaboración</figcaption></figure>
       </div>
-      <div class="login-field">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password">
-        <button type="button" id="login-eye" class="login-eye" tabindex="-1">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-      <div class="login-error" id="login-error"></div>
-      <button type="submit" class="login-btn" id="login-btn">
-        <span>Ingresar</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </button>
-    </form>
-  </div>
+      <div class="lg-foto lg-chica lg-c1"><img src="assets/login/compresion.jpg" alt="Probeta en ensayo de compresión"></div>
+      <div class="lg-foto lg-chica lg-c2"><img src="assets/login/probeta.jpg" alt="Probeta de concreto después de la rotura"></div>
+      <p class="lg-cred">Fotos recortadas: <a href="https://commons.wikimedia.org/wiki/File:Essais_sur_b%C3%A9ton_DSC_2170.jpeg" target="_blank" rel="noopener">Habib M’henni</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>) y Xb-70 · Wikimedia Commons</p>
+    </div>
   </div>
 </div>
 
@@ -421,256 +369,70 @@ if(typeof Chart === 'undefined'){
 
       <div class="roturas-subtabs" id="disenos-subtabs">
         <button class="subtab" data-dsub="tabla">Formato de Diseños</button>
-        <button class="subtab active" data-dsub="calcular" data-perm="disenos:crear">Calcular diseño</button>
+        <button class="subtab active" data-dsub="calcular" data-perm="disenos:crear">Nuevo diseño</button>
         <button class="subtab" data-dsub="fresco">Formato de Estado Fresco</button>
       </div>
 
-      <!-- ===== CALCULAR DISEÑO — réplica de la hoja real ===== -->
+      <!-- ===== NUEVO DISEÑO — lector de la composición de mezcla ===== -->
       <div class="card sub-panel" id="sub-tabla" style="display:none;"></div>
       <div class="card sub-panel" id="sub-fresco" style="display:none;"></div>
-      <div class="sub-panel" id="sub-calcular">
+      <div class="sub-panel lm" id="sub-calcular">
+        <input type="file" id="lm-file" accept="image/*" hidden><input type="file" id="lm-file-ev" accept="image/*" hidden>
 
-        <!-- PROYECTO / ITERACIÓN -->
-        <div class="proyecto-picker">
-          <div class="pp-row">
-            <div class="pp-field" style="flex:2;">
-              <label>Proyecto</label>
-              <select id="pp-proyecto"></select>
-            </div>
-            <div class="pp-field" style="flex:1.4;">
-              <label>Iteración</label>
-              <select id="pp-iteracion-select"></select>
-            </div>
-          </div>
+        <div class="lm-barra" id="lm-barra" hidden>
+          <div class="lm-campo"><label for="pp-proyecto">Proyecto</label><select id="pp-proyecto"></select></div>
+          <div class="lm-campo"><label for="pp-iteracion-select">Iteración</label><select id="pp-iteracion-select"></select></div>
+          <div class="lm-campo lm-resp"><label for="lm-resp">Responsable de elaborarlo</label><select id="lm-resp"></select></div>
+          <div class="lm-acc"><span id="lm-falta"></span><button type="button" class="eh-btn" id="lm-otra">Otra imagen</button><button type="button" class="eh-btn lm-reg" id="lm-registrar" data-perm="disenos:crear">Registrar</button></div>
           <div class="pp-nueva-iter-panel" id="pp-nueva-iter-panel" style="display:none;">
-            <div class="pp-row" style="margin-top:0;">
-              <div class="pp-field" style="flex:1;">
-                <label>Mes</label>
-                <select id="pp-mes"></select>
-              </div>
-              <div class="pp-field pp-numeral-check-field" style="flex:0 0 170px;">
-                <label>Complemento (opcional)</label>
-                <div class="pp-numeral-row">
-                  <label class="pp-check-inline"><input type="checkbox" id="pp-usar-numeral"> Usar</label>
-                  <select id="pp-numeral" disabled></select>
-                </div>
-              </div>
-              <div class="pp-field" style="flex:0 0 auto;align-self:flex-end;">
-                <button class="btn-add" id="pp-nueva-iter-confirmar" type="button">+ Registrar y usar</button>
-              </div>
+            <div class="lm-iter">
+              <select id="pp-mes" aria-label="Mes"></select>
+              <label class="pp-check-inline"><input type="checkbox" id="pp-usar-numeral"> Número</label>
+              <select id="pp-numeral" aria-label="Número" disabled></select>
+              <button class="eh-btn eh-pri" id="pp-nueva-iter-confirmar" type="button">Crear iteración</button>
             </div>
           </div>
         </div>
 
-        <!-- ENCABEZADO -->
-        <div class="hoja">
-          <div class="hoja-top">
-            <div class="hoja-brand">Cementos Pacasmayo<br>y Subsidiarias<br><span style="font-weight:400;color:var(--text-muted);">Gestión de Calidad e I+D</span></div>
-            <div class="hoja-title">Dosificación de mezclas de concreto</div>
-            <div class="hoja-code"><b>Código:</b> D-CC-F-148 &nbsp; <b>Versión:</b> 01<br><b>Sistema:</b> I+D digital &nbsp; <b>Página:</b> 1/1</div>
-          </div>
-          <div class="hoja-nombre-row">
-            <div class="hoja-nombre" id="nombre-preview-text">—</div>
-            <button type="button" class="btn-icon" id="nombre-editar-btn" title="Agregar información al nombre">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-          </div>
-          <div class="hoja-nombre-editar" id="hoja-nombre-editar-wrap" style="display:none;">
-            <label>Agregar al nombre (sufijo)</label>
-            <input type="text" id="dis-sufijo" placeholder="Ej. A1, revisión, ensayo especial…">
-          </div>
-          <div class="hoja-meta">
-            <div class="hoja-meta-cell"><label>Planta de producción</label>
-              <select id="dis-planta"></select>
-            </div>
-            <div class="hoja-meta-cell"><label>Laboratorio</label><input type="text" id="dis-laboratorio" readonly></div>
-            <div class="hoja-meta-cell"><label>N° Diseño</label><input type="text" id="dis-ndiseno" readonly></div>
-            <div class="hoja-meta-cell"><label>Colaborador *</label><input type="text" id="dis-colaborador" placeholder="Iniciales del colaborador…"></div>
-            <div class="hoja-meta-cell"><label>Responsable *</label><input type="text" id="dis-responsable" placeholder="Nombre del responsable…"></div>
-            <div class="hoja-meta-cell">
-              <div class="hoja-cvd">
-                <span>Costo estimado<b id="cvd-diseno-view">S/. 0.00</b></span>
-              </div>
+        <section id="lm-ini">
+          <p class="lm-err" id="lm-err" hidden></p>
+          <button type="button" class="lm-drop" id="lm-drop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <b>Carga la imagen de la composición de mezcla</b>
+            <span>Pega con Ctrl+V, arrastra o haz clic. También puedes pegar la tabla copiada de Excel.</span>
+          </button>
+          <div class="lm-mano"><button type="button" class="eh-btn" id="lm-mano">Llenar a mano</button></div>
+          <div class="lm-borradores" id="lm-borradores" hidden></div>
+        </section>
+
+        <section class="lm-car" id="lm-car" hidden><img id="lm-car-img" alt="Imagen cargada"><b>Leyendo la tabla…</b><div class="lm-progreso"><i></i></div></section>
+
+        <section id="lm-res" hidden>
+          <div class="lm-card">
+            <div class="lm-cab"><h3>Datos del diseño</h3><span class="lm-cod" id="lm-codigo"></span></div>
+            <div class="lm-datos">
+              <div class="lm-campo lm-nom"><label for="lm-nombre">Nombre <button type="button" id="lm-auto" hidden>Usar el automático</button><em id="lm-dup"></em></label><input id="lm-nombre"></div>
+              <div class="lm-campo lm-nom"><label for="lm-fmt">Formato del nombre</label><select id="lm-fmt"></select></div>
+              <div class="lm-campo"><label for="lm-amc">a/mc</label><input id="lm-amc" inputmode="decimal"></div>
+              <div class="lm-campo"><label for="lm-fc">f'c (kg/cm²)</label><input id="lm-fc" inputmode="decimal"></div>
+              <div class="lm-campo"><label for="lm-fecha">Fecha</label><input type="date" id="lm-fecha"></div>
+              <div class="lm-campo"><label for="lm-planta">Planta</label><select id="lm-planta"></select></div>
+              <label class="lm-patron"><input type="checkbox" id="lm-patron">Es patrón</label>
             </div>
           </div>
-        </div>
-
-        <!-- 1. PROPIEDADES DE LAS MATERIAS PRIMAS -->
-        <div class="card">
-          <div class="section-title-row" style="margin:0 0 4px;">
-            <div class="section-num" style="margin-bottom:0;">1. Propiedades de las materias primas</div>
-            <label style="display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--text-muted);font-weight:600;cursor:pointer;">
-              <input type="checkbox" id="toggle-propiedades" checked style="width:15px;height:15px;">Ver esta sección
-            </label>
+          <div class="lm-card">
+            <div class="lm-cab"><h3>Composición de mezcla</h3><button type="button" class="eh-btn" id="lm-add">+ Fila</button></div>
+            <div class="lm-ver" id="lm-ver"></div>
+            <div class="table-scroll"><table class="lm-tabla" id="lm-tabla"></table></div>
           </div>
-          <div class="table-scroll" id="propiedades-wrap">
-            <table class="hoja-table">
-              <thead><tr><th style="text-align:left;">Materiales</th><th>Norma</th><th>Tipo</th><th>Cód. SAP</th><th>ρ Bseca</th><th>Absorción%</th><th>Humedad%</th><th>M. Finura</th><th>TMN A.G.</th><th>Pasa200</th><th>Pasa100</th><th>PUS</th><th>WR</th><th>Costo</th><th>Procedencia</th></tr></thead>
-              <tbody id="propiedades-tbody"><tr><td colspan="15" style="color:var(--text-muted);">Agregá materiales en la sección 3 para verlos acá.</td></tr></tbody>
-            </table>
+          <div class="lm-card">
+            <div class="lm-cab"><h3>Imagen de evidencia</h3><span><button type="button" class="eh-btn" id="lm-cambiar">Cambiar</button> <button type="button" class="eh-btn" id="lm-releer">Volver a leer</button></span></div>
+            <div class="lm-evid"><img id="lm-ev" alt="Captura de la composición de mezcla"><p id="lm-ev-no" hidden>Sin imagen</p></div>
           </div>
-        </div>
-
-        <!-- 2. PARÁMETROS DE DISEÑO -->
-        <div class="card">
-          <div class="section-num">2. Parámetros de diseño</div>
-          <div class="params-grid">
-            <div class="params-col" data-acc="especificaciones">
-              <div class="params-col-head acc-head"><span>Especificaciones</span><svg class="acc-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
-              <div class="params-col-body">
-                <div class="params-field"><label>Tipo de concreto</label><select id="dis-tipo-concreto"></select></div>
-                <div class="params-field"><label>f'c (Resistencia especificada)</label><div class="val-pair"><input type="number" id="dis-fc" class="yellow" placeholder="kg/cm²"><input type="text" id="dis-fc-mpa" placeholder="MPa"></div></div>
-                <div class="params-field"><label>f't — flexión (kg/cm²)</label><input type="text" id="dis-ft" class="yellow" placeholder="37"></div>
-                <div class="params-field"><label>Huso granul. TMN (AG)</label><input type="text" id="dis-tmn" class="yellow" placeholder="67"></div>
-                <div class="params-field"><label>Consistencia (slump/slump flow)</label><input type="text" id="dis-slump" class="yellow" placeholder="3" data-key="consistencia"></div>
-                <div class="params-field"><label>Edad del f'c (días)</label><input type="number" id="dis-edad" placeholder="3"></div>
-                <div class="params-field"><label>Cemento</label><select id="dis-cemento-mat"></select></div>
-                <div class="params-field"><label>Peso seco cemento (kg/m3)</label><input type="number" id="dis-cemento-peso" placeholder="546"></div>
-                <div class="params-field"><label>Viscosidad T50</label><input type="text" id="dis-t50" placeholder="-" data-key="t50"></div>
-                <div class="params-field"><label>Exposición</label><input type="text" id="dis-exposicion" placeholder="Ambiente"></div>
-                <div class="params-field"><label>Relación a/mc máxima</label><input type="text" id="dis-amc-max" placeholder="-" data-key="amcMax"></div>
-                <div class="params-field"><label>Aire incorporado (%)</label><input type="text" id="dis-aire" placeholder="1.5"></div>
-                <div class="params-field"><label>Contenido de finos &lt;0.15mm (kg/m3)</label><input type="text" id="dis-finos015" placeholder="-" data-key="finos015"></div>
-                <div class="params-field span-2"><label>Otras especificaciones</label><input type="text" id="dis-otras-esp" placeholder="-"></div>
-                <div class="params-field"><label>Descripción en MPa</label>
-                  <select id="dis-desc-mpa" data-key="descMpa"><option value="No">No</option><option value="Sí">Sí</option></select>
-                </div>
-                <div class="params-field"><label>Descripción del concreto adicional</label><input type="text" id="dis-desc-adicional" placeholder="-" data-key="descAdicional"></div>
-              </div>
-            </div>
-
-            <div class="params-col collapsed" data-acc="calculos">
-              <div class="params-col-head acc-head"><span>Cálculos relacionados</span><svg class="acc-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
-              <div class="params-col-body">
-                <div class="params-field"><label>Desviación estándar (kg/cm²)</label><input type="number" id="dis-desv-std" placeholder="20"></div>
-                <div class="params-field"><label>f'cr — objetivo (auto)</label><input type="text" id="dis-fcr" readonly></div>
-                <div class="params-field"><label>a/mc calculada</label><input type="text" id="dis-amc-calc" placeholder="0.54" data-key="amcCalc"></div>
-                <div class="params-field"><label>a/mc requerida</label><input type="text" id="dis-amc-req" placeholder="0.37" data-key="amcReq"></div>
-                <div class="params-field"><label>a/mc efectiva</label><input type="text" id="dis-amc-efectiva" placeholder="0.37"></div>
-                <div class="params-field span-2" style="border-top:1px dashed var(--line);padding-top:6px;margin-top:2px;"><label>Consumo de agua por m3</label></div>
-                <div class="params-field"><label>Agua calculada (L)</label><input type="text" id="dis-agua-calc" placeholder="-" data-key="aguaCalc"></div>
-                <div class="params-field"><label>Agua requerida (L)</label><input type="text" id="dis-agua-req-val" placeholder="202" data-key="aguaReqVal"></div>
-                <div class="params-field"><label>Consumo real sin aditivos (L)</label><input type="text" id="dis-agua-real" placeholder="202" data-key="aguaReal"></div>
-                <div class="params-field"><label>Reducción agua calculada (%)</label><input type="text" id="dis-red-agua-calc" placeholder="6.9%" data-key="redAguaCalc"></div>
-                <div class="params-field"><label>Reducción agua establecida (%)</label><input type="text" id="dis-red-agua-est" placeholder="0.0%" data-key="redAguaEst"></div>
-                <div class="params-field"><label>Agua efectiva de diseño (L)</label><input type="text" id="dis-agua-req" placeholder="202"></div>
-                <div class="params-field"><label>Agua (material)</label><select id="dis-agua-mat"></select></div>
-                <div class="params-field span-2" style="border-top:1px dashed var(--line);padding-top:6px;margin-top:2px;"><label>Slump / % aire / volumen / PUCF</label></div>
-                <div class="params-field"><label>Slump determinado</label><input type="text" id="dis-slump-det" placeholder="2 1/2" data-key="slumpDet"></div>
-                <div class="params-field"><label>Slump requerido</label><input type="text" id="dis-slump-req" placeholder="6.5" data-key="slumpReq"></div>
-                <div class="params-field"><label>Slump diseño</label><input type="text" id="dis-slump-diseno" placeholder="6 1/2" data-key="slumpDiseno"></div>
-                <div class="params-field"><label>% aire requerido</label><input type="text" id="dis-aire-req" placeholder="1.5%" data-key="aireReq"></div>
-                <div class="params-field"><label>% aire diseño</label><input type="text" id="dis-aire-diseno" placeholder="1.5%" data-key="aireDiseno"></div>
-                <div class="params-field"><label>Volumen calculado (m3)</label><input type="text" id="dis-vol-calc" placeholder="1.02" data-key="volCalc"></div>
-                <div class="params-field"><label>Volumen de diseño (m3)</label><input type="text" id="dis-vol-diseno" placeholder="1.00"></div>
-                <div class="params-field"><label>PUCF determinado (kg/m3)</label><input type="text" id="dis-pucf-det" placeholder="2419" data-key="pucfDet"></div>
-                <div class="params-field"><label>PUCF requerido (kg/m3)</label><input type="text" id="dis-pucf-req" placeholder="2459" data-key="pucfReq"></div>
-                <div class="params-field"><label>PUCF diseño (kg/m3)</label><input type="text" id="dis-pucf-diseno" placeholder="2260" data-key="pucfDiseno"></div>
-                <div class="params-field"><label>CVD Base (referencial, S/.)</label><input type="text" id="dis-cvd-base" placeholder="288.07"></div>
-                <div class="params-field"><label>Estado del diseño</label><input type="text" id="dis-estado-view" readonly value="Iniciado" style="font-weight:700;color:var(--naranja-600);"></div>
-              </div>
-            </div>
-
-            <div class="params-col collapsed" data-acc="agregados">
-              <div class="params-col-head acc-head"><span>Proporcionamiento de agregados</span><svg class="acc-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
-              <div class="params-col-body">
-                <div class="params-field"><label>Tipo de agregado grueso</label><select id="dis-agregado-grueso"></select></div>
-                <div class="params-field"><label>Límite de gradación</label><input type="text" id="dis-lim-gradacion" placeholder="DIN 1045"></div>
-                <div class="params-field"><label>TMN (A.G.) — especificación</label><input type="text" id="dis-tmn-spec" placeholder="3/4" data-key="tmnSpec"></div>
-                <div class="params-field"><label>% Agregado fino</label><input type="text" id="dis-pct-fino" placeholder="41"></div>
-                <div class="params-field"><label>% Agregado grueso</label><input type="text" id="dis-pct-grueso" placeholder="59"></div>
-                <div class="params-field"><label>¿Usará agregado especial?</label>
-                  <select id="dis-agg-especial" data-key="aggEspecial"><option value="No">No</option><option value="Sí">Sí</option></select>
-                </div>
-                <div class="params-field"><label>Batch de prueba (L)</label><input type="number" id="dis-batch-vol" value="30"></div>
-
-                <div class="params-field span-2" style="margin-top:4px;">
-                  <label>Incidencia individual de agregados (arena y piedra)</label>
-                  <div class="table-scroll">
-                    <table class="mini-params-table">
-                      <thead><tr><th>Cód.</th><th>Material</th><th>%</th><th>Peso Seco</th></tr></thead>
-                      <tbody id="incidencia-tbody"></tbody>
-                    </table>
-                  </div>
-                </div>
-                <div class="params-field"><label>Mf Patrón</label><input type="text" id="dis-mf-patron" placeholder="5.20" data-key="mfPatron"></div>
-                <div class="params-field"><label>Mf Teórica</label><input type="text" id="dis-mf-teorica" placeholder="4.35" data-key="mfTeorica"></div>
-                <div class="params-field span-2"><label>Mf Diseño (Mfg)</label><input type="text" id="dis-mf-diseno" placeholder="5.73" data-key="mfDiseno"></div>
-
-                <div class="params-field span-2" style="margin-top:6px;">
-                  <label>Límites de control</label>
-                  <div class="table-scroll">
-                    <table class="mini-params-table">
-                      <thead><tr><th></th><th>Diseño</th><th>Min</th><th>Max</th><th>Estado</th></tr></thead>
-                      <tbody id="limites-tbody"></tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div class="params-field"><label>Estado del diseño</label>
-                  <select id="dis-estado"><option value="Iniciado">Iniciado</option><option value="En desarrollo">En desarrollo</option><option value="Completado">Completado</option></select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- COMPONENTES ADICIONALES (opcional) — permite más de 1 cemento, aditivo, etc. -->
-        <div class="ro-reg-card">
-          <div class="ro-reg-tag">Componentes adicionales (opcional)</div>
-          <div class="ro-reg-section">
-            <div id="comp-adic-lista"></div>
-            <div class="pp-row" style="align-items:flex-end;">
-              <div class="pp-field" style="flex:0 0 150px;">
-                <label>Categoría</label>
-                <select id="ca-categoria">
-                  <option value="Cemento">Cemento</option>
-                  <option value="Adición">Adición</option>
-                  <option value="Aditivo">Aditivo</option>
-                  <option value="Pigmento">Pigmento</option>
-                </select>
-              </div>
-              <div class="pp-field" style="flex:2;">
-                <label>Material (de Registro)</label>
-                <select id="ca-material"></select>
-              </div>
-              <div class="pp-field" style="flex:0 0 160px;">
-                <label>Cantidad (kg/m3)</label>
-                <input type="number" id="ca-cantidad" placeholder="0">
-              </div>
-              <div class="pp-field" style="flex:0 0 auto;">
-                <button class="btn-add" id="ca-agregar" type="button">+ Agregar</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. COMPOSICIÓN DE MEZCLA -->
-        <div class="card">
-          <div class="mezcla-head-row">
-            <div><div class="section-num" style="margin-bottom:0;">3. Composición de mezcla</div><span class="mono" style="color:var(--text-muted);" id="mezcla-nombre-echo"></span></div>
-            <input type="date" id="dis-fecha-mezcla">
-          </div>
-          <div class="form-row">
-            <select id="dis-aditivo-mat"></select>
-            <input type="number" id="dis-aditivo-peso" placeholder="Peso seco aditivo (kg/m3)">
-          </div>
-          <div class="table-scroll">
-            <table class="mezcla-table">
-              <thead><tr><th style="text-align:left;">Materiales</th><th>D</th><th>Peso Seco<br>(kg/m3)</th><th>Vol. Abs.<br>(m3)</th><th>Peso SSS<br>(kg/m3)</th><th>Peso Húmedo<br>(kg/m3)</th><th>Batch<br>(kg)</th><th>CVD<br>(S/.)</th></tr></thead>
-              <tbody id="mezcla-display-tbody"></tbody>
-              <tfoot><tr class="mezcla-total" id="mezcla-display-total"></tr></tfoot>
-            </table>
-          </div>
-        </div>
-
-        <div class="card pron-card" id="dis-pronostico"></div>
-
-        <button class="btn-add" id="dis-add" data-perm="disenos:crear" style="font-size:.92rem;padding:14px 26px;">Registrar Diseño</button>
+        </section>
       </div>
 
-      <!-- ===== HISTÓRICO ===== -->
+<!-- ===== HISTÓRICO ===== -->
       <div class="card sub-panel" id="sub-historico" style="display:none;">
         <div class="hist-toolbar">
           <input type="text" id="hist-search" placeholder="Buscar por nombre…">
@@ -1489,7 +1251,7 @@ if(typeof Chart === 'undefined'){
     </div>
     <h3>¿Desea duplicar el diseño?</h3>
     <p id="confirm-modal-name"></p>
-    <p class="mono" style="font-size:.76rem;color:var(--text-muted);margin-top:8px;">⚠ Vas a entrar a la calculadora con estos mismos datos. Como el nombre técnico se arma solo, tenés que cambiar algún dato de la fórmula (f'c, a/mc, cemento, piedra) o agregar algo al final para que el nombre no se repita.</p>
+    <p class="mono" style="font-size:.76rem;color:var(--text-muted);margin-top:8px;">Se abrirá con estos mismos datos. Cambia el nombre antes de registrar.</p>
     <div class="confirm-actions">
       <button class="btn-ghost" id="confirm-cancel">Cancelar</button>
       <button class="btn-add" id="confirm-accept">Sí, duplicar</button>
@@ -1607,7 +1369,7 @@ if(typeof Chart === 'undefined'){
 <script src="js/modules/disenos/resultados.js"></script>
 <script src="js/modules/disenos/avisos-fresco.js"></script>
 <script src="js/modules/disenos/informe.js"></script>
-<script src="js/modules/disenos/calculadora.js"></script>
+<script src="js/modules/disenos/lector.js"></script>
 <script src="js/modules/archivador.js"></script>
 <script src="js/modules/reporte-rr.js"></script>
 <script src="js/core/analitica.js"></script>

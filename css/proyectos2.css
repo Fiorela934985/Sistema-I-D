@@ -17,7 +17,7 @@ html[data-theme="dark"] .pt-tabla tbody tr:hover,html[data-theme="dark"] .pt-tab
 .pt-nom{display:flex;align-items:center;gap:9px;}
 .pt-nom > i{width:4px;height:30px;border-radius:3px;background:transparent;flex-shrink:0;}
 .pt-nom span{display:flex;flex-direction:column;min-width:0;}
-.pt-nom b{font-weight:650;color:var(--s-texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+.pt-nom b{font-weight:700;color:var(--s-texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
 .pt-nom small{font-size:.7rem;color:var(--s-texto-2);}
 .pt-av{display:inline-flex;align-items:center;gap:6px;min-width:84px;}
 .pt-av > span{flex:1;height:6px;min-width:36px;border-radius:3px;background:var(--s-tenue);overflow:hidden;}
@@ -114,37 +114,6 @@ html[data-theme="dark"] .pf-ens.on{background:var(--s-tenue);}
 .pf-acciones{display:flex;align-items:center;gap:8px;}
 .pf-acciones .asis-error{margin-right:auto;}
 @media (max-width:760px){ .pf-datos,.pf-ensayos{grid-template-columns:1fr;} .pf-obj{grid-template-columns:1fr 32px;} .pf-obj-l{grid-column:1 / -1;justify-content:flex-start;height:auto;background:none;padding:0;} .pf-mas{margin-left:0;} }
-
-/* ================= POZA DE CURADO (como el clima) ================= */
-.pz{padding:14px 16px !important;cursor:pointer;}
-.pz:hover{border-color:#9fd3e8 !important;}
-.pz-cab{display:flex;align-items:center;justify-content:space-between;font-size:.86rem;font-weight:700;color:var(--s-texto);}
-.pz-cab em{font-style:normal;font-size:.72rem;font-weight:600;color:#2c7a25;background:#ebf6e9;border-radius:6px;padding:2px 8px;}
-.pz-hoy{display:flex;align-items:center;gap:10px;margin:10px 0 6px;}
-.pz-ico{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--s-tenue);color:var(--s-texto-2);}
-.pz-ico svg{width:20px;height:20px;}
-.pz-ico.ok{background:#ebf6e9;color:#3f9d36;} .pz-ico.mal{background:#fde8e8;color:#d64545;}
-.pz-hoy > b{font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--s-texto);}
-.pz-hoy > b small{font-size:.9rem;font-weight:500;color:var(--s-texto-2);margin-left:2px;}
-.pz-hoy > b.ok{color:#2c7a25;} .pz-hoy > b.mal{color:#c93b3b;}
-.pz-est{display:flex;flex-direction:column;margin-left:auto;text-align:right;}
-.pz-est b{font-size:.8rem;} .pz-est b.ok{color:#3f9d36;} .pz-est b.mal{color:#d64545;} .pz-est b.sin{color:var(--s-texto-2);}
-.pz-est small{font-size:.7rem;color:var(--s-texto-2);}
-.pz-graf{display:block;width:100%;height:64px;}
-.pz-banda{fill:#ebf6e9;}
-html[data-theme="dark"] .pz-banda{fill:rgba(63,157,54,.18);}
-.pz-lim{stroke:#9fcf98;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;}
-.pz-linea{fill:none;stroke:#7a8b94;stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
-.pz-graf circle.ok{fill:#3f9d36;stroke:#fff;stroke-width:1.5;}
-.pz-graf circle.mal{fill:#d64545;stroke:#fff;stroke-width:1.5;}
-.pz-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;}
-.pz-dia{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;border-radius:8px;}
-.pz-dia.hoy{background:var(--s-tenue);}
-.pz-dia small{font-size:.64rem;color:var(--s-texto-2);}
-.pz-dia svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.pz-dia.ok svg{stroke:#3f9d36;} .pz-dia.mal svg{stroke:#d64545;} .pz-dia.sin svg{stroke:#b9c4ca;}
-.pz-dia b{font-size:.72rem;font-weight:650;color:var(--s-texto);}
-.pz-dia.mal b{color:#d64545;}
 
 /* ================= RR conectado ================= */
 .rr-link[data-rr-proy]{cursor:pointer;color:var(--s-celeste-osc) !important;text-decoration:underline;text-underline-offset:2px;}
