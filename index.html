@@ -45,21 +45,12 @@ if(typeof Chart === 'undefined'){
 
 <!-- ============ LOGIN ============ -->
 <div id="login-view">
-  <div class="lg2">
-    <div class="lg2-fotos" id="lg-fotos">
-        <figure><img src="assets/login/asentamiento.jpg" alt=""><figcaption>Asentamiento</figcaption></figure>
-        <figure><img src="assets/login/cono.jpg" alt=""><figcaption>Elaboración</figcaption></figure>
-        <figure><img src="assets/login/medida.jpg" alt=""><figcaption>Estado fresco</figcaption></figure>
-        <figure><img src="assets/login/compresion.jpg" alt=""><figcaption>Ensayo de compresión</figcaption></figure>
-      <div class="lg2-texto"><b>Laboratorio de Concreto I+D</b></div>
-      <div class="lg2-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <p class="lg-cred">Fotos recortadas: <a href="https://commons.wikimedia.org/wiki/File:Essais_sur_b%C3%A9ton_DSC_2170.jpeg" target="_blank" rel="noopener">Habib M’henni</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>) y Xb-70 · Wikimedia Commons</p>
-    </div>
-    <div class="lg2-lado">
+  <div class="lg3">
+    <div class="lg3-lado">
       <div class="login-card">
-        <img class="lg2-logo" src="assets/logo-nexus.png" alt="">
+        <img class="lg3-logo" src="assets/logo-dino-hd.png" alt="DINO" width="1745" height="485">
         <h1 class="login-title">Sistema <span>I+D</span></h1>
-        <p class="login-sub">Ingresa con tu usuario</p>
+        <p class="login-sub">Laboratorio de Concreto</p>
         <form id="login-form" autocomplete="off">
         <label class="lg-label" for="login-user">Usuario</label>
         <div class="login-field"><svg class="lg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" id="login-user" placeholder="Escribe tu usuario" autocomplete="username"></div>
@@ -72,26 +63,20 @@ if(typeof Chart === 'undefined'){
       </form>
       </div>
     </div>
+    <div class="lg3-arte" aria-hidden="true">
+      <svg class="lg3-fondo" viewBox="0 0 900 900" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a8fbf"/><stop offset="1" stop-color="#4caf3e"/></linearGradient></defs>
+        <path class="lg3-onda o1" d="M330 0C190 190 470 330 300 520S210 760 330 900H900V0z"/><path class="lg3-onda o2" d="M450 0C300 200 580 360 420 540S330 770 450 900H900V0z"/><path class="lg3-onda o3" d="M570 0C430 200 690 370 540 560S470 790 570 900H900V0z"/></svg>
+      <div class="lg3-foto"><img src="assets/login/probeta.webp" alt=""><i></i></div>
+    </div>
   </div>
 </div>
 
 <!-- ============ LOADING ============ -->
 <div id="loading-view" class="not-started">
-  <div class="cg">
-    <div class="cg-anillo">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="cgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0099cc"/><stop offset="100%" stop-color="#4caf3e"/></linearGradient></defs>
-        <circle class="cg-pista" cx="60" cy="60" r="54"/>
-        <circle class="cg-giro" cx="60" cy="60" r="54"/>
-        <circle class="cg-avance" id="gauge-fill" cx="60" cy="60" r="46"/>
-      </svg>
-      <img src="assets/logo-nexus.png" alt="">
-    </div>
-    <div class="cg-marca">Sistema <b>I+D</b></div>
-    <div class="cg-sub">Laboratorio I+D · Calidad</div>
-    <div class="cg-barra"><div class="cg-barra-fill" id="loader-bar"></div></div>
-    <div class="cg-estado"><span id="loader-paso">Iniciando</span><b id="loader-pct">0%</b></div>
+  <div class="cg3" id="cg3" role="status" aria-label="Cargando">
+    <div class="cg3-logo"><img src="assets/logo-dino-hd.png" alt=""><div class="cg3-lleno"><img src="assets/logo-dino-hd.png" alt="DINO"></div></div>
   </div>
+  <i id="loader-bar" hidden></i>
 </div>
 
 <!-- ============ APP SHELL ============ -->
@@ -859,13 +844,15 @@ if(typeof Chart === 'undefined'){
         <div><h2>Personal</h2></div>
         <div class="ch-actions">
           <div class="view-toggle" id="per-tabs">
-            <button class="view-toggle-btn active" data-per-tab="fichas">Fichas</button>
+            <button class="view-toggle-btn active" data-per-tab="org">Organigrama</button>
+            <button class="view-toggle-btn" data-per-tab="fichas">Fichas</button>
             <button class="view-toggle-btn" data-per-tab="matriz">Matriz de autorización</button>
           </div>
           <button class="btn-add ghost" id="per-exportar" data-perm="datos:exportar">Excel</button>
         </div>
       </div>
-      <div class="card" id="per-fichas"></div>
+      <div class="card" id="per-org"></div>
+      <div class="card" id="per-fichas" style="display:none;"></div>
       <div class="card" id="per-matriz-wrap" style="display:none;">
         <div class="table-scroll"><table class="data-table matriz-aut" id="per-matriz"></table></div>
         <p class="nota-sm mat-leyenda"><span class="mat-celda si"><button disabled>✓</button></span> autorizado · <span class="mat-celda futura"><button disabled>✓</button></span> autorizado desde una fecha futura</p>

@@ -4,6 +4,7 @@
 
 var Inventario = (function(){
   var datos = {equipos:[], materiales:[], conectado:false, en:0};
+  function organigrama(){ return Nube.activa() && Nube.tieneToken() ? Nube.pedir('GET', '/api/inventario/organigrama') : Promise.resolve({conectado:false, nodos:[]}); }
   function cargar(forzar){
     if(!Nube.activa() || !Nube.tieneToken()) return Promise.resolve(datos);
     if(!forzar && datos.en && Date.now() - datos.en < 600000) return Promise.resolve(datos);
@@ -14,7 +15,7 @@ var Inventario = (function(){
   }
   function equipo(cod){ var c = String(cod || '').trim().toUpperCase(); return datos.equipos.filter(function(e){ return String(e.codigo).toUpperCase() === c || String(e.identificacion).toUpperCase() === c; })[0] || null; }
   function material(cod){ var c = String(cod || '').trim().toUpperCase(); return datos.materiales.filter(function(m){ return String(m.codigo).toUpperCase() === c; })[0] || null; }
-  return {cargar:cargar, conectado:function(){ return datos.conectado; }, equipos:function(){ return datos.equipos; }, materiales:function(){ return datos.materiales; }, equipo:equipo, material:material};
+  return {cargar:cargar, organigrama:organigrama, conectado:function(){ return datos.conectado; }, equipos:function(){ return datos.equipos; }, materiales:function(){ return datos.materiales; }, equipo:equipo, material:material};
 })();
 
 /* Campo "Equipo usado": lista del inventario (solo vigentes se pueden elegir) o texto si no hay inventario */

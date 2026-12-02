@@ -4,7 +4,8 @@
    (Fase 3) y el plan de trabajo (Fase 5). Una autorización no se edita ni se borra: se revoca con motivo. */
 'use strict';
 
-var perTab = 'fichas';
+var perTab = 'org';
+var perOrg = null;
 var perFichaUsuarioId = null;
 
 function puedeAutorizar(){ return can('personal:autorizar'); }
@@ -17,7 +18,35 @@ function renderPersonal(){
   document.querySelectorAll('#per-tabs [data-per-tab]').forEach(function(b){ b.classList.toggle('active', b.dataset.perTab === perTab); });
   document.getElementById('per-fichas').style.display = perTab === 'fichas' ? '' : 'none';
   document.getElementById('per-matriz-wrap').style.display = perTab === 'matriz' ? '' : 'none';
-  if(perTab === 'fichas') renderFichasPersonal(); else renderMatrizAutorizacion();
+  document.getElementById('per-org').style.display = perTab === 'org' ? '' : 'none';
+  if(perTab === 'org') renderOrganigrama(); else if(perTab === 'fichas') renderFichasPersonal(); else renderMatrizAutorizacion();
+}
+
+/* ---------------- Organigrama (del sistema de inventario, solo lectura) ---------------- */
+function renderOrganigrama(){
+  pintarOrganigrama();
+  Inventario.organigrama().then(function(r){ perOrg = r; pintarOrganigrama(); }).catch(function(){ if(!perOrg){ perOrg = {conectado:false, nodos:[]}; pintarOrganigrama(); } });
+}
+function pintarOrganigrama(){
+  var box = document.getElementById('per-org');
+  if(!perOrg){ box.innerHTML = '<div class="tc-vacio"><b>Cargando organigrama…</b></div>'; return; }
+  if(!perOrg.conectado){ box.innerHTML = '<div class="tc-vacio"><b>Sin conexión con el sistema de inventario</b></div>'; return; }
+  var ids = {}, hijos = {}, vistos = {};
+  perOrg.nodos.forEach(function(n){ ids[n.id] = true; });
+  perOrg.nodos.forEach(function(n){ var p = n.padre && ids[n.padre] ? n.padre : ''; (hijos[p] = hijos[p] || []).push(n); });
+  var emp = {}; (perOrg.empresas || []).forEach(function(e){ emp[e.codigo] = e; });
+  var ini = function(t){ var p = t.split(/\s+/).filter(Boolean); return ((p[0] || '?').charAt(0) + (p.length >= 4 ? p[2] : p[1] || '').charAt(0)).toUpperCase(); };
+  var rama = function(id){
+    var l = (hijos[id] || []).filter(function(n){ return !vistos[n.id]; }).sort(function(a, b){ return a.orden - b.orden || a.nombre.localeCompare(b.nombre); });
+    if(!l.length) return '';
+    return '<ul>' + l.map(function(n){
+      vistos[n.id] = true;
+      var e = emp[n.empresa];
+      return '<li><div class="og-n' + (n.nombre ? '' : ' vacante') + '" style="--og:' + (e && /^#[0-9a-f]{3,8}$/i.test(e.color) ? e.color : '#0a7fab') + '"><i>' + esc(n.nombre ? ini(n.nombre) : '') + '</i><span><b>' + esc(n.nombre || 'Vacante') + '</b><small>' + esc(n.puesto) + '</small>' +
+        (n.lidera.length ? '<em>Lidera ' + esc(n.lidera.join(', ')) + '</em>' : '') + '</span></div>' + rama(n.id) + '</li>';
+    }).join('') + '</ul>';
+  };
+  box.innerHTML = '<div class="og-ley">' + (perOrg.empresas || []).map(function(e){ return '<span><i style="background:' + (/^#[0-9a-f]{3,8}$/i.test(e.color) ? e.color : '#0a7fab') + '"></i>' + esc(e.nombre) + '</span>'; }).join('') + '</div><div class="og">' + rama('') + '</div>';
 }
 
 /* ---------------- Fichas ---------------- */

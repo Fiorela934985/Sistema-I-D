@@ -66,7 +66,7 @@ var PANELES = [
   {id:'archivador', label:'Archivo de diseños', grupo:'Proyectos'},
   {id:'planificacion', label:'Planificación', grupo:'Planificación'},
   {id:'calendario', label:'Calendario', grupo:'Planificación'},
-  {id:'personal', label:'Personal', grupo:'Recursos'},
+  {id:'personal', label:'Equipo', grupo:'Recursos'},
   {id:'documentos', label:'Documentos', grupo:'Calidad'},
   {id:'no-conforme', label:'Trabajo no conforme', grupo:'Calidad'},
   {id:'historial', label:'Auditoría', grupo:'Auditoría'},

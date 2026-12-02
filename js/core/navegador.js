@@ -66,9 +66,9 @@ var HUBS = [
     {l:'Calendario', p:'calendario', ico:'calendario', g:'Planificación'},
     {l:'Correos', p:'planificacion', v:'correos', ico:'correo', g:'Notificaciones'}]},
   {id:'recursos', l:'Recursos', ico:'recursos', tabs:[
-    {l:'Personal', p:'personal', ico:'personal', g:'Personal', iso:'6.2', isoT:'Personal'},
-    {l:'Equipos', p:'equipos', v:'equipos', ico:'equipos', g:'Inventario', iso:'6.4', isoT:'Equipamiento'},
-    {l:'Insumos', p:'equipos', v:'materiales', ico:'insumos', g:'Inventario', iso:'6.6', isoT:'Productos suministrados externamente'},
+    {l:'Equipo', p:'personal', ico:'personal', g:'Personal', iso:'6.2', isoT:'Personal'},
+    {l:'Inventario', p:'equipos', v:'materiales', ico:'insumos', g:'Inventario', iso:'6.6', isoT:'Productos suministrados externamente'},
+    {l:'Instrumentos', p:'equipos', v:'equipos', ico:'equipos', g:'Inventario', iso:'6.4', isoT:'Equipamiento'},
     {l:'Materiales de diseño', p:'componentes', ico:'mezcla', g:'Diseño'}]},
   {id:'calidad', l:'Calidad', ico:'calidad', tabs:[
     {l:'Documentos', p:'documentos', ico:'docs', g:'Calidad', iso:'8.3', isoT:'Control de documentos'},

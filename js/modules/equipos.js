@@ -13,6 +13,7 @@ function eqEstado(e){
   }
   return {k:'ok', l:e.vence ? 'Vigente' : (e.motivo || 'Vigente')};
 }
+function eqTipo(t){ t = String(t || 'Otros'); return t.charAt(0) + t.slice(1).toLowerCase(); }
 function mostrarVistaEquipos(v){ eqVista = v; eqFiltro.estado = ''; renderEquipos(); }
 function eqKpi(n, l, cls, est){ return '<button class="eq-kpi ' + (cls || '') + (eqFiltro.estado === est ? ' activo' : '') + '" data-eq-estado="' + (est || '') + '"><b>' + n + '</b><span>' + l + '</span></button>'; }
 function renderEquipos(){
@@ -51,13 +52,14 @@ function renderEquipos(){
         '<td><span class="eq-est ' + st.k + '">' + esc(st.l) + '</span></td></tr>';
     }).join('');
   } else {
-    var bajos = base.filter(function(m){ return m.bajo; }).length;
-    kpis = eqKpi(base.length, 'Insumos', 'neutro', '') + eqKpi(base.length - bajos, 'Con stock', 'ok', 'ok') + eqKpi(bajos, 'Stock bajo', 'no', 'no');
-    var visM = base.filter(function(m){ return !eqFiltro.estado || (eqFiltro.estado === 'no' ? m.bajo : !m.bajo); });
-    cab = '<tr><th>Código</th><th>Insumo</th><th>Tipo</th><th>Laboratorio</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Estado</th></tr>';
-    filas = visM.map(function(m){
-      return '<tr><td><b class="mono">' + esc(m.codigo || '') + '</b></td><td>' + esc(m.nombre || '') + (m.marca ? '<small class="eq-sub">' + esc(m.marca) + '</small>' : '') + '</td><td>' + esc(m.tipo || '') + '</td><td>' + esc(m.laboratorio || '') + '</td>' +
-        '<td class="num"><b>' + m.stock + '</b> ' + esc(m.unidad_medida || '') + '</td><td class="num">' + (m.cantidad_minima || '—') + '</td><td><span class="eq-est ' + (m.bajo ? 'no' : 'ok') + '">' + (m.bajo ? 'Stock bajo' : 'Disponible') + '</span></td></tr>';
+    /* Solo lo que hay: stock mayor que cero, agrupado por tipo */
+    base = base.filter(function(m){ return m.stock > 0; });
+    var tipos = {}; base.forEach(function(m){ var t = m.tipo || 'Otros'; (tipos[t] = tipos[t] || []).push(m); });
+    kpis = eqKpi(base.length, 'Disponibles', 'neutro', '') + Object.keys(tipos).sort().map(function(t){ return eqKpi(tipos[t].length, eqTipo(t), 'ok', t); }).join('');
+    cab = '<tr><th>Producto</th><th>Tipo</th><th>Laboratorio</th><th class="num">Stock</th></tr>';
+    filas = base.filter(function(m){ return !eqFiltro.estado || (m.tipo || 'Otros') === eqFiltro.estado; }).map(function(m){
+      return '<tr><td><b>' + esc(m.nombre || '') + '</b><small class="eq-sub">' + esc([m.codigo, m.marca].filter(Boolean).join(' · ')) + '</small></td><td>' + esc(eqTipo(m.tipo)) + '</td><td>' + esc(m.laboratorio || '') + '</td>' +
+        '<td class="num"><b class="eq-stock' + (m.bajo ? ' bajo' : '') + '"' + (m.bajo ? ' data-tip="Por debajo del mínimo: ' + m.cantidad_minima + '"' : '') + '>' + m.stock + ' ' + esc(m.unidad_medida || 'kg') + '</b></td></tr>';
     }).join('');
   }
   root.innerHTML = '<div class="eq-kpis">' + kpis + '</div>' +
@@ -80,4 +82,4 @@ document.addEventListener('input', function(e){
   var n = document.getElementById('eq-q'); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(x){}
 });
 document.addEventListener('change', function(e){ if(e.target.id === 'eq-lab'){ eqFiltro.lab = e.target.value; renderEquipos(); } });
-PANEL_HOOKS.equipos = function(){ renderEquipos(); };
+PANEL_HOOKS.equipos = function(){ renderEquipos(); if(Inventario.conectado()) Inventario.cargar(true).then(function(){ if(panelActual === 'equipos' && document.activeElement.id !== 'eq-q') renderEquipos(); }); };

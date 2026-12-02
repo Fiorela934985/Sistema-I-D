@@ -23,6 +23,7 @@ function runLoader(){
     var pct = STEPS[i];
     if(gaugeFill) gaugeFill.style.strokeDashoffset = CIRC - (CIRC*pct/100);
     loaderBar.style.width = pct + '%';
+    document.getElementById('cg3').style.setProperty('--p', pct + '%');
     var paso = document.getElementById('loader-paso'), pc = document.getElementById('loader-pct');
     if(paso) paso.textContent = PASOS_CARGA[i];
     if(pc) pc.textContent = pct + '%';

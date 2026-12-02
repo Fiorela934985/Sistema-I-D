@@ -585,8 +585,9 @@ ruta('GET', '/api/capturas/:codigo', async (req, env, s, p) => {
   return JSON.parse(f.datos);
 });
 
-/* ---------- Lector de la composición de mezcla (Gemini) ----------
-   Secreto GEMINI_API_KEY: npx wrangler secret put GEMINI_API_KEY · Variable MODELO (opcional). */
+/* ---------- Lector de la composición de mezcla ----------
+   Lee con los modelos de Cloudflare (sin clave). Si hay clave de Gemini, la usa primero.
+   Opcional, secreto GEMINI_API_KEY: npx wrangler secret put GEMINI_API_KEY · Variable MODELO (opcional). */
 const MODELOS_LECTOR = ['gemini-3.5-flash', 'gemini-2.5-flash'];
 const PROMPT_LECTOR = `Mira la imagen: es una tabla "Composición de mezcla" de un diseño de concreto. Transcribe SUS datos reales.
 Copia cada valor EXACTAMENTE como se ve en la imagen (coma decimal, %, #N/A, texto). No redondees, no calcules, no inventes. Celda vacía = "".
@@ -601,7 +602,8 @@ Además: amc = el número a la derecha del título (relación a/mc), dígito por
 tot = objeto con la fila Total usando las claves ps, va, ss, ph, b, v, mb, c. Lee el Total dígito por dígito.
 Responde SOLO con JSON, todos los valores como texto, con esta forma:
 {"t":"...","amc":"...","l":"...","r":[{"tp":"...","m":"...","d":"...","ps":"...","va":"...","ss":"...","ph":"...","b":"...","v":"...","mb":"...","c":"..."}],"tot":{"ps":"...","va":"...","ss":"...","ph":"...","b":"...","v":"...","mb":"...","c":"..."}}
-"r" debe tener UNA entrada por cada material de la imagen.`;
+"r" debe tener UNA entrada por cada material de la imagen.
+Si la imagen NO es una tabla con materiales de concreto, responde exactamente {"r":[]}. Nunca inventes filas.`;
 function sacarJSON(t) {
   const x = String(t || '').replace(/```(?:json)?/gi, '');
   const a = x.indexOf('{');
@@ -627,27 +629,58 @@ async function llamarGemini(env, modelo, image, mime, conFormato) {
   if (!datos) throw new Error('no se reconoció la tabla');
   return datos;
 }
+const MODELOS_CF = ['@cf/google/gemma-4-26b-a4b-it', '@cf/qwen/qwen3.8-27b', '@cf/meta/llama-4-scout-17b-16e-instruct'];
+async function llamarCloudflare(env, modelo, image, mime) {
+  const op = { temperature: 0, max_tokens: 8000, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: `data:${mime};base64,${image}` } }, { type: 'text', text: PROMPT_LECTOR }] }] };
+  if (!/llama/.test(modelo)) op.chat_template_kwargs = { enable_thinking: false };
+  const r = await env.AI.run(modelo, op);
+  const t = r.response ?? r.choices?.[0]?.message?.content;
+  const datos = t && typeof t === 'object' ? t : sacarJSON(t);
+  if (!datos || !Array.isArray(datos.r)) throw new Error('no se reconoció la tabla');
+  return datos;
+}
+/* Control contra lecturas inventadas: los pesos deben sumar el Total, o dos lectores deben leer los mismos pesos */
+function numLector(v) {
+  let x = String(v ?? '').replace(/[^\d.,-]/g, '');
+  if (x.includes(',')) x = x.replace(/\./g, '').replace(',', '.');
+  return x ? Number(x) : NaN;
+}
+function cuadra(d) {
+  return ['ps', 'ss', 'ph'].some((k) => {
+    const total = numLector(d.tot?.[k]), suma = d.r.reduce((a, f) => a + (numLector(f[k]) || 0), 0);
+    return total > 0 && Math.abs(suma - total) <= Math.max(0.5, total * 0.002);
+  });
+}
+const pesos = (d) => JSON.stringify(d.r.map((f) => [numLector(f.ps), numLector(f.ss), numLector(f.ph)]));
 ruta('POST', '/api/leer-mezcla', async (req, env, s) => {
   exigir(s, 'disenos:crear');
-  if (!env.GEMINI_API_KEY) falla(503, 'Falta la clave de Gemini en el servidor. Mientras tanto, pega la tabla desde Excel o llénala a mano.');
   const b = await cuerpo(req);
   const image = String(b.image || '');
   const mime = /^image\/(png|jpeg|webp)$/.test(b.mime) ? b.mime : 'image/png';
   if (!image) falla(400, 'No llegó ninguna imagen');
   if (image.length * 0.75 > 8 * 1024 * 1024) falla(413, 'La imagen es muy grande (máximo 8 MB)');
   let ultimo = null;
-  for (const modelo of [...new Set([env.MODELO, ...MODELOS_LECTOR].filter(Boolean))]) {
+  if (env.GEMINI_API_KEY) for (const modelo of [...new Set([env.MODELO, ...MODELOS_LECTOR].filter(Boolean))]) {
     for (const conFormato of [true, false]) {
       try { return { data: await llamarGemini(env, modelo, image, mime, conFormato) }; } catch (e) {
         ultimo = e;
-        if (e.status === 401 || e.status === 403) falla(502, 'La clave de Gemini no es válida');
         if (e.status === 400 && conFormato) continue;
         break;
       }
     }
   }
-  if (ultimo && ultimo.status === 429) falla(429, 'Se alcanzó el límite de Gemini. Intenta en un minuto.');
-  falla(502, 'No se pudo leer la imagen: ' + (ultimo ? ultimo.message : 'error desconocido'));
+  const leidas = [];
+  let vacias = 0;
+  for (const modelo of env.AI ? MODELOS_CF : []) {
+    try {
+      const d = await llamarCloudflare(env, modelo, image, mime);
+      if (!d.r.length) { if (++vacias > 1) break; continue; }
+      if (cuadra(d) || leidas.some((x) => pesos(x) === pesos(d))) return { data: d };
+      leidas.push(d);
+    } catch (e) { ultimo = e; console.log('lector', modelo, e.message); }
+  }
+  if (ultimo && /neurons|quota|429|limit/i.test(ultimo.message)) falla(429, 'Se alcanzó el límite diario del lector. Pega la tabla desde Excel o llénala a mano.');
+  falla(502, 'No se encontró la tabla en la imagen. Prueba con una captura más nítida y completa.');
 });
 
 /* ---------- Inventario (base D1 "inventario", solo lectura) ----------
@@ -699,6 +732,35 @@ ruta('GET', '/api/inventario/materiales', async (req, env, s) => {
     "COALESCE((SELECT SUM(cantidad) FROM ingresos i WHERE i.producto_codigo = p.codigo), 0) - COALESCE((SELECT SUM(cantidad) FROM salidas o WHERE o.producto_codigo = p.codigo), 0) AS stock " +
     "FROM productos p ORDER BY p.tipo, p.nombre").all();
   return { conectado: true, materiales: filas.results.map((m) => ({ ...m, stock: Math.round(m.stock * 1000) / 1000, bajo: m.cantidad_minima > 0 && m.stock < m.cantidad_minima })) };
+});
+
+/* Organigrama del sistema de inventario: solo nombre, puesto y de quién depende cada persona */
+ruta('GET', '/api/inventario/organigrama', async (req, env, s) => {
+  exigir(s);
+  if (!env.INV) return { conectado: false, nodos: [] };
+  const [per, pue, emp, labs] = (await env.INV.batch([
+    env.INV.prepare('SELECT id, nombre, empresa, puesto_id, jefe_id FROM usuarios WHERE activo = 1 ORDER BY id'),
+    env.INV.prepare('SELECT id, nombre, empresa, superior_id, orden, jefe_id FROM puestos ORDER BY orden, nombre'),
+    env.INV.prepare('SELECT codigo, nombre, color FROM cat_empresas ORDER BY orden'),
+    env.INV.prepare('SELECT nombre, lider_id FROM cat_laboratorios WHERE activo = 1 ORDER BY orden')
+  ])).map((r) => r.results);
+  // Mismas reglas del sistema de inventario: manda el jefe indicado; si no hay, el puesto superior
+  const activas = new Set(per.map((u) => u.id)), porId = new Map(pue.map((p) => [p.id, p])), primero = new Map();
+  per.forEach((u) => { if (u.puesto_id && !primero.has(u.puesto_id)) primero.set(u.puesto_id, u.id); });
+  const dePuesto = (p, yo) => {
+    if (!p) return null;
+    if (p.jefe_id && p.jefe_id !== yo && activas.has(p.jefe_id)) return 'u' + p.jefe_id;
+    const sup = porId.get(p.superior_id);
+    if (!sup) return null;
+    return primero.has(sup.id) ? 'u' + primero.get(sup.id) : 'p' + sup.id;
+  };
+  const nodos = per.map((u) => {
+    const p = porId.get(u.puesto_id);
+    return { id: 'u' + u.id, nombre: u.nombre, puesto: p ? p.nombre : '', empresa: (p ? p.empresa : u.empresa) || '', orden: p ? p.orden : 9999,
+      lidera: labs.filter((l) => l.lider_id === u.id).map((l) => l.nombre),
+      padre: u.jefe_id && u.jefe_id !== u.id && activas.has(u.jefe_id) ? 'u' + u.jefe_id : dePuesto(p, u.id) };
+  }).concat(pue.filter((p) => !primero.has(p.id)).map((p) => ({ id: 'p' + p.id, nombre: '', puesto: p.nombre, empresa: p.empresa || '', orden: p.orden, lidera: [], padre: dePuesto(p, null) })));
+  return { conectado: true, nodos, empresas: emp };
 });
 
 /* ---------------- despacho ---------------- */

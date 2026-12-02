@@ -272,3 +272,30 @@ html[data-theme="dark"] .cal-celda.sel{box-shadow:0 0 0 2px #fff !important;}
 .cw-p{height:32px;}
 .cw-g.con-n > small{display:block;order:-1;margin-right:6px;min-height:0;}
 @media (max-width:980px){ .cw-g{border:0;padding:3px 4px;} .cw-g.gal{flex-basis:100%;} }
+
+/* ---------- Recursos: organigrama y stock ---------- */
+.og-ley{display:flex;gap:18px;justify-content:center;margin-bottom:18px;font-size:.82rem;color:var(--s-texto-2);}
+.og-ley span{display:inline-flex;align-items:center;gap:7px;}
+.og-ley i{width:12px;height:12px;border-radius:4px;}
+.og{overflow-x:auto;padding-bottom:10px;}
+.og ul{display:flex;justify-content:safe center;list-style:none;margin:0;padding:22px 0 0;position:relative;}
+.og > ul{padding-top:0;width:max-content;min-width:100%;}
+.og li{position:relative;padding:22px 8px 0;display:flex;flex-direction:column;align-items:center;}
+.og > ul > li{padding-top:0;}
+.og li li::before,.og li li::after{content:"";position:absolute;top:0;width:50%;height:22px;border-top:2px solid #cfe3ec;}
+.og li li::before{right:50%;}
+.og li li::after{left:50%;border-left:2px solid #cfe3ec;}
+.og li li:first-child::before,.og li li:last-child::after{border-top:0;}
+.og li li:only-child::before{display:none;}
+.og li > ul::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid #cfe3ec;}
+.og-n{display:flex;align-items:center;gap:11px;width:212px;box-sizing:border-box;padding:11px 13px;border-radius:15px;background:var(--s-superficie);border:1px solid #dcebf2;border-left:4px solid var(--og);box-shadow:0 10px 20px -18px rgba(20,90,120,.7);}
+.og-n > i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--og);color:#fff;font-style:normal;font-size:.78rem;font-weight:700;}
+.og-n span{min-width:0;text-align:left;}
+.og-n b{display:block;font-size:.83rem;line-height:1.2;color:var(--s-texto);}
+.og-n small{display:block;margin-top:3px;font-size:.7rem;color:var(--s-texto-2);}
+.og-n em{display:block;margin-top:3px;font-size:.7rem;font-style:normal;font-weight:700;color:#0a7fab;}
+.og-n.vacante{border-style:dashed;box-shadow:none;background:none;}
+.og-n.vacante > i{background:#e6eff4;}
+.eq-stock{color:#2f7d2a;font-size:.95rem;white-space:nowrap;}
+.eq-stock.bajo{color:#c02f2f;}
+#panel-equipos .eq-kpis{display:flex;flex-wrap:wrap;}
