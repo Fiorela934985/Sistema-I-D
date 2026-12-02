@@ -61,7 +61,6 @@ function anularRegistroEnsayo(id){
 
 /* ---------- pestañas del proyecto: solo lo que se eligió ---------- */
 EXP_TABS = [
-  {id:'resumen', label:'Resumen', ico:'resumen'},
   {id:'agregados', label:'Agregados', ico:'mezcla', hay:function(f, et){ return et.caracterizacion; }},
   {id:'disenos', label:'Diseños', ico:'disenos', hay:function(f, et){ return et.diseno; }},
   {id:'elaboracion', label:'Elaboración', ico:'insumos', hay:function(f, et){ return et.elaboracion; }},
@@ -74,7 +73,7 @@ EXP_TABS = [
   {id:'informes', label:'Informes RR', ico:'informe'},
   {id:'plan', label:'Plan de trabajo', ico:'plan'}
 ];
-EXP_TAB_ALIAS = {ensayos:'fresco', comparativo:'resultados', evidencias:'muestras', reportes:'informes', historial:'resumen', archivo:'disenos'};
+EXP_TAB_ALIAS = {ensayos:'fresco', comparativo:'resultados', evidencias:'muestras', reportes:'informes', archivo:'disenos'};
 tabsDeProyecto = function(ficha){ var et = etapasDelChecklist(ficha); return EXP_TABS.filter(function(t){ return !t.hay || t.hay(ficha, et); }); };
 function colsFresco(){
   var p = fmtProy(), f = p && fichaDeProyecto(p);

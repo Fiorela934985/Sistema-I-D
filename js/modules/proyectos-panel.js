@@ -204,7 +204,7 @@ function renderExpediente(){
   if(!ficha){ expedienteProyecto = null; renderProyectosPanel(); return; }
   var r = resumenProyecto(ficha);
   var tabs = tabsDeProyecto(ficha);
-  if(!tabs.some(function(t){ return t.id === expedienteTab; })) expedienteTab = 'resumen';
+  if(!tabs.some(function(t){ return t.id === expedienteTab; })) expedienteTab = (tabs.filter(function(t){ return t.id === 'disenos'; })[0] || tabs[0]).id;
   document.getElementById('proy-archivo').style.display = 'none';
   var wrap = document.getElementById('proy-expediente');
   wrap.style.display = 'block';
