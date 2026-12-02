@@ -68,8 +68,8 @@ function meEquipoHtml(){
 /* ================= TABLERO DE INICIO ================= */
 var msMes = todayISO().slice(0, 7);
 function meKpi(ico, tono, etiqueta, valor, unidad, sub){
-  return '<div class="me-kpi"><span class="me-kpi-i ' + tono + '">' + svgIco(ICO[ico]) + '</span><div class="me-kpi-t"><span>' + esc(etiqueta) + '</span>' +
-    '<b>' + valor + (unidad ? '<small>' + esc(unidad) + '</small>' : '') + '</b>' + (sub ? '<em class="' + (sub.tono || '') + '">' + esc(sub.t) + '</em>' : '') + '</div></div>';
+  return '<div class="me-kpi k2 ' + tono + '"><div class="k2-cab"><span>' + esc(etiqueta) + '</span><span class="me-kpi-i ' + tono + '">' + svgIco(ICO[ico]) + '</span></div>' +
+    '<b class="k2-n">' + valor + (unidad ? '<small>' + esc(unidad) + '</small>' : '') + '</b>' + (sub ? '<em class="k2-sub ' + (sub.tono || '') + '">' + esc(sub.t) + '</em>' : '') + '</div>';
 }
 function meIlustracion(lh){
   var t = lh ? fmt(Number(lh.temp), 1) + ' °C' : '— °C', c = lh ? (enRango(lh.temp) ? '#3f9d36' : '#d64545') : '#8a9aa3';
@@ -92,6 +92,7 @@ function meRoturasSemanas(){
     sem.push({l:l, n:cs.length, hechas:cs.filter(function(c){ return c.estado === 'completado'; }).length});
   }
   var max = Math.max.apply(null, sem.map(function(s){ return s.n; }).concat([1]));
+  if(!sem.some(function(s){ return s.n; })) return '<section class="me-card me-barras"><div class="me-card-cab"><h3>Roturas por semana</h3><span class="me-sub">próximas 6 semanas</span></div><div class="me-vacio grande">' + svgIco(ICO.roturas) + '<b>Sin roturas programadas</b></div></section>';
   return '<section class="me-card me-barras"><div class="me-card-cab"><h3>Roturas por semana</h3><span class="me-sub">próximas 6 semanas</span></div>' +
     '<div class="me-bars">' + sem.map(function(s, i){
       var a = new Date(s.l + 'T00:00:00');

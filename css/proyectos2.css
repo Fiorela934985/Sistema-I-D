@@ -151,3 +151,52 @@ html[data-theme="dark"] .pz-banda{fill:rgba(63,157,54,.18);}
 .rr-ver-dis{border:0;background:none;color:var(--s-celeste-osc);font-weight:700;cursor:pointer;padding:0 4px;}
 @media print{ .rr-ver-dis{display:none;} }
 @media (max-width:1500px){ .pt-tabla th:nth-child(3),.pt-tabla td:nth-child(3){display:none;} }
+
+/* ================= PROYECTOS (carpetas): resumen y barra ================= */
+.arch-resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+.arch-k{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--s-borde);border-radius:12px;background:var(--s-superficie);}
+.arch-k > span:last-child{display:flex;flex-direction:column;}
+.arch-k small{font-size:.74rem;color:var(--s-texto-2);}
+.arch-k b{font-size:1.45rem;font-weight:700;line-height:1.1;color:var(--s-texto);}
+.arch-barra{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.arch-barra input{flex:1;min-width:220px;max-width:420px;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--s-borde-2);font-size:.86rem;background:var(--s-superficie);color:var(--s-texto);}
+.arch-barra input:focus{outline:none;border-color:var(--s-celeste);}
+.arch-carpeta{position:relative;overflow:hidden;}
+.arch-carpeta::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#0a8fbf,#3f9d36);}
+.arch-carpeta.cerrado::before{background:#c7d2d8;}
+.arch-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.arch-pie{display:flex;flex-direction:column;gap:6px;}
+.arch-pie em{font-style:normal;font-size:.72rem;color:var(--s-texto-2);}
+.arch-pie em.arch-alerta{color:#c93b3b;font-weight:700;}
+@media (max-width:900px){ .arch-resumen{grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+/* ================= RADAR (hexágono, líneas rectas) ================= */
+.rad-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.rad-cab > b{font-size:1.05rem;font-weight:700;}
+.rad-tabs{display:flex;gap:16px;}
+.rad-tabs button{position:relative;border:0;background:none;padding:6px 0;font-size:.84rem;font-weight:600;color:var(--s-texto-2);cursor:pointer;}
+.rad-tabs button.activo{color:#2c9b8a;}
+.rad-tabs button.activo::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:#2c9b8a;}
+.rad-graf{position:relative;height:340px;}
+
+/* ================= FORMULARIO: ensayos con círculos ================= */
+.pf-ens-lista{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px !important;}
+.pf-ens{display:flex !important;align-items:flex-start !important;gap:10px !important;padding:7px 8px !important;border:0 !important;border-radius:8px !important;background:none !important;color:var(--s-texto) !important;font-weight:400 !important;}
+.pf-ens:hover{background:var(--s-tenue) !important;}
+.pf-ens input{appearance:none;-webkit-appearance:none;flex-shrink:0;width:20px;height:20px;margin:0 !important;border-radius:50%;border:2px solid #b9c7cf;background:#fff;cursor:pointer;position:relative;transition:border-color .12s,background .12s;}
+.pf-ens input:hover{border-color:var(--s-celeste);}
+.pf-ens input:checked{border-color:#3f9d36;background:#3f9d36;}
+.pf-ens input:checked::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.pf-ens input:focus-visible{outline:2px solid var(--s-celeste);outline-offset:2px;}
+.pf-ens-t{display:flex;flex-direction:column;min-width:0;line-height:1.3;}
+.pf-ens-t b{font-size:.84rem;font-weight:600;}
+.pf-ens.on .pf-ens-t b{color:#2c7a25;}
+.pf-ens-t small{font-size:.7rem;color:var(--s-texto-2);}
+.pf-etapa-cab{gap:8px;}
+.pf-etapa-cab em{font-style:normal;font-size:.7rem;font-weight:700;color:var(--s-texto-2);background:var(--s-tenue);border-radius:9px;padding:1px 7px;margin-right:auto;}
+.pf-grupo{background:var(--s-superficie);}
+.pf-ensayos{grid-template-columns:1fr !important;}
+.pf-grupo-t{display:flex;align-items:center;gap:8px;font-size:.92rem !important;}
+.pf-grupo-t::before{content:"";width:8px;height:8px;border-radius:50%;background:#0a8fbf;}
+.pf-grupo + .pf-grupo .pf-grupo-t::before{background:#c98010;}
+@media (max-width:760px){ .pf-ens-lista{grid-template-columns:1fr;} }

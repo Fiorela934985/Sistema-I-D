@@ -38,7 +38,8 @@ function rangoFechas(ficha){
 }
 
 /* ================= PROYECTOS: seleccionar (lista + comparación) · ARCHIVADOR: carpetas ================= */
-var proyVista = 'lista';
+var proyVista = 'archivo';
+var archEstado = '';
 var proySel = load('sid_proy_sel', null);
 function guardarProySel(){ save('sid_proy_sel', proySel); }
 function fichasFiltradas(){
@@ -64,7 +65,7 @@ function poblarFiltrosProyectos(){
   selA.innerHTML = '<option value="">Todos los años</option>' + Object.keys(anios).sort().reverse().map(function(a){ return '<option'+(a===vA?' selected':'')+'>'+a+'</option>'; }).join('');
 }
 function mostrarVistaProy(v){
-  proyVista = v === 'archivo' ? 'archivo' : 'lista';
+  proyVista = v === 'lista' ? 'lista' : 'archivo';
   expedienteProyecto = null;
   if(panelActual !== 'proyectos') showPanel('proyectos'); else renderProyectosPanel();
 }
@@ -96,7 +97,7 @@ function renderListaProyectos(){
         '<td class="mono">' + (f.fecha_inicio ? isoToDMY(f.fecha_inicio) : '—') + '</td>' +
         '<td><div class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></div></td>' +
         '<td>' + tagEstadoProyecto(r.estado) + (r.atrasadas ? ' <span class="pt-atr" data-tip="Roturas atrasadas">' + r.atrasadas + '</span>' : '') + '</td>' +
-        '<td><button class="pt-abrir" data-proy="' + esc(f.nombre) + '" data-tip="Abrir en el archivador">' + svgIco(ICO.der) + '</button></td></tr>';
+        '<td><button class="pt-abrir" data-proy="' + esc(f.nombre) + '" data-tip="Abrir proyecto">' + svgIco(ICO.der) + '</button></td></tr>';
     }).join('') + '</tbody></table>' : '<div class="empty-note">No hay proyectos con ese filtro.</div>') + '</div>';
   renderComparacionProyectos(lista);
 }
@@ -116,24 +117,27 @@ function renderComparacionProyectos(lista){
   var cont = document.getElementById('proy-radar');
   var nombres = lista.map(function(f){ return f.nombre; });
   var sel = proySel.filter(function(n){ return nombres.indexOf(n) > -1; });
-  cont.innerHTML = '<div class="pcmp-cab"><b>Comparación</b><span class="pcmp-n">' + sel.length + ' de ' + lista.length + '</span>' +
-    '<div class="eh-seg pcmp-modo"><button class="eh-btn' + (radarModo === 'etapas' ? ' activo' : '') + '" data-radar-modo="etapas">Etapas</button><button class="eh-btn' + (radarModo === 'indicadores' ? ' activo' : '') + '" data-radar-modo="indicadores">Indicadores</button></div></div>' +
-    (sel.length ? '<div class="pcmp-graf"><canvas id="chart-radar-proyectos"></canvas></div>' +
+  cont.innerHTML = '<div class="rad-cab"><b>Radar de proyectos</b><div class="rad-tabs"><button class="' + (radarModo === 'etapas' ? 'activo' : '') + '" data-radar-modo="etapas">Etapas</button><button class="' + (radarModo === 'indicadores' ? 'activo' : '') + '" data-radar-modo="indicadores">Indicadores</button></div></div>' +
+    (sel.length ? '<div class="rad-graf"><canvas id="chart-radar-proyectos"></canvas></div>' +
       '<div class="pcmp-ley">' + sel.map(function(n){ return '<span><i style="background:' + colorProy(n) + '"></i>' + esc(n) + '</span>'; }).join('') + '</div>'
       : '<div class="orden-vacio">' + svgIco(ICO.indicadores) + '<b>Marca proyectos en la lista</b></div>');
   destruirProyChart('radar');
   if(!sel.length || typeof Chart === 'undefined') return;
   var datos = radarModo === 'etapas' ? sel.map(function(n){ return {nombre:n, valores:valoresEtapas(fichaDeProyecto(n))}; }) : ejesRadar(sel.map(metricasProyecto));
+  var hex = function(c, a){ var h = c.replace('#', ''); if(h.length === 3) h = h.split('').map(function(x){ return x + x; }).join(''); return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')'; };
   proyCharts.radar = new Chart(document.getElementById('chart-radar-proyectos'), {
-    type:'line',
-    data:{labels:radarModo === 'etapas' ? EJES_ETAPAS : EJES_RADAR, datasets:datos.map(function(x){
+    type:'radar',
+    data:{labels:(radarModo === 'etapas' ? EJES_ETAPAS : EJES_RADAR).map(function(x){ return x.toUpperCase(); }), datasets:datos.map(function(x){
       var col = colorProy(x.nombre);
-      return {label:x.nombre, data:x.valores, borderColor:col, backgroundColor:col, tension:0, pointRadius:4, pointHoverRadius:6, borderWidth:2, fill:false};
+      return {label:x.nombre, data:x.valores, borderColor:col, backgroundColor:hex(col, sel.length > 3 ? .08 : .16), tension:0, borderWidth:2.5, borderJoinStyle:'miter',
+        pointRadius:3.5, pointHoverRadius:6, pointBackgroundColor:'#fff', pointBorderColor:col, pointBorderWidth:2, fill:true};
     })},
-    options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'index', intersect:false},
-      scales:{y:{min:0, max:100, ticks:{stepSize:25, callback:function(v){ return v + '%'; }, font:{size:10}}, grid:{color:'rgba(120,140,150,.15)'}},
-        x:{grid:{display:false}, ticks:{font:{size:11, weight:'600'}, color:'#5d6b75'}}},
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ return ' ' + c.dataset.label + ': ' + c.parsed.y + '%'; }}}}}
+    options:{responsive:true, maintainAspectRatio:false, animation:{duration:400},
+      elements:{line:{tension:0}},
+      scales:{r:{min:0, max:100, angleLines:{color:'rgba(120,140,150,.28)'}, grid:{circular:false, color:'rgba(120,140,150,.28)'},
+        ticks:{stepSize:25, backdropColor:'transparent', color:'#5d6b75', font:{size:10, weight:'600'}, z:2},
+        pointLabels:{color:'#5d6b75', font:{size:10, weight:'700'}, padding:10}}},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ return ' ' + c.dataset.label + ': ' + c.parsed.r + '%'; }}}}}
   });
 }
 document.getElementById('proy-radar').addEventListener('click', function(e){
@@ -163,21 +167,37 @@ document.getElementById('proy-vista-principal').addEventListener('click', functi
   if(tr && !e.target.closest('input, button')){ var cb = tr.querySelector('[data-psel]'); cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', {bubbles:true})); }
 });
 
-/* Archivador: una carpeta por proyecto */
+/* Proyectos: una carpeta por proyecto */
 function renderArchivoProyectos(){
   var q = normalizar(document.getElementById('arch-buscar').value);
-  var lista = fichasProyecto.filter(function(f){ return !f.anulado && (!q || normalizar(f.nombre + ' ' + f.codigo).indexOf(q) > -1); })
-    .sort(function(a, b){ return (b.fecha_inicio || '').localeCompare(a.fecha_inicio || '') || a.nombre.localeCompare(b.nombre); });
-  document.getElementById('arch-grid').innerHTML = lista.length ? lista.map(function(f){
-    var r = resumenProyecto(f);
+  var todas = fichasProyecto.filter(function(f){ return !f.anulado; });
+  var res = todas.map(function(f){ return {f:f, r:resumenProyecto(f)}; });
+  var ab = res.filter(function(x){ return x.r.estado === 'Abierto'; }).length;
+  var atr = res.filter(function(x){ return x.r.atrasadas; }).length;
+  document.getElementById('arch-resumen').innerHTML =
+    '<div class="arch-k"><span class="me-kpi-i celeste">' + svgIco(ICO.proyectos) + '</span><span><small>Proyectos</small><b>' + todas.length + '</b></span></div>' +
+    '<div class="arch-k"><span class="me-kpi-i verde">' + svgIco(ICO.actividades) + '</span><span><small>Abiertos</small><b>' + ab + '</b></span></div>' +
+    '<div class="arch-k"><span class="me-kpi-i gris">' + svgIco(ICO.base) + '</span><span><small>Cerrados</small><b>' + (todas.length - ab) + '</b></span></div>' +
+    '<div class="arch-k"><span class="me-kpi-i ' + (atr ? 'rojo' : 'gris') + '">' + svgIco(ICO.tnc) + '</span><span><small>Con roturas atrasadas</small><b>' + atr + '</b></span></div>';
+  document.querySelectorAll('[data-arch-est]').forEach(function(b){ b.classList.toggle('activo', b.dataset.archEst === archEstado); });
+  var lista = res.filter(function(x){ return (!q || normalizar(x.f.nombre + ' ' + x.f.codigo).indexOf(q) > -1) && (!archEstado || x.r.estado === archEstado); })
+    .sort(function(a, b){ return (b.f.fecha_inicio || '').localeCompare(a.f.fecha_inicio || '') || a.f.nombre.localeCompare(b.f.nombre); });
+  document.getElementById('arch-grid').innerHTML = lista.length ? lista.map(function(x){
+    var f = x.f, r = x.r;
     var nRR = rrDeProyecto(f.nombre, r.disenos).length;
     var nEv = typeof evidenciasDeProyecto === 'function' ? evidenciasDeProyecto(f.nombre).length : 0;
-    return '<button class="arch-carpeta" data-arch="' + esc(f.nombre) + '"><span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span>' + tagEstadoProyecto(r.estado) + '</span>' +
-      '<span class="arch-t"><b>' + esc(f.nombre) + '</b><small class="mono">' + esc(f.codigo || '') + '</small></span>' +
+    var prox = r.proximaRotura;
+    return '<button class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" data-arch="' + esc(f.nombre) + '"><span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span>' + tagEstadoProyecto(r.estado) + '</span>' +
+      '<span class="arch-t"><b>' + esc(f.nombre) + '</b><small><span class="mono">' + esc(f.codigo || '') + '</span>' + (f.responsable_id ? ' · ' + esc(nombreDe(f.responsable_id)) : '') + '</small></span>' +
       '<span class="arch-n"><span><b>' + r.disenos.length + '</b>Diseños</span><span><b>' + nRR + '</b>Informes RR</span><span><b>' + nEv + '</b>Evidencias</span></span>' +
-      '<span class="arch-pie"><span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></span></span></button>';
-  }).join('') : '<div class="empty-note">Sin proyectos.</div>';
+      '<span class="arch-pie"><span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></span>' +
+        (r.atrasadas ? '<em class="arch-alerta">' + r.atrasadas + ' rotura' + (r.atrasadas === 1 ? '' : 's') + ' atrasada' + (r.atrasadas === 1 ? '' : 's') + '</em>' : (prox ? '<em>Próxima rotura ' + isoToDMY(prox.fechaEnsayo).slice(0, 5) + '</em>' : '<em>' + (f.fecha_inicio ? 'Desde ' + isoToDMY(f.fecha_inicio) : '') + '</em>')) + '</span></button>';
+  }).join('') : '<div class="me-vacio">Sin proyectos</div>';
 }
+document.getElementById('arch-estado').addEventListener('click', function(e){
+  var b = e.target.closest('[data-arch-est]');
+  if(b){ archEstado = b.dataset.archEst; renderArchivoProyectos(); }
+});
 document.getElementById('arch-buscar').addEventListener('input', renderArchivoProyectos);
 document.getElementById('arch-grid').addEventListener('click', function(e){
   var c = e.target.closest('[data-arch]');
@@ -230,7 +250,7 @@ function renderExpediente(){
   var nEv = typeof evidenciasDeProyecto === 'function' ? evidenciasDeProyecto(ficha.nombre).length : 0;
   var cuenta = {disenos:r.disenos.length, informes:rrDeProyecto(ficha.nombre, r.disenos).length, muestras:nEv || undefined, resumen:(ficha.objetivos || []).length ? (ficha.objetivos || []).length + ' obj.' : undefined};
   wrap.innerHTML =
-    '<div class="arch-ruta"><button id="exp-volver">' + svgIco(ICO.izq) + 'Archivador</button><span>›</span><b>' + esc(ficha.nombre) + '</b></div>' +
+    '<div class="arch-ruta"><button id="exp-volver">' + svgIco(ICO.izq) + 'Proyectos</button><span>›</span><b>' + esc(ficha.nombre) + '</b></div>' +
     '<div class="exp-header">' +
       '<div><span class="exp-kicker mono">' + esc(ficha.codigo || '') + '</span><h2>' + esc(ficha.nombre) + '</h2>' +
         '<div class="exp-sub">' + tagEstadoProyecto(r.estado) + ' <span>' + (ficha.responsable_id ? esc(nombreDe(ficha.responsable_id)) : '—') + ' · ' + rangoFechas(ficha) + '</span>' +

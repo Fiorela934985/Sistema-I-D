@@ -51,8 +51,8 @@ var HUBS = [
     {l:'Mío', p:'inicio', v:'mio', ico:'yo', g:'Mi semana'},
     {l:'Todo el equipo', p:'inicio', v:'equipo', ico:'usuarios', g:'Mi semana'}]},
   {id:'proyectos', l:'Proyectos', ico:'proyectos', tabs:[
-    {l:'Proyectos', p:'proyectos', v:'lista', ico:'proyectos', g:'Proyectos', iso:'7.1', isoT:'Revisión de solicitudes, ofertas y contratos'},
-    {l:'Archivador', p:'proyectos', v:'archivo', ico:'base', g:'Proyectos', iso:'8.4', isoT:'Control de registros'}]},
+    {l:'Proyectos', p:'proyectos', v:'archivo', ico:'proyectos', g:'Proyectos', iso:'7.1', isoT:'Revisión de solicitudes, ofertas y contratos'},
+    {l:'Comparar', p:'proyectos', v:'lista', ico:'indicadores', g:'Proyectos', iso:'8.9', isoT:'Revisión por la dirección'}]},
   {id:'formatos', l:'Formatos', ico:'disenos', tabs:[
     {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', iso:'7.5', isoT:'Registros técnicos · D-CC-F-148'},
     {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', iso:'7.2', isoT:'Selección, verificación y validación de métodos'},
@@ -99,7 +99,7 @@ function vistaDePanel(p){
   if(p === 'planificacion') return typeof planVista !== 'undefined' ? planVista : 'hub';
   if(p === 'reporte-rr') return typeof rrVista !== 'undefined' ? rrVista : 'cargas';
   if(p === 'equipos') return eqVista;
-  if(p === 'proyectos') return typeof proyVista !== 'undefined' ? proyVista : 'lista';
+  if(p === 'proyectos') return typeof proyVista !== 'undefined' ? proyVista : 'archivo';
   if(p === 'inicio') return typeof msAlcance !== 'undefined' && msAlcance === 'equipo' ? 'equipo' : 'mio';
   return '';
 }

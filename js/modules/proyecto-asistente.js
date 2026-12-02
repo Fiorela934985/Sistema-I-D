@@ -19,7 +19,7 @@ function asegurarModalAsistente(){
   var cuerpo = document.getElementById('asis-cuerpo');
   cuerpo.addEventListener('change', function(e){
     var lbl = e.target.closest('.pf-ens');
-    if(lbl && e.target.type === 'checkbox') lbl.classList.toggle('on', e.target.checked);
+    if(lbl && e.target.type === 'checkbox'){ var st = cuerpo.scrollTop; leerAsistente(); renderAsistente(); cuerpo.scrollTop = st; }
   });
   cuerpo.addEventListener('click', function(e){
     var b = e.target.closest('[data-asis-acc]');
@@ -33,7 +33,9 @@ function asegurarModalAsistente(){
       var todos = ids.every(function(id){ return asis.ficha.ensayos.indexOf(id) > -1; });
       asis.ficha.ensayos = asis.ficha.ensayos.filter(function(id){ return ids.indexOf(id) === -1; }).concat(todos ? [] : ids);
     }
+    var st = cuerpo.scrollTop;
     renderAsistente();
+    cuerpo.scrollTop = st;
     if(acc === 'obj-agregar'){ var ins = document.querySelectorAll('#asis-cuerpo [data-obj-i]'); if(ins.length) ins[ins.length - 1].focus(); }
   });
 }
@@ -62,10 +64,11 @@ function pfGrupoEnsayos(titulo, grupo, ensayos, f){
   var bloques = ETAPAS_ENSAYO.filter(function(et){ return grupoDeEtapa(et.id) === grupo; }).map(function(et){
     var del = ensayos.filter(function(e){ return e.etapa === et.id; });
     if(!del.length) return '';
-    return '<div class="pf-etapa"><div class="pf-etapa-cab"><b>' + esc(grupo === 'quimico' ? 'Químicos' : et.label) + '</b><button type="button" class="pf-todos" data-asis-acc="etapa-todos" data-etapa="' + et.id + '">Todos</button></div>' +
+    var n = del.filter(function(e){ return f.ensayos.indexOf(e.id) > -1; }).length;
+    return '<div class="pf-etapa"><div class="pf-etapa-cab"><b>' + esc(grupo === 'quimico' ? 'Químicos' : et.label) + '</b><em>' + n + '/' + del.length + '</em><button type="button" class="pf-todos" data-asis-acc="etapa-todos" data-etapa="' + et.id + '">' + (n === del.length ? 'Ninguno' : 'Todos') + '</button></div>' +
       '<div class="pf-ens-lista">' + del.map(function(e){
         var on = f.ensayos.indexOf(e.id) > -1;
-        return '<label class="pf-ens' + (on ? ' on' : '') + '" data-tip="' + esc((e.metodo || '') + (e.version ? ' · ' + e.version : '')) + '"><input type="checkbox" data-asis-ensayo value="' + esc(e.id) + '"' + (on ? ' checked' : '') + '>' + esc(e.nombre) + '</label>';
+        return '<label class="pf-ens' + (on ? ' on' : '') + '"><input type="checkbox" data-asis-ensayo value="' + esc(e.id) + '"' + (on ? ' checked' : '') + '><span class="pf-ens-t"><b>' + esc(e.nombre) + '</b>' + (e.metodo ? '<small>' + esc(e.metodo) + '</small>' : '') + '</span></label>';
       }).join('') + '</div></div>';
   }).join('');
   return '<div class="pf-grupo"><div class="pf-grupo-t">' + titulo + '</div>' + (bloques || '<div class="me-vacio">Sin ensayos en el catálogo</div>') + '</div>';
