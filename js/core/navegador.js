@@ -293,7 +293,7 @@ function renderModbar(){
 /* Lo que queda fijo debajo de la cinta (p. ej. la barra de Nuevo diseño) usa esta altura */
 function ajustarCinta(){
   var bar = document.getElementById('modbar');
-  document.documentElement.style.setProperty('--lm-top', (50 + bar.offsetHeight) + 'px');
+  document.documentElement.style.setProperty('--lm-top', (document.querySelector('.topbar').offsetHeight + bar.offsetHeight) + 'px');
 }
 function alternarCinta(v){ cintaOculta = v; save('sid_cinta_oculta', v); document.body.classList.toggle('cinta-oculta', v); renderModbar(); }
 window.addEventListener('resize', function(){ clearTimeout(window._tCw); window._tCw = setTimeout(ajustarCinta, 120); });

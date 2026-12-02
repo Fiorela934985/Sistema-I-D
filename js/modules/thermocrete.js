@@ -257,25 +257,48 @@ function renderThermocrete(){
       '<div class="tc-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="tc-q" placeholder="Buscar" value="' + esc(tcFiltro.q) + '"></div>' +
       '<select id="tc-proy"><option value="">Todos los proyectos</option>' + proys.map(function(p){ return '<option' + (p === tcFiltro.proy ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select>' +
       '<span class="tc-esp"></span>' +
-      '<button class="btn-add ghost" data-tc="comparar"' + (nCmp < 2 ? ' disabled' : '') + ' data-tip="Marcá dos o más ensayos">Comparar' + (nCmp ? ' <b class="tc-n">' + nCmp + '</b>' : '') + '</button>' +
+      '<button class="btn-add ghost" data-tc="comparar"' + (nCmp < 2 ? ' disabled' : '') + ' data-tip="Marca dos o más ensayos">Comparar' + (nCmp ? ' <b class="tc-n">' + nCmp + '</b>' : '') + '</button>' +
       '<button class="btn-add" data-tc="importar" data-perm="resultados:registrar">Importar ensayo</button>' +
     '</div>' +
-    '<div class="tc-layout">' +
+    '<div class="tc-layout' + (lista.length ? '' : ' sin') + '">' +
       '<aside class="tc-lista">' + (lista.length ? lista.map(tcItemHtml).join('') : '<div class="tc-vacio-lista">Sin ensayos</div>') + '</aside>' +
       '<section class="tc-detalle" id="tc-detalle"></section>' +
+      '<aside class="tc-linea" id="tc-linea"></aside>' +
     '</div>';
   if(typeof aplicarPermisos === 'function') aplicarPermisos();
   renderTcDetalle();
 }
 function tcKpi(etq, val, cls, tip){ return '<div class="tc-kpi ' + (cls || '') + '"' + (tip ? ' data-tip="' + esc(tip) + '"' : '') + '><span>' + etq + '</span><b>' + val + '</b></div>'; }
+/* Línea de tiempo: del contacto a la fragua final, con la hora real de cada momento */
+function tcHoraReal(e, h){
+  if(!e.contacto || h == null) return '';
+  var d = new Date(tcMs(e.contacto) + h * 3600000).toISOString();
+  return isoToDMY(d.slice(0, 10)).slice(0, 5) + ' · ' + d.slice(11, 16);
+}
+function tcLinea(e){
+  var box = document.getElementById('tc-linea');
+  if(!box) return;
+  var f = e.fragua || {}, c = e.calc || {};
+  var hitos = [{l:'Contacto agua–cemento', h:0, k:''}, {l:'Fragua inicial', h:f.ini, k:'fi'}, {l:'Fragua final', h:f.fin, k:'ff'}, {l:'Temperatura pico', h:c.hmax, k:'pico', x:c.tmax != null ? c.tmax + ' °C' : ''}]
+    .filter(function(x){ return x.h != null; }).sort(function(a, b){ return a.h - b.h; });
+  var fila = function(a, b){ return b ? '<dt>' + a + '</dt><dd>' + b + '</dd>' : ''; };
+  box.innerHTML = '<h4>Línea de tiempo</h4><ol>' + hitos.map(function(x){
+      return '<li class="' + x.k + '"><i></i><small>' + x.l + '</small><b>' + hhmm(x.h) + ' h' + (x.x ? ' · ' + x.x : '') + '</b><small>' + tcHoraReal(e, x.h) + '</small></li>';
+    }).join('') + '</ol><hr><dl>' + fila('Ensayo', esc(e.id)) + fila('Equipo', esc(e.equipo || '')) + fila('Canal', esc(e.canal || '')) + fila('Lecturas', String(e.puntos.length)) +
+    fila('Archivo', esc(e.archivo || '')) + fila('Registró', esc(nombreDe(e.registrado_por) || '')) +
+    fila('Estado fresco', e.enFresco ? '<span class="ok">Copiado</span>' : 'Pendiente') + '</dl>';
+}
 function renderTcDetalle(){
   var box = document.getElementById('tc-detalle');
   if(!box) return;
   if(tcChart){ tcChart.destroy(); tcChart = null; }
   var e = tcSel ? tcPorId(tcSel) : null;
   if(!e){
-    box.innerHTML = '<div class="tc-vacio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 9v7"/></svg><b>Sin ensayos de Thermocrete</b>' +
-      '<button class="btn-add" data-tc="importar" data-perm="resultados:registrar">Importar ensayo</button></div>';
+    if(tcActivos().length){ box.innerHTML = '<div class="tc-vacio"><b>Ningún ensayo coincide con la búsqueda</b></div>'; return; }
+    box.innerHTML = '<div class="tc-vacio"><div class="tc-suelta" id="tc-suelta">' +
+      '<svg viewBox="0 0 400 130" fill="none" aria-hidden="true"><path d="M10 120H390" stroke="#d0e2eb" stroke-width="2"/><path d="M10 104C70 112 100 108 140 84S210 18 260 18s90 34 130 46V120H10z" fill="#d9f0fa"/><path d="M10 104C70 112 100 108 140 84S210 18 260 18s90 34 130 46" stroke="#2ba3d0" stroke-width="3.5" stroke-linecap="round"/><path d="M140 84V120" stroke="#4caf3e" stroke-width="2" stroke-dasharray="4 4"/><path d="M181 47V120" stroke="#0a8fbf" stroke-width="2" stroke-dasharray="4 4"/><circle cx="140" cy="84" r="6" fill="#4caf3e"/><circle cx="181" cy="47" r="6" fill="#0a8fbf"/></svg>' +
+      '<b>Suelta aquí el archivo del equipo</b><small>CSV, TXT o Excel</small><button class="btn-add" data-tc="importar" data-perm="resultados:registrar">Importar ensayo</button></div></div>';
+    if(typeof aplicarPermisos === 'function') aplicarPermisos();
     return;
   }
   var f = e.fragua || {}, c = e.calc || {};
@@ -293,16 +316,9 @@ function renderTcDetalle(){
       tcKpi('Fragua final', hhmm(f.fin), 'ff', f.metodo === 'manual' ? 'Marcada a mano' : 'Método de fracciones · 42 %') +
       tcKpi('T° pico', c.tmax != null ? c.tmax + ' °C' : '—', '', c.hmax != null ? 'a las ' + hhmm(c.hmax) + ' h' : '') +
       tcKpi('Alza térmica', c.dt != null ? c.dt + ' °C' : '—', '', c.tmin != null ? 'desde ' + c.tmin + ' °C' : '') +
-      tcKpi('Lecturas', e.puntos.length, '', e.archivo || '') +
     '</div>' +
-    '<div class="tc-grafica' + (tcModo ? ' marcando' : '') + '"><canvas id="tc-canvas"></canvas></div>' +
-    '<footer class="tc-pie">' +
-      '<span data-tip="Contacto agua–cemento">' + (e.contacto ? isoToDMY(e.contacto.slice(0, 10)) + ' ' + e.contacto.slice(11, 16) : '—') + '</span>' +
-      (e.equipo ? '<span data-tip="Equipo">' + esc(e.equipo) + '</span>' : '') +
-      (e.canal ? '<span data-tip="Canal del archivo">' + esc(e.canal) + '</span>' : '') +
-      '<span data-tip="Registró">' + esc(nombreDe(e.registrado_por) || '') + '</span>' +
-      '<span class="tc-sync' + (e.enFresco ? ' ok' : '') + '" data-tip="Tiempos copiados al Estado fresco">' + (e.enFresco ? 'En Estado fresco' : 'Pendiente') + '</span>' +
-    '</footer>';
+    '<div class="tc-grafica' + (tcModo ? ' marcando' : '') + '"><canvas id="tc-canvas"></canvas></div>';
+  tcLinea(e);
   tcDibujar(e);
 }
 var tcMarcasPlugin = {
@@ -326,7 +342,7 @@ var tcMarcasPlugin = {
       var txt = m.l + ' ' + hhmm(m.h);
       ctx.font = '600 11px Arial, sans-serif';
       var w = ctx.measureText(txt).width + 12;
-      var bx = Math.min(px + 6, a.right - w);
+      var bx = m.izq && px - w - 6 >= a.left ? px - w - 6 : Math.min(px + 6, a.right - w);
       ctx.fillStyle = m.color; ctx.beginPath();
       if(ctx.roundRect) ctx.roundRect(bx, a.top + 6 + (m.fila || 0) * 24, w, 20, 6); else ctx.rect(bx, a.top + 6 + (m.fila || 0) * 24, w, 20);
       ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 6, a.top + 20 + (m.fila || 0) * 24);
@@ -345,7 +361,7 @@ function tcDibujar(e){
     data:{datasets:[{label:'T° concreto', data:datos, borderColor:'#0a8fbf', borderWidth:2.2, pointRadius:0, pointHoverRadius:4, tension:.25, fill:'start',
       backgroundColor:function(ctx){ var ch = ctx.chart, a = ch.chartArea; if(!a) return 'rgba(10,143,191,.08)'; var g = ch.ctx.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, 'rgba(10,143,191,.22)'); g.addColorStop(1, 'rgba(10,143,191,0)'); return g; }}]},
     options:{responsive:true, maintainAspectRatio:false, parsing:false, animation:{duration:300}, interaction:{mode:'nearest', axis:'x', intersect:false},
-      plugins:{legend:{display:false}, tcMarcas:{niveles:niveles, marcas:[{h:f.ini, l:'FI', color:'#4caf3e'}, {h:f.fin, l:'FF', color:'#0b6f96', fila:1}]},
+      plugins:{legend:{display:false}, tcMarcas:{niveles:niveles, marcas:[{h:f.ini, l:'FI', color:'#2f8a27', izq:true}, {h:f.fin, l:'FF', color:'#0b6f96', fila:1}]},
         tooltip:{callbacks:{title:function(it){ return hhmm(it[0].parsed.x) + ' h'; }, label:function(ctx){ return ctx.parsed.y + ' °C'; }}}},
       scales:{x:{type:'linear', title:{display:true, text:'Horas desde el contacto'}, ticks:{callback:function(v){ return hhmm(v); }, maxTicksLimit:12}},
         y:{title:{display:true, text:'°C'}, grace:'8%'}},
@@ -436,7 +452,7 @@ function renderImportThermo(){
   var lista = tcDisenosElegibles();
   var d = st.codigo ? disenoPorCodigo(st.codigo) : null;
   var html = '<div class="tc-paso"><span class="tc-num">1</span><div class="tc-paso-c"><div class="form-grid tc-grid2">' +
-      '<label class="tc-campo"><span>Diseño</span><select id="tc-diseno"><option value="">Elegí el diseño</option>' + lista.map(function(x){ return '<option value="' + esc(x.codigo) + '"' + (x.codigo === st.codigo ? ' selected' : '') + '>' + esc(x.codigo + ' · ' + diseñoTitulo(x)) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="tc-campo"><span>Diseño</span><select id="tc-diseno"><option value="">Elige el diseño</option>' + lista.map(function(x){ return '<option value="' + esc(x.codigo) + '"' + (x.codigo === st.codigo ? ' selected' : '') + '>' + esc(x.codigo + ' · ' + diseñoTitulo(x)) + '</option>'; }).join('') + '</select></label>' +
       '<label class="tc-campo"><span>Equipo</span>' + campoEquipoHtml('tc-equipo', st.equipo || '') + '</label>' +
     '</div></div></div>' +
     '<div class="tc-paso"><span class="tc-num">2</span><div class="tc-paso-c"><label class="tc-archivo"><input type="file" id="tc-file" accept=".csv,.txt,.xlsx,.xls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><b>' + (st.archivo ? esc(st.archivo) : 'Archivo del equipo') + '</b><small>CSV · TXT · Excel</small></label></div></div>';
@@ -483,15 +499,18 @@ function tcImportCambio(e){
   if(t.dataset.tcCol != null){ (st.map[t.dataset.tcCol] = st.map[t.dataset.tcCol] || {}).col = t.value; renderImportThermo(); return; }
   if(t.dataset.tcContacto != null){ (st.map[t.dataset.tcContacto] = st.map[t.dataset.tcContacto] || {}).contacto = t.value; renderImportThermo(); return; }
   if(t.id === 'tc-file' && t.files[0]){
-    var file = t.files[0];
-    tcLeerArchivo(file).then(function(filas){
-      var est = tcEstructura(filas);
-      if(!est.filas.length || !est.cols.length){ toast('El archivo no tiene lecturas reconocibles'); return; }
-      st.est = est; st.archivo = file.name; st.colT = est.tiempo; st.unidad = 'min'; st.offset = 0;
-      st.map = tcMapaInicial();
-      renderImportThermo();
-    }).catch(function(err){ toast(err.message || 'No se pudo leer el archivo'); });
+    tcCargarArchivo(t.files[0]);
   }
+}
+function tcCargarArchivo(file){
+  var st = tcImport;
+  tcLeerArchivo(file).then(function(filas){
+    var est = tcEstructura(filas);
+    if(!est.filas.length || !est.cols.length){ toast('El archivo no tiene lecturas reconocibles'); return; }
+    st.est = est; st.archivo = file.name; st.colT = est.tiempo; st.unidad = 'min'; st.offset = 0;
+    st.map = tcMapaInicial();
+    renderImportThermo();
+  }).catch(function(err){ toast(err.message || 'No se pudo leer el archivo'); });
 }
 function tcMapaInicial(){
   var st = tcImport, map = {};
@@ -504,11 +523,11 @@ function tcMapaInicial(){
 function tcGuardarImport(){
   var st = tcImport;
   var d = st.codigo ? disenoPorCodigo(st.codigo) : null;
-  if(!d){ toast('Elegí el diseño'); return; }
-  if(!st.est){ toast('Elegí el archivo del equipo'); return; }
+  if(!d){ toast('Elige el diseño'); return; }
+  if(!st.est){ toast('Elige el archivo del equipo'); return; }
   var eq = document.getElementById('tc-equipo');
   st.equipo = eq ? eq.value : '';
-  if(Inventario.conectado() && !st.equipo){ toast('Elegí el equipo'); return; }
+  if(Inventario.conectado() && !st.equipo){ toast('Elige el equipo'); return; }
   var nuevos = [];
   tcReplicas(d).forEach(function(r){
     var m = st.map[r.i] || {};
@@ -524,7 +543,7 @@ function tcGuardarImport(){
     ensayosThermo.push(e);
     nuevos.push(e);
   });
-  if(!nuevos.length){ toast('Asigná al menos una columna de temperatura con lecturas'); return; }
+  if(!nuevos.length){ toast('Asigna al menos una columna de temperatura con lecturas'); return; }
   nuevos.forEach(function(e){ tcPasarAFresco(e); e.enFresco = true; registrarHistorial('Importó', 'Thermocrete', e.id + ' · ' + e.diseno + ' R' + (e.rep + 1) + ' · ' + e.puntos.length + ' lecturas', {proyecto:e.proyecto, ref:e.id}); });
   saveThermo();
   cerrarModal('tc-modal');
@@ -572,5 +591,17 @@ document.addEventListener('input', function(ev){
 });
 document.addEventListener('change', function(ev){
   if(ev.target.id === 'tc-proy'){ tcFiltro.proy = ev.target.value; tcSel = null; renderThermocrete(); }
+});
+/* Soltar el archivo del equipo sobre la pantalla vacía abre la importación con el archivo ya leído */
+['dragover', 'dragleave', 'drop'].forEach(function(n){
+  document.addEventListener(n, function(ev){
+    var z = ev.target.closest && ev.target.closest('#tc-suelta');
+    if(!z) return;
+    ev.preventDefault();
+    z.classList.toggle('encima', n === 'dragover');
+    if(n !== 'drop' || !ev.dataTransfer.files[0] || !can('resultados:registrar')) return;
+    abrirImportarThermo('');
+    tcCargarArchivo(ev.dataTransfer.files[0]);
+  });
 });
 PANEL_HOOKS.thermocrete = function(){ tcModo = ''; renderThermocrete(); };
