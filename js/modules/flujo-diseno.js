@@ -439,7 +439,7 @@ function mostrarCodigosGenerados(d, r, creados){
   document.getElementById('roturas-auto-modal-close').textContent = 'Volver al diseño';
   document.getElementById('roturas-auto-modal-close').onclick = function(){ cerrarModal('roturas-auto-modal'); abrirFlujoDiseno(d); };
   document.getElementById('roturas-auto-modal-etiquetas').onclick = function(){ cerrarModal('roturas-auto-modal'); abrirEtiquetas(d.codigo); };
-  document.getElementById('roturas-auto-modal-go').onclick = function(){ cerrarModal('roturas-auto-modal'); cerrarModal('disflujo-modal'); showPanel('roturas'); showRoturasSub('pendientes'); };
+  document.getElementById('roturas-auto-modal-go').onclick = function(){ cerrarModal('roturas-auto-modal'); cerrarModal('disflujo-modal'); irAProyecto(proyectoNombre(d.proyectoId), 'roturas'); };
   document.getElementById('roturas-auto-modal').classList.add('show');
 }
 
@@ -476,7 +476,8 @@ window.addEventListener('hashchange', abrirDesdeEnlace);
 })();
 
 /* ================= EVENTOS ================= */
-document.getElementById('disflujo-modal').addEventListener('click', function(e){
+document.getElementById('disflujo-modal').addEventListener('click', clickFlujo);
+function clickFlujo(e){
   var btn = e.target.closest('[data-flujo-acc]');
   if(!btn || btn.disabled) return;
   var d = disenoPorCodigo(flujoDisenoCodigo);
@@ -495,12 +496,12 @@ document.getElementById('disflujo-modal').addEventListener('click', function(e){
     cerrarModal('disflujo-modal');
     openResultsModal(d, disenos.indexOf(d));
   }
-  else if(acc === 'rotura'){ cerrarModal('disflujo-modal'); showPanel('roturas'); openRoturaCargaModal(btn.dataset.id); }
-  else if(acc === 'roturas'){ cerrarModal('disflujo-modal'); showPanel('roturas'); showRoturasSub('formato'); }
+  else if(acc === 'rotura'){ cerrarModal('disflujo-modal'); openRoturaCargaModal(btn.dataset.id); }
+  else if(acc === 'roturas'){ cerrarModal('disflujo-modal'); irAProyecto(proyectoNombre(d.proyectoId), 'roturas'); }
   else if(acc === 'asignar') asignarDiseno(d, document.getElementById('flujo-asignado').value);
   else if(acc === 'poner-hora'){
     if(!exigir('roturas:registrar')) return;
-    var hora = document.querySelector('[data-hora-rep="' + btn.dataset.rep + '"]').value;
+    var hora = btn.parentNode.querySelector('[data-hora-rep]').value;
     if(!hora){ toast('Escribí la hora de elaboración'); return; }
     fijarHoraReplica(d, Number(btn.dataset.rep), hora, '');
   }
@@ -514,7 +515,7 @@ document.getElementById('disflujo-modal').addEventListener('click', function(e){
     nueva = nueva.padStart(5, '0');
     pedirMotivo('Cambiar la hora de elaboración', resumenCambioHtml({antes:{hora:actual}, despues:{hora:nueva}}, {hora:'Hora de elaboración'}), function(motivo){ fijarHoraReplica(d, i, nueva, motivo); });
   }
-});
+}
 document.getElementById('elab-modal').addEventListener('change', function(e){
   if(e.target.name === 'elab-tipo' || e.target.id === 'elab-fecha' || e.target.id === 'elab-hora') actualizarElabPreview();
 });

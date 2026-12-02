@@ -351,7 +351,7 @@ function tcGuardarImport(){
   tcSel = nuevos[0].id;
   try{ var cmp = JSON.parse(localStorage.getItem('sid_fraguas_cmp')) || []; localStorage.setItem('sid_fraguas_cmp', JSON.stringify(cmp.concat(nuevos.map(function(e){ return e.id; })))); }catch(err){}
   toast(nuevos.length === 1 ? 'Ensayo ' + nuevos[0].id + ' guardado' : nuevos.length + ' ensayos guardados');
-  if(panelActual !== 'thermocrete') showPanel('thermocrete'); else renderThermocrete();
+  if(fmtProy()) renderExpediente(); else if(panelActual !== 'thermocrete') showPanel('thermocrete'); else renderThermocrete();
 }
 
 PANEL_HOOKS.thermocrete = function(){ renderThermocrete(); };

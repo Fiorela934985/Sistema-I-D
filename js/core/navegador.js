@@ -55,6 +55,7 @@ var HUBS = [
   {id:'formatos', l:'Formatos', ico:'disenos', tabs:[
     {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', iso:'7.5', isoT:'Registros técnicos · D-CC-F-148'},
     {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', iso:'7.2', isoT:'Selección, verificación y validación de métodos'},
+    {l:'Ensayos', p:'disenos', s:'ensayos', ico:'metodos', g:'Agregados y químicos', iso:'7.2', isoT:'Registros de ensayo'},
     {l:'Thermocrete', p:'thermocrete', ico:'thermo', g:'Estado fresco', iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
     {l:'Roturas', p:'roturas', ico:'roturas', g:'Estado endurecido', badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
     {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', g:'Resultados', iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
@@ -125,6 +126,7 @@ function irATab(t){
   else {
     if(t.p === 'componentes' && typeof activeCompCat !== 'undefined') activeCompCat = null;
     showPanel(t.p);
+    if(t.s) showSubTab(t.s);
     if(t.p === 'componentes' && typeof renderComponentesPanel === 'function') renderComponentesPanel();
   }
   if(t.v){

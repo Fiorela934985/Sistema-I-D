@@ -1,6 +1,6 @@
 /* Sistema I+D — Tema claro celeste y verde: franja de módulos, tarjetas redondeadas y Thermocrete. Es la última hoja. */
-html:not([data-theme="dark"]){--s-fondo:#eaf4f9;--s-borde:#e1edf3;--s-borde-2:#d0e2eb;--s-tenue:#f1f8fb;--s-texto:#17303d;--s-texto-2:#5b717d;--s-radio:18px;}
-html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) .main-col,html:not([data-theme="dark"]) main.content{background:#eaf4f9 !important;}
+html:not([data-theme="dark"]){--s-fondo:#ffffff;--s-borde:#e1edf3;--s-borde-2:#d0e2eb;--s-tenue:#f1f8fb;--s-texto:#17303d;--s-texto-2:#5b717d;--s-radio:18px;}
+html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) .main-col,html:not([data-theme="dark"]) main.content{background:#ffffff !important;}
 
 /* ---------- todo arriba: módulos, cinta y usuario ---------- */
 @media (min-width:981px){
@@ -19,7 +19,7 @@ html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) .main-col,html:
 
   /* barra superior: título, buscador, usuario */
   .topbar,html:not([data-theme="dark"]) .topbar,html[data-theme="dark"] .topbar{height:66px !important;min-height:66px;padding:0 22px !important;gap:12px;border:0 !important;box-shadow:none !important;}
-  html:not([data-theme="dark"]) .topbar{background:#eaf4f9 !important;}
+  html:not([data-theme="dark"]) .topbar{background:#ffffff !important;}
   .topbar .tb-title{display:none !important;}
   .topbar .tb-search,.topbar .tb-search:focus-within{width:190px;height:42px;margin:0 !important;border:0 !important;border-radius:14px !important;background:var(--s-superficie) !important;}
   .topbar .tb-search:focus-within{box-shadow:0 0 0 2px #8ed0ea !important;}
@@ -31,7 +31,7 @@ html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) .main-col,html:
 
   /* cinta */
   .modbar,body .modbar,html[data-theme="dark"] .modbar{top:66px;margin:0 -22px 20px !important;padding:0 22px 8px !important;border:0 !important;box-shadow:none !important;background:transparent !important;}
-  html:not([data-theme="dark"]) .modbar{background:#eaf4f9 !important;}
+  html:not([data-theme="dark"]) .modbar{background:#ffffff !important;}
   .cw{height:104px;border-radius:20px;overflow:hidden;background:var(--s-superficie) !important;box-shadow:0 12px 26px -22px rgba(20,90,120,.55);}
   .main-col main.content{padding-top:0 !important;}
 }
@@ -292,3 +292,28 @@ html[data-theme="dark"] .cal-celda.sel{box-shadow:0 0 0 2px #fff !important;}
 .cw-gal{height:66px;}
 .cw-g.gal{padding:7px 8px;}
 @media (min-width:981px){ .cw-fila:has(.cw-g.gal){flex-wrap:nowrap;} }
+
+/* ---------- fondo blanco en todo el sistema: las tarjetas se separan con una linea suave ---------- */
+html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) #app-shell,html:not([data-theme="dark"]) .main-col,html:not([data-theme="dark"]) main.content,html:not([data-theme="dark"]) .topbar{background:#fff !important;}
+html:not([data-theme="dark"]) .main-col .card,html:not([data-theme="dark"]) .me2 .me-card,html:not([data-theme="dark"]) .arch-k,html:not([data-theme="dark"]) .arch-carpeta,html:not([data-theme="dark"]) .exp-header,html:not([data-theme="dark"]) .cw,html:not([data-theme="dark"]) .topbar .tb-search,html:not([data-theme="dark"]) .topbar .nav-bell,html:not([data-theme="dark"]) .topbar .tb-user,html:not([data-theme="dark"]) .topbar .tb-marca img,html:not([data-theme="dark"]) #proy-archivo .arch-barra input,html:not([data-theme="dark"]) #proy-archivo .arch-barra select,html:not([data-theme="dark"]) #proy-archivo .arch-barra .seg{border:1px solid #dcebf2 !important;}
+/* ---------- registrar dentro del proyecto ---------- */
+#exp-contenido .fmt-filtros,#exp-contenido .fmt-cab h3,#exp-contenido .doc-formato,#exp-contenido .lm-barra .lm-campo:first-child,#exp-contenido #rr-vistas{display:none !important;}
+#exp-contenido #ffre-tabla :is(th,td):nth-child(4):not([colspan]),#exp-contenido #ro-formato-tabla :is(th,td):nth-child(4):not([colspan]){display:none;}
+#exp-contenido > .card{margin-bottom:14px;}
+.esp-tit{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;}
+.esp-tit b{font-size:.95rem;}
+.esp-tit small{color:var(--s-texto-2);font-size:.76rem;margin-right:auto;}
+.esp-nuevo td{background:#f1f9fc !important;}
+html[data-theme="dark"] .esp-nuevo td{background:var(--s-tenue) !important;}
+.esp-volver{margin-bottom:12px;}
+#proy-expediente .arch-tiles{gap:6px;margin-bottom:14px;}
+#proy-expediente .arch-tile{height:36px;min-height:0;padding:0 10px 0 5px;gap:6px;font-size:.79rem;border-radius:11px;}
+#proy-expediente .arch-tile-i{width:26px;height:26px;border-radius:8px;}
+#proy-expediente .arch-tile-i svg{width:15px;height:15px;}
+#proy-expediente .arch-tile em{padding:1px 7px;font-size:.7rem;}
+#proy-expediente .arch-tile.activo{background:linear-gradient(120deg,#0a7fab,#0b8f9c) !important;border-color:transparent !important;color:#fff !important;}
+#proy-expediente .arch-tile.activo span{color:#fff !important;}
+#proy-expediente .arch-tile.activo .arch-tile-i,#proy-expediente .arch-tile.activo em{background:rgba(255,255,255,.22) !important;color:#fff !important;}
+#proy-expediente .exp-header{padding:6px 14px !important;margin-bottom:10px;border:0 !important;box-shadow:none !important;background:none !important;}
+#exp-contenido .fmt-tabla input.fmt-in[value=""]{border:1px solid #cfe3ec !important;background:#f8fcfe;}
+html:not([data-theme="dark"]) .me-kpi.k2{border:1px solid #dcebf2 !important;}

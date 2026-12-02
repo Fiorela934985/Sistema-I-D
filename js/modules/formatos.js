@@ -59,6 +59,7 @@ function montarFiltros(pre, cont, alCambiar){
   });
 }
 function leerFiltros(pre){
+  if(fmtProy()) return {proyecto:fmtProy()};
   var f = {};
   document.querySelectorAll('.fmt-filtros[data-fmt="' + pre + '"] [data-ff]').forEach(function(x){ f[x.dataset.ff] = String(x.value || '').trim(); });
   return f;
@@ -228,7 +229,7 @@ function renderFormatoFresco(){
   var filas = filasFresco();
   var editable = can('resultados:registrar');
   document.getElementById('ffre-cuenta').textContent = filas.length + ' réplicas';
-  document.getElementById('ffre-tabla').innerHTML = '<thead><tr><th></th><th>Código</th><th>Réplica</th><th>Proyecto</th><th>Iteración</th><th>Elaboración</th>' + COLS_FRESCO.map(function(c){ return '<th>' + esc(c.l) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
+  document.getElementById('ffre-tabla').innerHTML = '<thead><tr><th></th><th>Código</th><th>Réplica</th><th>Proyecto</th><th>Iteración</th><th>Elaboración</th>' + colsFresco().map(function(c){ return '<th>' + esc(c.l) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
     (filas.length ? filas.map(function(x){
       var el = x.rep.elaboracion || {};
       var falta = x.d.flujo && x.rep.codigo && !replicaTieneFresco(x.res);
@@ -236,11 +237,11 @@ function renderFormatoFresco(){
         '<td>' + esc(x.rep.nombre) + (falta ? '<div class="chips-fila"><span class="chip-falta">Falta: Estado fresco</span></div>' : '') + '</td>' +
         '<td>' + esc(proyectoNombre(x.d.proyectoId) || '—') + '</td><td>' + esc(x.d.iteracionId || '—') + '</td>' +
         '<td>' + (el.fecha ? isoToDMY(el.fecha) + ' ' + esc(el.hora || '') : esc(x.d.fecha || '—')) + '</td>' +
-        COLS_FRESCO.map(function(c){
+        colsFresco().map(function(c){
           var v = valorFresco(x.res, c.k);
           return '<td>' + (editable ? '<input type="text" class="fmt-in fmt-corto" data-ffre-campo="' + c.k + '" data-codigo="' + esc(x.d.codigo) + '" data-rep="' + x.i + '" value="' + esc(v) + '">' : esc(v || '—')) + '</td>';
         }).join('') + '<td class="acciones-fila"><button class="btn-icon" data-ffre-abrir="' + esc(x.d.codigo) + '" title="Abrir en ventana">' + EDIT_ICON + '</button></td></tr>';
-    }).join('') : '<tr><td colspan="' + (6 + COLS_FRESCO.length) + '" class="nota-sm">Sin registros.</td></tr>') + '</tbody>';
+    }).join('') : '<tr><td colspan="' + (7 + colsFresco().length) + '" class="nota-sm">Sin registros.</td></tr>') + '</tbody>';
 }
 document.getElementById('sub-fresco').addEventListener('change', function(e){
   var k = e.target.dataset.ffreCampo;

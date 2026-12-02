@@ -377,7 +377,7 @@ document.addEventListener('click', function(e){
   if(ir){
     var p = ir.dataset.gxIr.split(':');
     if(p[0] === 'diseno'){ var d = disenoPorCodigo(p[1]); if(d) abrirFlujoDiseno(d); }
-    else if(p[0] === 'thermo'){ tcSel = p[1]; showPanel('thermocrete'); }
+    else if(p[0] === 'thermo'){ tcSel = p[1]; var et = tcPorId(p[1]); if(!et || !irAProyecto(et.proyecto, 'thermo')) showPanel('thermocrete'); }
     else if(p[0] === 'rotura'){ showPanel('roturas'); if(typeof showRoturasSub === 'function') showRoturasSub('pendientes'); }
   }
 }, true);

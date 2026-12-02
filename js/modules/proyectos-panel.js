@@ -70,6 +70,7 @@ function renderProyectosPanel(){
   asegurarFichas();
   var arch = document.getElementById('proy-archivo'), exp = document.getElementById('proy-expediente');
   if(expedienteProyecto){ arch.style.display = 'none'; renderExpediente(); return; }
+  devolverPrestados();
   exp.style.display = 'none';
   Object.keys(proyCharts).forEach(destruirProyChart);
   arch.style.display = 'block';
@@ -480,18 +481,13 @@ document.getElementById('proy-expediente').addEventListener('click', function(e)
   if(e.target.closest('#exp-exportar')){ exportarExpediente(ficha); return; }
   if(e.target.closest('[data-rr-nuevo-proy]')){
     if(!exigir('rr:editar')) return;
-    var nom = expedienteProyecto;
-    irATab(HUBS.map(function(h){ return h.tabs; }).reduce(function(x, y){ return x.concat(y); }, []).filter(function(t){ return t.p === 'reporte-rr' && t.v === 'informes'; })[0]);
-    setTimeout(function(){ document.getElementById('btn-generar-rr').click(); var sel = document.getElementById('rrg-proyecto'); sel.value = nom; sel.dispatchEvent(new Event('change')); }, 80);
+    abrirNuevoRR(expedienteProyecto, false);
     return;
   }
   if(e.target.closest('[data-etiquetas-proyecto]')){ abrirPanelEtiquetas(expedienteProyecto); return; }
   if(e.target.closest('#exp-nuevo-diseno')){
     if(!exigir('disenos:crear')) return;
-    showPanel('disenos'); showSubTab('calcular');
-    fillProyectoCatalogoSelect(document.getElementById('pp-proyecto'), expedienteProyecto);
-    fillPpIteracionSelect(expedienteProyecto, '');
-    LectorMezcla.refrescar();
+    showSubTab('calcular');
     return;
   }
   var act = e.target.closest('[data-exp-act]');

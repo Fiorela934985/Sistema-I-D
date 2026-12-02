@@ -475,14 +475,15 @@ const COLECCIONES = {
   semanas: ['actividades:publicar'],
   poza: ['resultados:registrar', 'roturas:registrar'],
   documentos: ['informes:aprobar', 'config:laboratorio'],
-  thermocrete: ['resultados:registrar']
+  thermocrete: ['resultados:registrar'],
+  ensayos: ['resultados:registrar']
 };
 const sesion_esTecnico = (s) => s && s.rol !== 'admin' && !s.permisos.includes('actividades:publicar');
 function exigirAlguno(sesion, permisos) {
   if (!sesion) falla(401, 'Sesión vencida o inválida');
   if (sesion.rol !== 'admin' && !permisos.some((p) => sesion.permisos.includes(p))) falla(403, 'Tu rol no tiene permiso para esta acción');
 }
-const MODULO_COLECCION = { disenos: 'Diseño', roturas: 'Rotura', lotes: 'Lote de agregado', informes: 'Informes', tnc: 'Trabajo no conforme', contadores: 'Códigos', planes: 'Planificación', actividades: 'Actividades', correos: 'Correos', semanas: 'Actividades', poza: 'Poza de curado', documentos: 'Documentos', thermocrete: 'Thermocrete' };
+const MODULO_COLECCION = { disenos: 'Diseño', roturas: 'Rotura', lotes: 'Lote de agregado', informes: 'Informes', tnc: 'Trabajo no conforme', contadores: 'Códigos', planes: 'Planificación', actividades: 'Actividades', correos: 'Correos', semanas: 'Actividades', poza: 'Poza de curado', documentos: 'Documentos', thermocrete: 'Thermocrete', ensayos: 'Ensayos' };
 
 ruta('GET', '/api/registros', async (req, env, s) => {
   exigir(s);

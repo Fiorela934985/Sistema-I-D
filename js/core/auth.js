@@ -194,8 +194,13 @@ function cerrarSesion(){
   sessionStorage.removeItem('sid_sesion');
   usuarioActual = null;
 }
+/* Se registra solo dentro del proyecto: en Formatos los permisos de escritura quedan apagados (solo ver) */
+var PERMISOS_DE_REGISTRO = ['disenos:crear','disenos:eliminar','resultados:registrar','roturas:registrar','roturas:eliminar','rr:editar'];
+function fmtProy(){ return typeof panelActual !== 'undefined' && panelActual === 'proyectos' && typeof expedienteProyecto !== 'undefined' && expedienteProyecto || ''; }
+function soloVer(){ return typeof panelActual !== 'undefined' && ['disenos','thermocrete','roturas','reporte-rr'].indexOf(panelActual) > -1; }
 function can(permiso){
   if(!usuarioActual) return false;
+  if(PERMISOS_DE_REGISTRO.indexOf(permiso) > -1 && soloVer()) return false;
   if(usuarioActual.rol === 'admin') return true;
   return (permisosPorRol[usuarioActual.rol] || []).indexOf(permiso) > -1;
 }
@@ -227,6 +232,6 @@ function aplicarPermisos(){
 }
 function exigir(permiso, mensaje){
   if(can(permiso)) return true;
-  toast(mensaje || 'Tu rol no tiene permiso para esta acción');
+  toast(PERMISOS_DE_REGISTRO.indexOf(permiso) > -1 && soloVer() ? 'Se registra dentro del proyecto' : mensaje || 'Tu rol no tiene permiso para esta acción');
   return false;
 }

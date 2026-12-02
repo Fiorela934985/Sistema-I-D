@@ -407,9 +407,9 @@ function interpXY(xs,ys,x){const n=xs.length;if(!n||x<xs[0]||x>xs[n-1])return nu
 const empaca=a=>{let p=0;return a.map(v=>{if(v==null||!isFinite(v))return '';const k=Math.round(v*1000),d=k-p;p=k;return d;}).join(',');};
 const desempaca=s=>{let p=0;return String(s||'').split(',').map(x=>x===''?NaN:(p+=Number(x))/1000);};
 const CMP='sid_fraguas_cmp';
-function guardarCmp(){localStorage.setItem(CMP,JSON.stringify(vis().map(c=>c.id)));}
+function guardarCmp(){let a=[];try{a=JSON.parse(localStorage.getItem(CMP))||[];}catch(e){}localStorage.setItem(CMP,JSON.stringify(a.filter(id=>!byId(id)).concat(vis().map(c=>c.id))));}
 const origen=c=>c.src==='pdf'?'PDF':c.previo?'Excel':'TXT';
-const enPanel=()=>panelActual==='thermocrete';
+const enPanel=()=>panelActual==='thermocrete'||(!!fmtProy()&&expedienteTab==='thermo');
 function otroFormato(f){abrirImportarThermo('');tcCargarArchivo(f);}
 function aCurva(e){
   const c={id:e.id,file:e.archivo||'',label:e.label||e.titulo||e.diseno,proj:e.proyecto||'Sin proyecto',diseno:e.diseno||'',rep:e.rep||0,color:null};
@@ -457,7 +457,7 @@ function aplicarVinculo(c,e,d,rep){
   if(d)e.proyecto=c.proj=proyectoNombre(d.proyectoId)||c.proj;
 }
 function nuevo(c){
-  const M=c.meta,v=buscarVinculo(c);c.id=siguienteCodigoThermo();
+  if(fmtProy())c.proj=fmtProy();const M=c.meta,v=buscarVinculo(c);c.id=siguienteCodigoThermo();
   const e={id:c.id,diseno:'',rep:0,titulo:c.label,label:c.label,proyecto:c.proj,contacto:(M['Mix Date']||M['Start Date']||'')+'T'+(M['Mix Time']||M['Start Time']||'00:00').slice(0,5),
     archivo:c.file,canal:M['Test Cell']||'',src:c.src||'',meta:M,offsetH:c.offsetH,eq:c.eq||null,
     serie:{t:empaca(c.t),tc:empaca(c.tc),tr:c.tr.some(x=>isFinite(x))?empaca(c.tr):''},registrado_por:yoId(),registrado_en:new Date().toISOString()};
@@ -495,7 +495,7 @@ function anular(c){
 function sortCurves(){S.curves.sort((a,b)=>(a.meta['Mix ID']||a.label).localeCompare(b.meta['Mix ID']||b.label,'es',{numeric:true}));}
 function cargar(){
   let ids=null;try{ids=JSON.parse(localStorage.getItem(CMP));}catch(e){}
-  const L=tcActivos().filter(e=>e.serie||(e.puntos||[]).length>4);
+  const p=fmtProy(),L=tcActivos().filter(e=>(e.serie||(e.puntos||[]).length>4)&&(!p||e.proyecto===p));
   if(!ids)ids=L.slice(-4).map(e=>e.id);
   S.curves=L.map(aCurva);S.curves.forEach(c=>{c.cmp=ids.includes(c.id);});sortCurves();
 }
@@ -512,6 +512,7 @@ async function addFiles(files){
       if(!(num(c.meta['Water/Cement Ratio'])>0)){const a=acFromText((c.meta['Mix ID']||'')+' '+c.label+' '+c.file.replace(/_/g,' ').replace(/AC /i,'A/C '));c.meta['Water/Cement Ratio']=a;}
       const ex=S.curves.find(x=>x.meta['Mix ID']===c.meta['Mix ID']&&x.meta['Test Cell']===c.meta['Test Cell']&&x.meta['Start Time']===c.meta['Start Time']&&x.meta['Start Date']===c.meta['Start Date']);
       if(ex){ex.cmp=true;dup++;continue;}
+      if(tcActivos().some(x=>x.meta&&x.meta['Mix ID']===c.meta['Mix ID']&&x.meta['Test Cell']===c.meta['Test Cell']&&x.meta['Start Time']===c.meta['Start Time']&&x.meta['Start Date']===c.meta['Start Date'])){dup++;continue;}
       c.cmp=true;delete c.visible;nuevo(c);S.curves.push(c);ok++;}
   }
   saveThermo();guardarCmp();sortCurves();
@@ -1107,7 +1108,7 @@ let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>
 let visto=false;
 window.renderThermocrete=function(){
   if(S.det)closeDet();
-  cargar();$('btn-up').classList.toggle('hide',!can('resultados:registrar'));setView(S.view);
+  cargar();S.folder=fmtProy()||(S.folder&&S.curves.some(c=>c.proj===S.folder)?S.folder:null);$('btn-up').classList.toggle('hide',!can('resultados:registrar'));setView(S.view);
   if(!visto&&vis().length&&S.view==='cmp'){visto=true;startPlay(0);}
   if(tcProy){const p=tcProy;tcProy='';if(S.curves.some(c=>c.proj===p)){S.folder=p;setView('arch');}}
   if(tcSel){const id=tcSel;tcSel=null;if(byId(id))openDet(id);}

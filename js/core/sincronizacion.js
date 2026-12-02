@@ -23,6 +23,7 @@ var Sync = (function(){
     'sid_semanas_publicadas': {col:'semanas', unico:'publicadas'},
     'sid_poza': {col:'poza', id:function(l){ return l.id; }},
     'sid_documentos': {col:'documentos', id:function(d){ return d.id; }},
+    'sid_ensayos_proy': {col:'ensayos', id:function(e){ return e.id; }},
     'sid_thermocrete': {col:'thermocrete', id:function(e){ return e.id; }}
   };
   var snap = load('sid_sync_snap', {});
@@ -90,6 +91,7 @@ var Sync = (function(){
         lecturasPoza = mezclar(lecturasPoza, c.poza || [], porIdF);
         documentosCalidad = mezclar(documentosCalidad, c.documentos || [], porIdF);
         if(typeof ensayosThermo !== 'undefined') ensayosThermo = mezclar(ensayosThermo, c.thermocrete || [], porIdF);
+        if(typeof registrosEnsayo !== 'undefined') registrosEnsayo = mezclar(registrosEnsayo, c.ensayos || [], porIdF);
         actividades = mezclar(actividades, c.actividades || [], porIdF);
         correos = mezclar(correos, c.correos || [], porIdF).sort(function(a,b){ return (b.creado_en || '').localeCompare(a.creado_en || ''); });
         var sp = Object.assign({}, (c.semanas || [])[0] || {}); delete sp.id;
@@ -97,7 +99,7 @@ var Sync = (function(){
         var cont = (c.contadores || [])[0] || {};
         CODIGO_COUNTERS = {Probetas:Math.max(CODIGO_COUNTERS.Probetas || 0, cont.Probetas || 0), Cubos:Math.max(CODIGO_COUNTERS.Cubos || 0, cont.Cubos || 0)};
         // Lo que vino del servidor queda marcado como ya sincronizado
-        [['disenos', c.disenos, porCodigo], ['roturas', c.roturas, porIdF], ['lotes', c.lotes, porIdF], ['informes', c.informes, porIdF], ['tnc', c.tnc, porIdF], ['planes', c.planes, porIdF], ['actividades', c.actividades, porIdF], ['correos', c.correos, porIdF], ['poza', c.poza, porIdF], ['documentos', c.documentos, porIdF], ['thermocrete', c.thermocrete, porIdF]].forEach(function(t){
+        [['disenos', c.disenos, porCodigo], ['roturas', c.roturas, porIdF], ['lotes', c.lotes, porIdF], ['informes', c.informes, porIdF], ['tnc', c.tnc, porIdF], ['planes', c.planes, porIdF], ['actividades', c.actividades, porIdF], ['correos', c.correos, porIdF], ['poza', c.poza, porIdF], ['documentos', c.documentos, porIdF], ['thermocrete', c.thermocrete, porIdF], ['ensayos', c.ensayos, porIdF]].forEach(function(t){
           (t[1] || []).forEach(function(doc){ snap[t[0] + '/' + t[2](doc)] = hash(JSON.stringify(doc) + (doc.anulado ? '#a' : '')); });
         });
       } finally { pausado = false; }
@@ -107,7 +109,7 @@ var Sync = (function(){
       save('sid10_rotura_cargas', roturaCargas); save('sid_roturas_anuladas', roturasAnuladas);
       save('sid_lotes_agregado', lotesAgregado); save('sid10_rr', rrEstudios); save('sid_informes_finales', informesFinales); save('sid_tnc', trabajosNoConformes);
       save('sid10_codigo_counters', CODIGO_COUNTERS);
-      save('sid_planes', planesTrabajo); save('sid_actividades', actividades); save('sid_correos', correos); save('sid_semanas_publicadas', semanasPublicadas); save('sid_poza', lecturasPoza); save('sid_documentos', documentosCalidad); if(typeof ensayosThermo !== 'undefined') save('sid_thermocrete', ensayosThermo);
+      save('sid_planes', planesTrabajo); save('sid_actividades', actividades); save('sid_correos', correos); save('sid_semanas_publicadas', semanasPublicadas); save('sid_poza', lecturasPoza); save('sid_documentos', documentosCalidad); if(typeof ensayosThermo !== 'undefined') save('sid_thermocrete', ensayosThermo); if(typeof registrosEnsayo !== 'undefined') saveRegistrosEnsayo();
       if(typeof refrescarTodoFlujo === 'function') refrescarTodoFlujo();
       if(typeof renderRRStudyList === 'function'){ renderRRStudyList(); renderRRDetail(); }
       return true;

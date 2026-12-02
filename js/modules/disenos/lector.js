@@ -557,8 +557,7 @@ function askReplicasThenPrint(d){
   };
   document.getElementById('roturas-auto-modal-go').onclick = function(){
     document.getElementById('roturas-auto-modal').classList.remove('show');
-    showPanel('roturas');
-    showRoturasSub('pendientes');
+    irAProyecto(proyectoNombre(d.proyectoId), 'roturas');
   };
   document.getElementById('print-confirm-no').onclick = function(){
     document.getElementById('print-confirm-modal').classList.remove('show');
