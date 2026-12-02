@@ -15,7 +15,6 @@ function eqEstado(e){
 }
 function eqTipo(t){ t = String(t || 'Otros'); return t.charAt(0) + t.slice(1).toLowerCase(); }
 function mostrarVistaEquipos(v){ eqVista = v; eqFiltro.estado = ''; renderEquipos(); }
-function eqKpi(n, l, cls, est){ return '<button class="eq-kpi ' + (cls || '') + (eqFiltro.estado === est ? ' activo' : '') + '" data-eq-estado="' + (est || '') + '"><b>' + n + '</b><span>' + l + '</span></button>'; }
 function renderEquipos(){
   var root = document.getElementById('eq-root');
   if(!root) return;
@@ -38,11 +37,11 @@ function renderEquipos(){
     if(q && ((x.codigo || '') + ' ' + (x.nombre || '') + ' ' + (x.marca || '') + ' ' + (x.modelo || '') + ' ' + (x.tipo || '')).toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
-  var kpis, filas, cab;
+  var ops, filas, cab;
   if(esEq){
     var cuenta = {ok:0, pronto:0, no:0};
     base.forEach(function(e){ cuenta[eqEstado(e).k]++; });
-    kpis = eqKpi(base.length, 'Equipos', 'neutro', '') + eqKpi(cuenta.ok, 'Vigentes', 'ok', 'ok') + eqKpi(cuenta.pronto, 'Vencen en 30 días', 'pronto', 'pronto') + eqKpi(cuenta.no, 'No vigentes', 'no', 'no');
+    ops = [['', 'Todos (' + base.length + ')'], ['ok', 'Vigentes (' + cuenta.ok + ')'], ['pronto', 'Vencen en 30 días (' + cuenta.pronto + ')'], ['no', 'No vigentes (' + cuenta.no + ')']];
     var vis = base.filter(function(e){ return !eqFiltro.estado || eqEstado(e).k === eqFiltro.estado; });
     cab = '<tr><th>Código</th><th>Equipo</th><th>Laboratorio</th><th>Marca · modelo</th><th>Última calibración</th><th>Vence</th><th>Estado</th></tr>';
     filas = vis.map(function(e){
@@ -55,25 +54,21 @@ function renderEquipos(){
     /* Solo lo que hay: stock mayor que cero, agrupado por tipo */
     base = base.filter(function(m){ return m.stock > 0; });
     var tipos = {}; base.forEach(function(m){ var t = m.tipo || 'Otros'; (tipos[t] = tipos[t] || []).push(m); });
-    kpis = eqKpi(base.length, 'Disponibles', 'neutro', '') + Object.keys(tipos).sort().map(function(t){ return eqKpi(tipos[t].length, eqTipo(t), 'ok', t); }).join('');
+    ops = [['', 'Todos los tipos (' + base.length + ')']].concat(Object.keys(tipos).sort().map(function(t){ return [t, eqTipo(t) + ' (' + tipos[t].length + ')']; }));
     cab = '<tr><th>Producto</th><th>Tipo</th><th>Laboratorio</th><th class="num">Stock</th></tr>';
     filas = base.filter(function(m){ return !eqFiltro.estado || (m.tipo || 'Otros') === eqFiltro.estado; }).map(function(m){
       return '<tr><td><b>' + esc(m.nombre || '') + '</b><small class="eq-sub">' + esc([m.codigo, m.marca].filter(Boolean).join(' · ')) + '</small></td><td>' + esc(eqTipo(m.tipo)) + '</td><td>' + esc(m.laboratorio || '') + '</td>' +
         '<td class="num"><b class="eq-stock' + (m.bajo ? ' bajo' : '') + '"' + (m.bajo ? ' data-tip="Por debajo del mínimo: ' + m.cantidad_minima + '"' : '') + '>' + m.stock + ' ' + esc(m.unidad_medida || 'kg') + '</b></td></tr>';
     }).join('');
   }
-  root.innerHTML = '<div class="eq-kpis">' + kpis + '</div>' +
-    '<div class="tc-barra"><div class="tc-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="eq-q" placeholder="Buscar" value="' + esc(eqFiltro.q) + '"></div>' +
+  root.innerHTML = '<div class="tc-barra"><div class="tc-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="eq-q" placeholder="Buscar" value="' + esc(eqFiltro.q) + '"></div>' +
       '<select id="eq-lab"><option value="">Todos los laboratorios</option>' + Object.keys(labs).sort().map(function(l){ return '<option' + (l === eqFiltro.lab ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>' +
+      '<select id="eq-est" aria-label="Filtro">' + ops.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === eqFiltro.estado ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
       '<span class="tc-esp"></span><span class="eq-solo" data-tip="El inventario se administra en su propio sistema">Solo lectura</span></div>' +
     '<div class="card eq-tabla"><div class="table-scroll"><table class="data-table"><thead>' + cab + '</thead><tbody>' + (filas || '<tr><td colspan="7" class="nota-sm">Sin resultados</td></tr>') + '</tbody></table></div></div>';
   var inp = document.getElementById('eq-q');
   if(document.activeElement === document.body && eqFiltro.q) inp.focus();
 }
-document.addEventListener('click', function(e){
-  var k = e.target.closest('[data-eq-estado]');
-  if(k && k.closest('#panel-equipos')){ eqFiltro.estado = eqFiltro.estado === k.dataset.eqEstado ? '' : k.dataset.eqEstado; renderEquipos(); }
-});
 document.addEventListener('input', function(e){
   if(e.target.id !== 'eq-q') return;
   eqFiltro.q = e.target.value;
@@ -81,5 +76,5 @@ document.addEventListener('input', function(e){
   renderEquipos();
   var n = document.getElementById('eq-q'); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(x){}
 });
-document.addEventListener('change', function(e){ if(e.target.id === 'eq-lab'){ eqFiltro.lab = e.target.value; renderEquipos(); } });
+document.addEventListener('change', function(e){ if(e.target.id === 'eq-lab'){ eqFiltro.lab = e.target.value; renderEquipos(); } if(e.target.id === 'eq-est'){ eqFiltro.estado = e.target.value; renderEquipos(); } });
 PANEL_HOOKS.equipos = function(){ renderEquipos(); if(Inventario.conectado()) Inventario.cargar(true).then(function(){ if(panelActual === 'equipos' && document.activeElement.id !== 'eq-q') renderEquipos(); }); };

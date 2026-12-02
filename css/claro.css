@@ -451,3 +451,11 @@ html[data-theme="dark"] .sal-c{background:var(--s-tenue);}
 @media (max-width:620px){ .sal{grid-template-columns:1fr;} }
 .topbar .tb-actions{margin-left:auto !important;}
 #exp-editar,#exp-nuevo-diseno{display:none !important;}
+
+/* ---------- Recursos sin tarjetas ---------- */
+#comp-cat-grid{flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.cc-b{height:36px;padding:0 13px;border:1px solid #dcebf2;border-radius:11px;background:var(--s-superficie);color:var(--s-texto);font-size:.82rem;font-weight:700;cursor:pointer;}
+.cc-b em{margin-left:7px;font-style:normal;font-weight:400;opacity:.75;}
+.cc-b:hover{border-color:#0a8fbf;}
+.cc-b.on{background:#2f7d32;border-color:#2f7d32;color:#fff;}
+#comp-back-btn,#proy-back-btn{display:none;}

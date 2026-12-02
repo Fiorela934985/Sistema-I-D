@@ -37,20 +37,14 @@ function renderCompCatGrid(){
   var grid = document.getElementById('comp-cat-grid');
   var tiles = CAT_DEFS.map(function(c){
     var count = componentes.filter(function(x){ return x.categoria === c.id; }).length;
-    return '<button class="comp-cat-tile" data-cat="'+c.id+'">' +
-      '<span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span>' +
-      '<span class="cct-txt"><h4>'+c.id+'</h4><small>'+esc(c.desc)+'</small></span><span class="cct-count">'+count+'</span>' +
-    '</button>';
+    return '<button class="cc-b' + (c.id === activeCompCat ? ' on' : '') + '" data-cat="' + c.id + '">' + c.id + '<em>' + count + '</em></button>';
   }).join('');
   var proyCount = todosLosProyectoIds().length;
-  tiles += '<button class="comp-cat-tile" data-cat="Proyecto">' +
-    '<span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span>' +
-    '<span class="cct-txt"><h4>Proyecto</h4><small>Proyectos de investigación y sus iteraciones mensuales.</small></span><span class="cct-count">'+proyCount+'</span>' +
-  '</button>';
+  tiles += '<button class="cc-b' + (activeCompCat === 'Proyecto' ? ' on' : '') + '" data-cat="Proyecto">Proyecto<em>' + proyCount + '</em></button>';
   grid.innerHTML = tiles;
 }
 document.getElementById('comp-cat-grid').addEventListener('click', function(e){
-  var tile = e.target.closest('.comp-cat-tile');
+  var tile = e.target.closest('.cc-b');
   if(!tile) return;
   activeCompCat = tile.dataset.cat;
   compEditingIndex = null;
@@ -82,12 +76,14 @@ function resetCompForm(){
   document.getElementById('comp-cancel').style.display = 'none';
 }
 function renderComponentesPanel(){
+  if(!activeCompCat) activeCompCat = CAT_DEFS[0].id;
   var def = catDef(activeCompCat);
   var gridEl = document.getElementById('comp-cat-grid');
   var bodyEl = document.getElementById('comp-body');
   var proyEl = document.getElementById('proy-body');
   if(activeCompCat === 'Proyecto'){
-    gridEl.style.display = 'none';
+    gridEl.style.display = 'flex';
+    renderCompCatGrid();
     bodyEl.style.display = 'none';
     proyEl.style.display = 'block';
     document.getElementById('comp-title').textContent = 'Proyecto';
@@ -104,7 +100,8 @@ function renderComponentesPanel(){
     renderCompCatGrid();
     return;
   }
-  gridEl.style.display = 'none';
+  gridEl.style.display = 'flex';
+  renderCompCatGrid();
   bodyEl.style.display = 'block';
   document.getElementById('comp-title').textContent = def.id;
   buildCompForm(def);
