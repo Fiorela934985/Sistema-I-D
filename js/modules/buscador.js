@@ -1,4 +1,4 @@
-/* Sistema I+D — Buscador global de la barra superior (Ctrl+K): códigos de rotura, diseños, proyectos y materiales. */
+/* Sistema I+D — Buscador global de la barra superior: códigos de rotura, diseños, proyectos y materiales. */
 'use strict';
 
 var buscadorInput = document.getElementById('tb-search-input');
@@ -97,5 +97,4 @@ buscadorRes.addEventListener('mousedown', function(e){
 });
 buscadorInput.addEventListener('blur', function(){ setTimeout(function(){ buscadorRes.classList.remove('show'); }, 120); });
 document.addEventListener('keydown', function(e){
-  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); buscadorInput.focus(); buscadorInput.select(); }
 });

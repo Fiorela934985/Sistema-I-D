@@ -63,10 +63,10 @@ if(typeof Chart === 'undefined'){
       </form>
       </div>
     </div>
-    <div class="lg3-arte" aria-hidden="true">
-      <svg class="lg3-fondo" viewBox="0 0 900 900" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a8fbf"/><stop offset="1" stop-color="#4caf3e"/></linearGradient></defs>
-        <path class="lg3-onda o1" d="M330 0C190 190 470 330 300 520S210 760 330 900H900V0z"/><path class="lg3-onda o2" d="M450 0C300 200 580 360 420 540S330 770 450 900H900V0z"/><path class="lg3-onda o3" d="M570 0C430 200 690 370 540 560S470 790 570 900H900V0z"/></svg>
-      <div class="lg3-foto"><img src="assets/login/probeta.webp" alt=""><i></i></div>
+    <div class="lg3-arte">
+      <div class="lg3-foto"><img src="assets/login/puente.jpg" alt="Puente de concreto"></div>
+      <i class="lg3-franja a"></i><i class="lg3-franja b"></i>
+      <p class="lg3-cred">Foto: <a href="https://commons.wikimedia.org/wiki/File:Canberra_(AU),_Commonwealth_Avenue_Bridge_--_2019_--_1811.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
     </div>
   </div>
 </div>
@@ -96,14 +96,12 @@ if(typeof Chart === 'undefined'){
         <button class="nav-item active" data-panel="inicio">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
           <span class="label">Inicio</span>
-          <kbd class="nav-kbd">Alt 0</kbd>
         </button>
       </div>
       <div class="sn-group">
         <button class="nav-item" data-panel="proyectos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M8 13h8"/></svg>
           <span class="label">Proyectos</span>
-          <kbd class="nav-kbd">Alt 1</kbd>
         </button>
       </div>
       <div class="sn-group">
@@ -111,18 +109,15 @@ if(typeof Chart === 'undefined'){
         <button class="nav-item" data-panel="disenos" data-sub="tabla">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
           <span class="label">Formato de Diseños</span>
-          <kbd class="nav-kbd">Alt 2</kbd>
         </button>
         <button class="nav-item" data-panel="disenos" data-sub="fresco">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
           <span class="label">Formato de Estado Fresco</span>
-          <kbd class="nav-kbd">Alt 3</kbd>
         </button>
         <button class="nav-item" data-panel="roturas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6-5 4 6 2-8 8 2-7-5-2 4-4-3-5z"/></svg>
           <span class="label">Formato de Roturas I+D</span>
           <span class="nav-badge" id="nav-roturas-badge" style="display:none;">0</span>
-          <kbd class="nav-kbd">Alt 4</kbd>
         </button>
         <button class="nav-item" data-panel="reporte-rr">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
@@ -137,7 +132,6 @@ if(typeof Chart === 'undefined'){
         <button class="nav-item" data-panel="planificacion">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h3M8 18h6"/></svg>
           <span class="label">Planificación</span>
-          <kbd class="nav-kbd">Alt 5</kbd>
         </button>
       </div>
       <div class="sn-group">
@@ -163,7 +157,7 @@ if(typeof Chart === 'undefined'){
         </button>
       </div>
       <div class="sn-group">
-        <span class="sn-label">Inteligencia</span>
+        <span class="sn-label">Estimaciones IA</span>
         <button class="nav-item" data-panel="reportes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 4 5-8"/></svg>
           <span class="label">Indicadores</span>
@@ -221,8 +215,7 @@ if(typeof Chart === 'undefined'){
       </div>
       <div class="tb-search" id="tb-search">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="search" id="tb-search-input" placeholder="Buscar código, diseño, proyecto o material…" autocomplete="off">
-        <kbd>Ctrl K</kbd>
+        <input type="search" id="tb-search-input" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
         <div class="tb-search-res" id="tb-search-res"></div>
       </div>
       <div class="tb-actions">
@@ -238,9 +231,6 @@ if(typeof Chart === 'undefined'){
             <button data-crear="poza" data-perm="resultados:registrar"><i class="t-verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></i>Lectura de la poza</button>
           </div>
         </div>
-        <button class="tb-btn" data-atajos title="Atajos de teclado (?)" aria-label="Atajos de teclado">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
-        </button>
         <button class="nav-bell" id="nav-bell-btn" title="Notificaciones">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="bell-dot" id="nav-bell-dot" style="display:none;"></span>
@@ -794,11 +784,15 @@ if(typeof Chart === 'undefined'){
           <button class="btn-add ghost" id="chat-nueva">Nueva conversación</button>
         </div>
       </div>
-      <div class="chat-card card">
+      <div class="chat-card card" id="chat-card">
+        <div class="chat-hola" id="chat-hola">
+          <span class="chat-hola-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+          <h2 id="chat-hola-t"></h2><p>¿Qué quieres saber del laboratorio?</p>
+        </div>
         <div class="chat-log" id="chat-log"></div>
         <div class="chat-sugerencias" id="chat-sugerencias"></div>
         <form class="chat-form" id="chat-form" autocomplete="off">
-          <input type="text" id="chat-input" placeholder="Ej. ¿Qué roturas tengo esta semana?">
+          <input type="text" id="chat-input" placeholder="Escribe tu pregunta" aria-label="Tu pregunta">
           <button class="btn-add" type="submit">Enviar</button>
         </form>
         <p class="nota-sm" id="chat-nota"></p>
@@ -1184,38 +1178,6 @@ if(typeof Chart === 'undefined'){
     </div>
     <div class="modal-actions">
       <button class="btn-add" id="informe-download-pdf">Descargar informe completo (PDF)</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL: Atajos de teclado y flujo ============ -->
-<div id="atajos-modal" class="atajos-overlay" role="dialog" aria-modal="true" aria-labelledby="atajos-titulo">
-  <div class="atajos-card">
-    <div class="atajos-head">
-      <h3 id="atajos-titulo">Cómo moverse por el sistema</h3>
-      <button class="modal-close" id="atajos-cerrar" aria-label="Cerrar">✕</button>
-    </div>
-    <div class="atajos-body">
-      <h4>Cómo está organizado</h4>
-      <ol class="atajos-flujo">
-        <li><b>Proyectos</b>: cada proyecto con sus diseños, resultados, informes y archivo.</li>
-        <li><b>Formatos</b>: la vista de todo el laboratorio (diseños, estado fresco, roturas, cargas y etiquetas). Es el mismo dato que dentro del proyecto.</li>
-        <li><b>Planificación</b>: plan de trabajo, actividades de la semana y calendario.</li>
-        <li><b>Recursos › Personal</b>: fichas y matriz de autorización de ensayos.</li>
-        <li><b>Calidad</b>: documentos, trabajo no conforme e historial de cambios.</li>
-      </ol>
-      <h4>Atajos de teclado</h4>
-      <table class="atajos-tabla">
-        <tr><td><kbd>Alt</kbd> + <kbd>0</kbd></td><td>Inicio</td></tr>
-        <tr><td><kbd>Alt</kbd> + <kbd>1</kbd></td><td>Proyectos</td></tr>
-        <tr><td><kbd>Alt</kbd> + <kbd>2</kbd> / <kbd>3</kbd></td><td>Formato de Diseños / Formato de Estado Fresco</td></tr>
-        <tr><td><kbd>Alt</kbd> + <kbd>4</kbd></td><td>Formato de Roturas I+D</td></tr>
-        <tr><td><kbd>Alt</kbd> + <kbd>5</kbd></td><td>Planificación</td></tr>
-        <tr><td><kbd>Alt</kbd> + <kbd>N</kbd></td><td>Nuevo diseño</td></tr>
-        <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Buscar código, diseño, proyecto o material</td></tr>
-        <tr><td><kbd>?</kbd></td><td>Abrir esta ayuda</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>Cerrar esta ayuda o el buscador</td></tr>
-      </table>
     </div>
   </div>
 </div>

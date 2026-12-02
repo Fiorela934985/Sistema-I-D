@@ -135,7 +135,7 @@ function renderUsuarioShell(){
   chip.textContent = rolLabel(usuarioActual.rol);
   chip.className = 'tb-rol-chip rol-' + usuarioActual.rol;
   var saludo = document.getElementById('inicio-bienvenido');
-  if(saludo) saludo.textContent = '¡Hola, ' + (usuarioActual.nombre || usuarioActual.usuario).split(' ')[0] + '!';
+  if(saludo) saludo.textContent = '¡Hola, ' + nombreCorto(usuarioActual) + '!';
 }
 
 /* Globo con el nombre de la sección cuando el menú está contraído */

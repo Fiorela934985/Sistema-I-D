@@ -134,7 +134,7 @@ table.roturas-table.fmt-tabla td.ro-locked{background:transparent;color:var(--e-
 .login-caja .login-card{position:static;display:flex;flex-direction:column;justify-content:center;width:auto;max-width:none;margin:0;padding:48px 52px;
   background:#fff;border:0;border-radius:0;box-shadow:none;text-align:left;animation:none;}
 .login-caja .login-card::before,.login-caja .login-card::after{display:none;}
-.login-caja .login-title{font-family:'Inter',sans-serif !important;font-size:1.6rem;font-weight:700;letter-spacing:-.02em;color:#1a2329;margin:0 0 4px;text-align:left;}
+.login-caja .login-title{font-family:Arial,Helvetica,sans-serif !important;font-size:1.6rem;font-weight:700;letter-spacing:-.02em;color:#1a2329;margin:0 0 4px;text-align:left;}
 .login-caja .login-sub{font-size:.9rem;color:#66737d;margin:0 0 26px;text-align:left;}
 .login-caja .login-field{height:46px;border-radius:10px;background:#fff;border:1px solid #d9e1e7;margin-bottom:14px;}
 .login-caja .login-field:focus-within{border-color:#0a8fbf;box-shadow:0 0 0 4px rgba(10,143,191,.12);}

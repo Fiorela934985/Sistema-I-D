@@ -76,11 +76,11 @@ var HUBS = [
     {l:'Trabajo no conforme', p:'no-conforme', ico:'tnc', g:'Calidad', iso:'7.10', isoT:'Trabajo no conforme'}]},
   {id:'auditoria', l:'Auditoría', ico:'traza', tabs:[
     {l:'Auditoría', p:'historial', ico:'traza', g:'Registro de cambios', iso:'8.4', isoT:'Control de registros'}]},
-  {id:'inteligencia', l:'Inteligencia', ico:'analisis', tabs:[
-    {l:'Indicadores', p:'reportes', ico:'indicadores', g:'Inteligencia', iso:'8.9', isoT:'Revisión por la dirección'},
-    {l:'Base histórica', p:'base-historica', ico:'base', g:'Inteligencia'},
-    {l:'Predicción', p:'prediccion', ico:'prediccion', g:'Inteligencia'},
-    {l:'Asistente I+D', p:'asistente', ico:'asistente', g:'Inteligencia'}]},
+  {id:'inteligencia', l:'Estimaciones IA', ico:'analisis', tabs:[
+    {l:'Indicadores', p:'reportes', ico:'indicadores', g:'Estimaciones IA', iso:'8.9', isoT:'Revisión por la dirección'},
+    {l:'Base histórica', p:'base-historica', ico:'base', g:'Estimaciones IA'},
+    {l:'Predicción', p:'prediccion', ico:'prediccion', g:'Estimaciones IA'},
+    {l:'Asistente I+D', p:'asistente', ico:'asistente', g:'Estimaciones IA'}]},
   {id:'admin', l:'Administración', ico:'admin', tabs:[
     {l:'Usuarios y roles', p:'usuarios', ico:'usuarios', g:'Administración', iso:'6.2', isoT:'Autorizaciones del personal'},
     {l:'Ensayos y métodos', p:'ensayos-metodos', ico:'metodos', g:'Administración', iso:'7.2', isoT:'Selección y validación de métodos'},

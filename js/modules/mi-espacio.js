@@ -160,7 +160,7 @@ renderMiSemana = function(){
   var hechas = acts.filter(actividadHecha).length;
   var lh = lecturaDelDia(hoy);
   var h = new Date().getHours(), d = new Date();
-  var saludo = (h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches')) + ', ' + (usuarioActual.nombre || usuarioActual.usuario).split(' ')[0];
+  var saludo = (h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches')) + ', ' + nombreCorto(usuarioActual);
   var fecha = DIA_NOMBRES[d.getDay()].charAt(0).toUpperCase() + DIA_NOMBRES[d.getDay()].slice(1) + ' ' + d.getDate() + ' de ' + MES_NOMBRES[d.getMonth()].toLowerCase() + ' ' + d.getFullYear();
   var tabsHtml = '<div class="me-tabs">' + [['act', 'Actividades', acts.length], ['dis', 'Diseños de la semana', dis.length], ['proy', 'Proyectos', proys.length]].map(function(t){
       return '<button class="' + (msTab === t[0] ? 'activo' : '') + '" data-ms-tab="' + t[0] + '">' + t[1] + '<b>' + t[2] + '</b></button>'; }).join('') +

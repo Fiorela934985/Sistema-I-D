@@ -362,7 +362,7 @@ var ICO_MS = {
 function heroInicioHtml(nPend, nHoy, lunes){
   var h = new Date().getHours();
   var saludo = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
-  var nombre = (usuarioActual.nombre || usuarioActual.usuario).split(' ')[0];
+  var nombre = nombreCorto(usuarioActual);
   var d = new Date();
   var fecha = DIA_NOMBRES[d.getDay()].charAt(0).toUpperCase() + DIA_NOMBRES[d.getDay()].slice(1) + ' ' + d.getDate() + ' de ' + MES_NOMBRES[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear();
   return '<div class="ms-hero ms-barra"><div><h2>' + saludo + ', ' + esc(nombre) + '</h2>' +

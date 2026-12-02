@@ -408,6 +408,8 @@ function renderChat(){
   var log = document.getElementById('chat-log');
   log.innerHTML = chatLog.map(function(m){ return '<div class="chat-msg '+m.de+'"><div class="chat-burbuja">'+m.html+'</div></div>'; }).join('');
   log.scrollTop = log.scrollHeight;
+  document.getElementById('chat-card').classList.toggle('vacio', !chatLog.length);
+  document.getElementById('chat-hola-t').textContent = 'Hola' + (usuarioActual ? ', ' + nombreCorto(usuarioActual) : '');
   document.getElementById('chat-sugerencias').innerHTML = SUGERENCIAS_CHAT.map(function(s){ return '<button class="chip-sug" data-sug="'+esc(s)+'">'+esc(s)+'</button>'; }).join('');
 }
 function respuestaLocal(texto){
@@ -476,10 +478,8 @@ document.getElementById('panel-asistente').addEventListener('click', function(e)
   if(exp){ abrirExpediente(exp.dataset.chatExp, exp.dataset.chatTab); return; }
 });
 PANEL_HOOKS.asistente = function(){
-  if(!chatLog.length){
-    chatLog.push({de:'asistente', html:'<p>Hola'+(usuarioActual ? ' ' + esc((usuarioActual.nombre||usuarioActual.usuario).split(' ')[0]) : '')+'. Soy el asistente del Laboratorio I+D. Preguntame sobre proyectos, diseños, roturas, resistencias o pedime que abra una sección.</p>'});
-  }
   renderChat();
   renderModoAsistente();
   setTimeout(function(){ document.getElementById('chat-input').focus(); }, 50);
 };
+

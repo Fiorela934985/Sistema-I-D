@@ -70,10 +70,10 @@ var PANELES = [
   {id:'documentos', label:'Documentos', grupo:'Calidad'},
   {id:'no-conforme', label:'Trabajo no conforme', grupo:'Calidad'},
   {id:'historial', label:'Auditoría', grupo:'Auditoría'},
-  {id:'reportes', label:'Indicadores', grupo:'Inteligencia'},
-  {id:'base-historica', label:'Base histórica', grupo:'Inteligencia'},
-  {id:'prediccion', label:'Predicción', grupo:'Inteligencia'},
-  {id:'asistente', label:'Asistente I+D', grupo:'Inteligencia'},
+  {id:'reportes', label:'Indicadores', grupo:'Estimaciones IA'},
+  {id:'base-historica', label:'Base histórica', grupo:'Estimaciones IA'},
+  {id:'prediccion', label:'Predicción', grupo:'Estimaciones IA'},
+  {id:'asistente', label:'Asistente I+D', grupo:'Estimaciones IA'},
   {id:'usuarios', label:'Usuarios y roles', grupo:'Administración'},
   {id:'ensayos-metodos', label:'Ensayos y métodos', grupo:'Administración'},
   {id:'ajustes', label:'Ajustes', grupo:'Administración'}
@@ -205,6 +205,8 @@ function can(permiso){
   return (permisosPorRol[usuarioActual.rol] || []).indexOf(permiso) > -1;
 }
 function rolLabel(rol){ return (ROLES_DEF[rol] || {label:rol}).label; }
+/* Nombre para saludar: si el primer nombre es solo una inicial, se usa completo */
+function nombreCorto(u){ var t = String((u && (u.nombre || u.usuario)) || ''), p = t.split(/\s+/)[0]; return p.replace('.', '').length < 2 ? t : p; }
 /* Círculo del usuario: solo dos letras, para que siempre quepan */
 function avatarIniciales(u){ return inicialesUsuario(u).slice(0, 2); }
 function inicialesUsuario(u){

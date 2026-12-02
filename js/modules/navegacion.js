@@ -116,38 +116,11 @@ document.addEventListener('click', function(e){
     return;
   }
   if(e.target.closest('[data-solo-proyecto]')){ roturasSoloProyecto = !roturasSoloProyecto; renderRoturasPendientes(); return; }
-  if(e.target.closest('[data-atajos]')) abrirAtajos();
 });
 
-/* ================= ATAJOS DE TECLADO ================= */
-var ATAJOS = {
-  Digit0: function(){ showPanel('inicio'); },
-  Digit1: function(){ showPanel('proyectos'); },
-  Digit2: function(){ showPanel('disenos'); showSubTab(can('disenos:crear') ? 'calcular' : 'historico'); },
-  Digit3: function(){ showPanel('disenos'); showSubTab('fresco'); },
-  Digit4: function(){ showPanel('roturas'); showRoturasSub('pendientes'); },
-  Digit5: function(){ showPanel('planificacion'); },
-  KeyN: function(){ if(exigir('disenos:crear')){ showPanel('disenos'); showSubTab('calcular'); } }
-};
-function abrirAtajos(){ document.getElementById('atajos-modal').classList.add('show'); }
-function cerrarAtajos(){ document.getElementById('atajos-modal').classList.remove('show'); }
-document.getElementById('atajos-cerrar').addEventListener('click', cerrarAtajos);
-document.getElementById('atajos-modal').addEventListener('click', function(e){ if(e.target.id === 'atajos-modal') cerrarAtajos(); });
 function escribiendo(el){
   return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 }
-document.addEventListener('keydown', function(e){
-  if(!usuarioActual) return;
-  // Alt sin Ctrl: en teclados en español AltGr llega como Ctrl+Alt y no debe disparar atajos
-  if(e.altKey && !e.ctrlKey && !e.metaKey && ATAJOS[e.code]){
-    e.preventDefault();
-    cerrarAtajos();
-    ATAJOS[e.code]();
-    return;
-  }
-  if(e.key === 'Escape' && document.getElementById('atajos-modal').classList.contains('show')){ cerrarAtajos(); return; }
-  if(e.key === '?' && !escribiendo(e.target)){ e.preventDefault(); abrirAtajos(); }
-});
 
 crearSeccionesPorFase();
 armarMenuPorSecciones();

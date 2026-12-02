@@ -68,7 +68,7 @@ EXP_TABS = [
   {id:'fresco', label:'Estado fresco', ico:'fresco', hay:function(f, et){ return et.fresco; }},
   {id:'thermo', label:'Thermocrete', ico:'thermo', hay:function(f){ return f.ensayos.indexOf('ens-fragua') > -1; }},
   {id:'roturas', label:'Roturas', ico:'roturas', hay:function(f, et){ return et.endurecido; }},
-  {id:'resultados', label:'Resultados', ico:'indicadores', hay:function(f, et){ return et.endurecido; }},
+  {id:'resultados', label:'Resultados', ico:'indicadores'},
   {id:'quimicos', label:'Químicos', ico:'metodos', hay:function(f, et){ return et.otro; }},
   {id:'muestras', label:'Muestras', ico:'etiquetas'},
   {id:'informes', label:'Informes RR', ico:'informe'},
@@ -79,6 +79,32 @@ tabsDeProyecto = function(ficha){ var et = etapasDelChecklist(ficha); return EXP
 function colsFresco(){
   var p = fmtProy(), f = p && fichaDeProyecto(p);
   return f ? COLS_FRESCO.filter(function(c){ return f.ensayos.indexOf(c.ens) > -1; }) : COLS_FRESCO;
+}
+
+/* Resultados: lo registrado en cada ensayo elegido, en un solo lugar y solo para ver */
+function expResultadosEnsayosHtml(ficha, r, m){
+  var et = etapasDelChecklist(ficha), html = '', faltan = [];
+  var simples = ensayosDelProyecto(ficha).filter(function(e){ return ENS_CON_ESPACIO.indexOf(e.id) === -1; });
+  var bloque = function(etapa, titulo){
+    var tarj = '';
+    simples.filter(function(e){ return e.etapa === etapa; }).forEach(function(e){
+      var lista = registrosDe(ficha.id, e.id);
+      if(!lista.length){ faltan.push(e.nombre); return; }
+      tarj += '<div class="res-ens"><b>' + esc(e.nombre) + '</b><dl>' + camposDeEnsayo(e).map(function(c){
+        var vals = lista.map(function(x){ return (x.valores || {})[c.clave]; }).filter(function(v){ return v !== undefined && v !== ''; });
+        if(!vals.length) return '';
+        var nums = c.tipo === 'texto' ? [] : vals.map(Number).filter(isFinite);
+        return '<div><dt>' + esc(c.etiqueta) + '</dt><dd>' + esc(nums.length ? String(Math.round(promedio(nums) * 1000) / 1000) : vals[0]) + (c.unidad ? ' <small>' + esc(c.unidad) + '</small>' : '') + '</dd></div>';
+      }).join('') + '</dl><small>' + (lista.length === 1 ? '1 registro' : 'Promedio de ' + lista.length + ' registros') + ' · ' + isoToDMY(lista[0].fecha) + '</small></div>';
+    });
+    if(tarj) html += '<div class="card"><div class="section-num">' + titulo + '</div><div class="res-grid">' + tarj + '</div></div>';
+  };
+  bloque('caracterizacion', 'Agregados');
+  bloque('diseno', 'Diseño'); bloque('elaboracion', 'Elaboración');
+  if(et.fresco){ if(r.disenos.some(tieneFresco)) html += expFrescoHtml(r); else if(colsFresco().length) faltan.push('Estado fresco'); bloque('fresco', 'Otros ensayos en estado fresco'); }
+  if(et.endurecido){ if(r.disenos.some(function(d){ return Object.keys(resistenciaPorEdad(d)).length; })) html += expResultadosHtml(m); else faltan.push('Roturas'); bloque('endurecido', 'Otros ensayos en estado endurecido'); }
+  bloque('otro', 'Químicos');
+  return html + (faltan.length ? '<div class="card"><div class="section-num">Sin resultados todavía</div><div class="chips-fila">' + faltan.map(function(f){ return '<span class="chip-campo">' + esc(f) + '</span>'; }).join('') + '</div></div>' : '');
 }
 
 /* Las tablas de registro se usan tal cual dentro del proyecto: se traen y al salir vuelven a su lugar */
@@ -132,7 +158,7 @@ renderExpedienteTab = function(ficha, r){
     if(prob || cub){ if(prob !== cub) roFormatoTipo = prob ? 'Probetas' : 'Cubos'; traerAlProyecto(document.getElementById('ro-sub-formato'), c); renderRoturasFormato(); }
     c.insertAdjacentHTML('beforeend', simples('endurecido'));
   }
-  else if(t === 'resultados'){ c.innerHTML = expResultadosHtml(m) + '<div id="cmp-wrap" style="margin-top:16px;"></div>'; dibujarExpResultados(m); renderComparativo(m); }
+  else if(t === 'resultados'){ c.innerHTML = expResultadosEnsayosHtml(ficha, r, m) + '<div id="cmp-wrap" style="margin-top:16px;"></div>'; dibujarExpResultados(m); renderComparativo(m); }
   else if(t === 'muestras'){ c.innerHTML = expMuestrasHtml(ficha, r); cargarMiniaturas(c); }
   else if(t === 'informes'){
     if(expRRAbierto && rrFind(expRRAbierto)){
@@ -233,3 +259,5 @@ function renderEnsayosGlobal(){
     }).join('') || '<tr><td colspan="6" class="nota-sm">Sin registros</td></tr>') + '</tbody></table></div>';
 }
 PANEL_HOOKS.disenos = function(){ var s = subTabDisenos; showSubTab(s === 'calcular' || s === 'historico' || !s ? 'tabla' : s); };
+
+if(typeof Chart !== 'undefined') Chart.defaults.font.family = 'Arial, Helvetica, sans-serif';
