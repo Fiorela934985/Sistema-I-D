@@ -50,7 +50,6 @@ if(typeof Chart === 'undefined'){
       <div class="login-card">
         <img class="lg3-logo" src="assets/logo-dino-hd.png" alt="DINO" width="1745" height="485">
         <h1 class="login-title">Sistema <span>I+D</span></h1>
-        <p class="login-sub">Laboratorio de Concreto</p>
         <form id="login-form" autocomplete="off">
         <label class="lg-label" for="login-user">Usuario</label>
         <div class="login-field"><svg class="lg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" id="login-user" placeholder="Escribe tu usuario" autocomplete="username"></div>
@@ -65,7 +64,6 @@ if(typeof Chart === 'undefined'){
     </div>
     <div class="lg3-arte">
       <div class="lg3-foto"><img src="assets/login/puente.jpg" alt="Puente de concreto"></div>
-      <i class="lg3-franja a"></i><i class="lg3-franja b"></i>
       <p class="lg3-cred">Foto: <a href="https://commons.wikimedia.org/wiki/File:Canberra_(AU),_Commonwealth_Avenue_Bridge_--_2019_--_1811.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
     </div>
   </div>
@@ -645,11 +643,10 @@ if(typeof Chart === 'undefined'){
           <div><h2>Proyectos</h2></div>
           <div class="ch-actions"><button class="btn-add" id="proy-nuevo-btn" data-perm="proyectos:editar">+ Nuevo proyecto</button></div>
         </div>
-        <div id="arch-resumen" class="arch-resumen"></div>
-        <div class="arch-barra"><input type="text" id="arch-buscar" placeholder="Buscar proyecto o código…">
+        <div class="arch-barra"><input type="text" id="arch-buscar" placeholder="Buscar proyecto" aria-label="Buscar proyecto">
           <div class="eh-seg" id="arch-estado"><button class="eh-btn activo" data-arch-est="">Todos</button><button class="eh-btn" data-arch-est="Abierto">Abiertos</button><button class="eh-btn" data-arch-est="Cerrado">Cerrados</button></div>
-          <select id="proy-f-responsable" aria-label="Responsable"><option value="">Todos los responsables</option></select>
-          <select id="proy-f-anio" aria-label="Año"><option value="">Todos los años</option></select></div>
+          <select hidden id="proy-f-responsable" aria-label="Responsable"><option value="">Todos los responsables</option></select>
+          <select hidden id="proy-f-anio" aria-label="Año"><option value="">Todos los años</option></select></div>
         <div class="proy-layout"><div id="arch-grid" class="arch-grid"></div><aside class="card proy-radar" id="proy-radar"></aside></div>
       </div>
       <div id="proy-expediente" style="display:none;"></div>

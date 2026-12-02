@@ -113,7 +113,7 @@ function renderComparacionProyectos(lista){
       elements:{line:{tension:0}},
       scales:{r:{min:0, max:100, angleLines:{color:'rgba(120,140,150,.28)'}, grid:{circular:false, color:'rgba(120,140,150,.28)'},
         ticks:{stepSize:25, backdropColor:'transparent', color:'#5d6b75', font:{size:10, weight:'600'}, z:2},
-        pointLabels:{color:'#5d6b75', font:{size:10, weight:'700'}, padding:10}}},
+        pointLabels:{color:'#5d6b75', font:{size:window.innerWidth < 600 ? 7 : 10, weight:'700'}, padding:window.innerWidth < 600 ? 4 : 10}}},
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ return ' ' + c.dataset.label + ': ' + c.parsed.r + '%'; }}}}}
   });
 }
@@ -127,28 +127,17 @@ document.getElementById('proy-radar').addEventListener('click', function(e){
 function renderArchivoProyectos(){
   var todas = fichasProyecto.filter(function(f){ return !f.anulado; });
   var res = todas.map(function(f){ return {f:f, r:resumenProyecto(f)}; });
-  var ab = res.filter(function(x){ return x.r.estado === 'Abierto'; }).length;
-  var atr = res.filter(function(x){ return x.r.atrasadas; }).length;
-  document.getElementById('arch-resumen').innerHTML =
-    '<div class="arch-k"><span class="me-kpi-i celeste">' + svgIco(ICO.proyectos) + '</span><span><small>Proyectos</small><b>' + todas.length + '</b></span></div>' +
-    '<div class="arch-k"><span class="me-kpi-i verde">' + svgIco(ICO.actividades) + '</span><span><small>Abiertos</small><b>' + ab + '</b></span></div>' +
-    '<div class="arch-k"><span class="me-kpi-i gris">' + svgIco(ICO.base) + '</span><span><small>Cerrados</small><b>' + (todas.length - ab) + '</b></span></div>' +
-    '<div class="arch-k"><span class="me-kpi-i ' + (atr ? 'rojo' : 'gris') + '">' + svgIco(ICO.tnc) + '</span><span><small>Con roturas atrasadas</small><b>' + atr + '</b></span></div>';
   document.querySelectorAll('[data-arch-est]').forEach(function(b){ b.classList.toggle('activo', b.dataset.archEst === archEstado); });
   var fichas = fichasFiltradas();
   if(!proySel) proySel = fichas.slice(0, 4).map(function(f){ return f.nombre; });
   var lista = fichas.map(function(f){ return res.filter(function(x){ return x.f === f; })[0]; });
   document.getElementById('arch-grid').innerHTML = lista.length ? lista.map(function(x){
     var f = x.f, r = x.r;
-    var nRR = rrDeProyecto(f.nombre, r.disenos).length;
-    var nEv = typeof evidenciasDeProyecto === 'function' ? evidenciasDeProyecto(f.nombre).length : 0;
-    var prox = r.proximaRotura;
     var on = proySel.indexOf(f.nombre) > -1;
-    return '<div class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" role="button" tabindex="0" data-arch="' + esc(f.nombre) + '"><span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span>' + '<label class="arch-cmp' + (on ? ' on' : '') + '"' + (on ? ' style="--cp:' + colorProy(f.nombre) + '"' : '') + '><input type="checkbox" data-psel="' + esc(f.nombre) + '"' + (on ? ' checked' : '') + '>Comparar</label>' + tagEstadoProyecto(r.estado) + '</span>' +
-      '<span class="arch-t"><b>' + esc(f.nombre) + '</b><small><span class="mono">' + esc(f.codigo || '') + '</span>' + (f.responsable_id ? ' · ' + esc(nombreDe(f.responsable_id)) : '') + '</small></span>' +
-      '<span class="arch-n"><span><b>' + r.disenos.length + '</b>Diseños</span><span><b>' + nRR + '</b>Informes RR</span><span><b>' + nEv + '</b>Evidencias</span></span>' +
-      '<span class="arch-pie"><span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></span>' +
-        (r.atrasadas ? '<em class="arch-alerta">' + r.atrasadas + ' rotura' + (r.atrasadas === 1 ? '' : 's') + ' atrasada' + (r.atrasadas === 1 ? '' : 's') + '</em>' : (prox ? '<em>Próxima rotura ' + isoToDMY(prox.fechaEnsayo).slice(0, 5) + '</em>' : '<em>' + (f.fecha_inicio ? 'Desde ' + isoToDMY(f.fecha_inicio) : '') + '</em>')) + '</span></div>';
+    return '<div class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" role="button" tabindex="0" data-arch="' + esc(f.nombre) + '">' +
+      '<span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span><b class="arch-nom">' + esc(f.nombre) + '</b>' +
+      '<label class="arch-cmp' + (on ? ' on' : '') + '" data-tip="Comparar"' + (on ? ' style="--cp:' + colorProy(f.nombre) + '"' : '') + '><input type="checkbox" aria-label="Comparar ' + esc(f.nombre) + '" data-psel="' + esc(f.nombre) + '"' + (on ? ' checked' : '') + '></label></span>' +
+      '<span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b>' + (r.atrasadas ? '<em data-tip="Roturas atrasadas">' + r.atrasadas + '</em>' : '') + '</span></div>';
   }).join('') : '<div class="me-vacio">Sin proyectos</div>';
   renderComparacionProyectos(fichas);
 }

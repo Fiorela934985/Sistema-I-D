@@ -386,3 +386,17 @@ html:not([data-theme="dark"]) .topbar .nav-bell svg{stroke:currentColor;}
   #cal-grid .cal-chip{box-sizing:border-box;max-width:100%;margin:0 !important;padding:2px 3px !important;white-space:nowrap;font-size:.56rem !important;gap:2px !important;}
   #cal-grid .cal-chip b{white-space:nowrap;font-size:inherit;}
 }
+
+/* ---------- Proyectos: solo nombre, avance y atrasos ---------- */
+#proy-archivo .arch-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;align-content:start;}
+.arch-carpeta{gap:10px;padding:13px 15px;border-radius:16px !important;box-shadow:none !important;}
+.arch-cab{gap:10px;justify-content:flex-start;}
+.arch-cab .arch-ico{flex:none;width:34px;height:34px;border-radius:11px;}
+.arch-cab .arch-ico svg{width:19px;height:19px;}
+.arch-nom{flex:1;min-width:0;font-size:.88rem;line-height:1.2;color:var(--s-texto);overflow-wrap:anywhere;}
+.arch-carpeta .arch-cmp{flex:none;margin:0;padding:4px;}
+.arch-carpeta .pt-av{display:flex;align-items:center;gap:8px;width:100%;}
+.arch-carpeta .pt-av > span{flex:1;}
+.arch-carpeta .pt-av em{font-style:normal;font-size:.68rem;font-weight:700;color:#fff;background:#c93b3b;border-radius:9px;padding:1px 7px;}
+.arch-carpeta.cerrado{opacity:.72;}
+@media (max-width:1100px){ #proy-archivo .proy-radar{order:1;} }

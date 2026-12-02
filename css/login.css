@@ -1,8 +1,8 @@
-/* Sistema I+D — Ingreso: fondo blanco, logo de DINO y una sola foto (probeta, CC0) con ondas en movimiento */
+/* Sistema I+D — Ingreso: fondo blanco, foto a pantalla completa y tarjeta blanca con el logo de DINO */
 #login-view,html[data-theme="dark"] #login-view{display:block !important;padding:0 !important;overflow:auto;background:#fff !important;}
 #login-view::before,#login-view::after{display:none !important;}
 #login-view.hidden{display:none !important;}
-.lg3{display:grid;grid-template-columns:minmax(430px,1fr) minmax(0,1.25fr);min-height:100vh;background:#fff;overflow:hidden;}
+.lg3{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px 56px;box-sizing:border-box;overflow:hidden;background:#fff;}
 /* formulario */
 .lg3-lado{display:flex;align-items:center;justify-content:center;padding:40px 32px;}
 #login-view .lg3 .login-card{width:min(390px,100%);max-width:none;margin:0;padding:0;box-sizing:border-box;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;animation:lg3-entra .6s cubic-bezier(.2,.7,.2,1) both;}
@@ -39,24 +39,22 @@
 #login-view .lg3 .login-field{margin-bottom:26px;}
 #login-view .lg3 .login-btn{border-radius:30px;background:linear-gradient(100deg,#0a7fab,#0a7fab 45%,#2a7a3f);background-size:180% 100%;transition:background-position .45s;}
 #login-view .lg3 .login-btn:hover{background:linear-gradient(100deg,#0a7fab,#0a7fab 45%,#2a7a3f) 100% 0/180% 100%;}
-.lg3-arte{position:relative;min-height:100vh;overflow:hidden;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);}
-.lg3-foto,.lg3-foto img{position:absolute;inset:0;width:100%;height:100%;}
-.lg3-foto img{object-fit:cover;animation:lg3-zoom 16s ease-in-out infinite alternate;}
-.lg3-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,127,171,.5),rgba(10,127,171,.06) 55%,rgba(47,138,39,.4));}
-.lg3-franja{position:absolute;top:-10%;height:120%;width:90px;left:6%;background:#fff;opacity:.2;transform:rotate(9.5deg);animation:lg3-barre 11s ease-in-out infinite alternate;}
-.lg3-franja.b{width:26px;left:20%;opacity:.35;animation-duration:15s;animation-direction:alternate-reverse;}
-.lg3-cred{position:absolute;right:16px;bottom:12px;margin:0;padding:4px 9px;border-radius:8px;background:rgba(6,40,56,.55);color:#fff;font-size:.68rem;}
+/* foto de fondo a pantalla completa y tarjeta blanca al centro */
+.lg3-arte,.lg3-foto,.lg3-foto img{position:absolute;inset:0;width:100%;height:100%;}
+.lg3-foto{overflow:hidden;}
+.lg3-foto img{object-fit:cover;animation:lg3-zoom 18s ease-in-out infinite alternate;}
+.lg3-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(10,93,128,.42));}
+.lg3-cred{position:absolute;right:16px;bottom:12px;margin:0;padding:4px 9px;border-radius:8px;background:rgba(6,40,56,.6);color:#fff;font-size:.68rem;}
 .lg3-cred a{color:#fff;}
 @keyframes lg3-zoom{from{transform:scale(1);}to{transform:scale(1.1);}}
-@keyframes lg3-barre{from{transform:rotate(9.5deg) translateX(0);}to{transform:rotate(9.5deg) translateX(70px);}}
-@media (max-width:900px){
-  .lg3{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 260px;}
-  .lg3-lado{padding:40px 26px 20px !important;}
-  .lg3-arte{min-height:260px;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%);}
-  .lg3-logo{margin-bottom:26px;}
-  #login-view .lg3 .login-title{font-size:2.1rem;}
-}
-@media (prefers-reduced-motion:reduce){ .lg3 *,.lg3 *::after{animation:none !important;transition:none !important;} }
+.lg3-lado{position:relative;z-index:1;width:min(440px,100%);padding:0 !important;}
+#login-view .lg3 .login-card{width:100%;padding:44px 42px 38px;background:#fff;border-radius:28px;box-shadow:0 36px 80px -30px rgba(4,40,60,.65);overflow:hidden;}
+#login-view .lg3 .login-card::before{content:"" !important;display:block !important;position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#0a7fab,#4caf3e,#0a7fab);background-size:200% 100%;animation:lg3-linea 5s linear infinite;}
+@keyframes lg3-linea{to{background-position:-200% 0;}}
+#login-view .lg3 .lg3-logo{width:190px;margin:0 auto 20px;}
+#login-view .lg3 .login-title{margin-bottom:28px;font-size:1.75rem;text-align:center;}
+@media (max-width:520px){ #login-view .lg3 .login-card{padding:36px 24px 30px;border-radius:24px;} }
+@media (prefers-reduced-motion:reduce){ .lg3 *,.lg3 *::before{animation:none !important;transition:none !important;} }
 /* ---------- cargando: el logo de DINO se llena de izquierda a derecha ---------- */
 .cg3{--p:0%;animation:lg3-entra .4s ease both;}
 .cg3-logo{position:relative;width:min(400px,74vw);border-radius:18px;overflow:hidden;}
