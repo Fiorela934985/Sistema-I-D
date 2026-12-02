@@ -477,3 +477,15 @@ html:not([data-theme="dark"]) #ini-buscar .tb-search:focus-within{background:#ed
 html:not([data-theme="dark"]) #ini-buscar .tb-search input::placeholder{color:#456b45 !important;}
 .me-hero .pz-hero{flex:none;}
 @media (max-width:1200px){ .me-hero{flex-direction:column;align-items:stretch !important;gap:16px !important;} }
+
+/* ---------- proyecto abierto: sin barra de submenus ---------- */
+body.en-proyecto #modbar{display:none !important;}
+body.en-proyecto main.content{padding-top:16px !important;}
+body.en-proyecto .exp-nombre{display:inline-block !important;margin:0 0 0 12px;font-size:1.3rem;vertical-align:middle;}
+.pv-volver{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 15px 0 9px;border:1px solid #cfe3ec;border-radius:12px;background:var(--s-superficie);color:#0a6d93;font-size:.82rem;font-weight:700;vertical-align:middle;cursor:pointer;}
+.pv-volver svg{width:17px;height:17px;}
+.pv-volver:hover{background:#e6f5fb;}
+.pv-volver:focus-visible{outline:2px solid #0a8fbf;outline-offset:2px;}
+body.en-proyecto #proy-expediente .exp-sub{margin-top:12px;}
+body.en-proyecto #proy-expediente .exp-header{align-items:flex-start;}
+.pv-volver{margin-right:14px !important;}

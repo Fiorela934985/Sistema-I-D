@@ -92,7 +92,14 @@ function pintarFijado(){
   b.classList.toggle('activo', fmtProy() === f.nombre);
 }
 var _hubNav = renderHubNav;
-renderHubNav = function(){ _hubNav(); if(usuarioActual) pintarFijado(); };
+renderHubNav = function(){ _hubNav(); if(usuarioActual) pintarFijado(); modoProyecto(); };
+/* Con un proyecto abierto no hay barra de submenús: queda su espacio y el botón para retroceder */
+function modoProyecto(){
+  var en = !!fmtProy();
+  document.body.classList.toggle('en-proyecto', en);
+  document.body.classList.toggle('con-espejo', !en);
+}
+document.addEventListener('click', function(e){ if(e.target.closest('[data-proy-volver]')){ cerrarExpediente(); renderModbar(); window.scrollTo(0, 0); } });
 
 /* ---------- proyecto: configuración, fijar y por dónde comenzar ---------- */
 document.addEventListener('click', function(e){
@@ -113,6 +120,8 @@ renderExpediente = function(){
   var cab = document.querySelector('#proy-expediente .exp-sub'), f = expedienteProyecto && fichaDeProyecto(expedienteProyecto);
   ['exp-editar', 'exp-nuevo-diseno'].forEach(function(id){ var x = document.getElementById(id); if(x) x.style.display = 'none'; });
   if(!cab || !f || cab.querySelector('.pb-i')) return;
+  modoProyecto();
+  document.querySelector('#proy-expediente .exp-nombre').insertAdjacentHTML('beforebegin', '<button type="button" class="pv-volver" data-proy-volver aria-label="Retroceder a Proyectos">' + svgIco(ICO.izq) + 'Retroceder</button>');
   var tabs = tabsDeProyecto(f), hay = function(id){ return tabs.some(function(t){ return t.id === id; }); };
   var prueba = ['agregados', 'fresco', 'quimicos', 'roturas'].filter(hay)[0];
   cab.insertAdjacentHTML('beforeend', '<span class="pb">' + botonesProyecto(f.nombre) + '</span>' +
