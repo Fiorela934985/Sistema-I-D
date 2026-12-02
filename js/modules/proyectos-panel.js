@@ -38,20 +38,18 @@ function rangoFechas(ficha){
 }
 
 /* ================= PROYECTOS: seleccionar (lista + comparación) · ARCHIVADOR: carpetas ================= */
-var proyVista = 'archivo';
 var archEstado = '';
 var proySel = load('sid_proy_sel', null);
 function guardarProySel(){ save('sid_proy_sel', proySel); }
 function fichasFiltradas(){
-  var txt = normalizar(document.getElementById('proy-buscar').value);
+  var txt = normalizar(document.getElementById('arch-buscar').value);
   var resp = document.getElementById('proy-f-responsable').value;
-  var est = document.getElementById('proy-f-estado').value;
   var anio = document.getElementById('proy-f-anio').value;
   return fichasProyecto.filter(function(f){
     if(f.anulado) return false;
     if(txt && normalizar(f.nombre + ' ' + f.codigo).indexOf(txt) === -1) return false;
     if(resp && f.responsable_id !== resp) return false;
-    if(est && resumenProyecto(f).estado !== est) return false;
+    if(archEstado && resumenProyecto(f).estado !== archEstado) return false;
     if(anio && String(f.fecha_inicio || f.creado_en || '').slice(0, 4) !== anio) return false;
     return true;
   }).sort(function(a, b){ return (b.fecha_inicio || '').localeCompare(a.fecha_inicio || '') || a.nombre.localeCompare(b.nombre); });
@@ -64,43 +62,21 @@ function poblarFiltrosProyectos(){
   var anios = {}; fichasProyecto.forEach(function(f){ var a = String(f.fecha_inicio || f.creado_en || '').slice(0, 4); if(/^\d{4}$/.test(a)) anios[a] = true; });
   selA.innerHTML = '<option value="">Todos los años</option>' + Object.keys(anios).sort().reverse().map(function(a){ return '<option'+(a===vA?' selected':'')+'>'+a+'</option>'; }).join('');
 }
-function mostrarVistaProy(v){
-  proyVista = v === 'lista' ? 'lista' : 'archivo';
+function mostrarVistaProy(){
   expedienteProyecto = null;
   if(panelActual !== 'proyectos') showPanel('proyectos'); else renderProyectosPanel();
 }
 function renderProyectosPanel(){
   asegurarFichas();
-  var lista = document.getElementById('proy-vista-principal'), arch = document.getElementById('proy-archivo'), exp = document.getElementById('proy-expediente');
-  if(expedienteProyecto){ proyVista = 'archivo'; lista.style.display = 'none'; arch.style.display = 'none'; renderExpediente(); return; }
+  var arch = document.getElementById('proy-archivo'), exp = document.getElementById('proy-expediente');
+  if(expedienteProyecto){ arch.style.display = 'none'; renderExpediente(); return; }
   exp.style.display = 'none';
   Object.keys(proyCharts).forEach(destruirProyChart);
-  lista.style.display = proyVista === 'lista' ? 'block' : 'none';
-  arch.style.display = proyVista === 'archivo' ? 'block' : 'none';
-  if(proyVista === 'lista'){ poblarFiltrosProyectos(); renderListaProyectos(); }
-  else renderArchivoProyectos();
+  arch.style.display = 'block';
+  poblarFiltrosProyectos();
+  renderArchivoProyectos();
 }
 function colorProy(nombre){ var i = (proySel || []).indexOf(nombre); return i > -1 ? PALETA[i % PALETA.length] : ''; }
-function renderListaProyectos(){
-  var lista = fichasFiltradas();
-  if(!proySel) proySel = lista.slice(0, 4).map(function(f){ return f.nombre; });
-  var visibles = lista.filter(function(f){ return proySel.indexOf(f.nombre) > -1; });
-  var todos = lista.length && visibles.length === lista.length;
-  document.getElementById('proy-grupos').innerHTML = '<div class="card pt-card">' + (lista.length ?
-    '<table class="data-table pt-tabla"><thead><tr><th class="pt-chk"><label class="pt-todos" data-tip="Seleccionar todos"><input type="checkbox" id="proy-todos"' + (todos ? ' checked' : '') + '>Todos</label></th>' +
-      '<th>Proyecto</th><th>Responsable</th><th>Inicio</th><th>Avance</th><th>Estado</th><th></th></tr></thead><tbody>' +
-    lista.map(function(f){
-      var r = resumenProyecto(f), on = proySel.indexOf(f.nombre) > -1, col = colorProy(f.nombre);
-      return '<tr class="' + (on ? 'sel' : '') + '"><td class="pt-chk"><input type="checkbox" data-psel="' + esc(f.nombre) + '"' + (on ? ' checked' : '') + (on ? ' style="accent-color:' + col + '"' : '') + '></td>' +
-        '<td><div class="pt-nom">' + (on ? '<i style="background:' + col + '"></i>' : '<i></i>') + '<span><b>' + esc(f.nombre) + '</b><small class="mono">' + esc(f.codigo || '') + '</small></span></div></td>' +
-        '<td>' + (f.responsable_id ? esc(nombreDe(f.responsable_id)) : '—') + '</td>' +
-        '<td class="mono">' + (f.fecha_inicio ? isoToDMY(f.fecha_inicio) : '—') + '</td>' +
-        '<td><div class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></div></td>' +
-        '<td>' + tagEstadoProyecto(r.estado) + (r.atrasadas ? ' <span class="pt-atr" data-tip="Roturas atrasadas">' + r.atrasadas + '</span>' : '') + '</td>' +
-        '<td><button class="pt-abrir" data-proy="' + esc(f.nombre) + '" data-tip="Abrir proyecto">' + svgIco(ICO.der) + '</button></td></tr>';
-    }).join('') + '</tbody></table>' : '<div class="empty-note">No hay proyectos con ese filtro.</div>') + '</div>';
-  renderComparacionProyectos(lista);
-}
 /* Comparación en líneas rectas: etapas del flujo (o indicadores) de los proyectos marcados */
 var radarModo = 'etapas';
 var EJES_ETAPAS = ['Agregados', 'Diseño', 'Elaboración', 'Estado fresco', 'Estado endurecido', 'Informes'];
@@ -117,10 +93,10 @@ function renderComparacionProyectos(lista){
   var cont = document.getElementById('proy-radar');
   var nombres = lista.map(function(f){ return f.nombre; });
   var sel = proySel.filter(function(n){ return nombres.indexOf(n) > -1; });
-  cont.innerHTML = '<div class="rad-cab"><b>Radar de proyectos</b><div class="rad-tabs"><button class="' + (radarModo === 'etapas' ? 'activo' : '') + '" data-radar-modo="etapas">Etapas</button><button class="' + (radarModo === 'indicadores' ? 'activo' : '') + '" data-radar-modo="indicadores">Indicadores</button></div></div>' +
+  cont.innerHTML = '<div class="rad-cab"><b>Comparación</b><label class="rad-todos"><input type="checkbox" id="proy-todos"' + (sel.length && sel.length === nombres.length ? ' checked' : '') + '>Todos</label><div class="rad-tabs"><button class="' + (radarModo === 'etapas' ? 'activo' : '') + '" data-radar-modo="etapas">Etapas</button><button class="' + (radarModo === 'indicadores' ? 'activo' : '') + '" data-radar-modo="indicadores">Indicadores</button></div></div>' +
     (sel.length ? '<div class="rad-graf"><canvas id="chart-radar-proyectos"></canvas></div>' +
       '<div class="pcmp-ley">' + sel.map(function(n){ return '<span><i style="background:' + colorProy(n) + '"></i>' + esc(n) + '</span>'; }).join('') + '</div>'
-      : '<div class="orden-vacio">' + svgIco(ICO.indicadores) + '<b>Marca proyectos en la lista</b></div>');
+      : '<div class="orden-vacio">' + svgIco(ICO.indicadores) + '<b>Marca los proyectos a comparar</b></div>');
   destruirProyChart('radar');
   if(!sel.length || typeof Chart === 'undefined') return;
   var datos = radarModo === 'etapas' ? sel.map(function(n){ return {nombre:n, valores:valoresEtapas(fichaDeProyecto(n))}; }) : ejesRadar(sel.map(metricasProyecto));
@@ -144,32 +120,10 @@ document.getElementById('proy-radar').addEventListener('click', function(e){
   var m = e.target.closest('[data-radar-modo]');
   if(m){ radarModo = m.dataset.radarModo; renderComparacionProyectos(fichasFiltradas()); }
 });
-document.getElementById('proy-vista-principal').addEventListener('change', function(e){
-  if(e.target.id === 'proy-todos'){
-    var nombres = fichasFiltradas().map(function(f){ return f.nombre; });
-    proySel = proySel.filter(function(n){ return nombres.indexOf(n) === -1; });
-    if(e.target.checked) proySel = proySel.concat(nombres);
-    guardarProySel(); renderListaProyectos(); return;
-  }
-  var n = e.target.dataset.psel;
-  if(n === undefined) return;
-  proySel = proySel.filter(function(x){ return x !== n; });
-  if(e.target.checked) proySel.push(n);
-  guardarProySel(); renderListaProyectos();
-});
-['proy-buscar','proy-f-responsable','proy-f-estado','proy-f-anio'].forEach(function(id){
-  document.getElementById(id).addEventListener(id === 'proy-buscar' ? 'input' : 'change', renderListaProyectos);
-});
-document.getElementById('proy-vista-principal').addEventListener('click', function(e){
-  var b = e.target.closest('.pt-abrir[data-proy]');
-  if(b){ abrirExpediente(b.dataset.proy); return; }
-  var tr = e.target.closest('.pt-tabla tbody tr');
-  if(tr && !e.target.closest('input, button')){ var cb = tr.querySelector('[data-psel]'); cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', {bubbles:true})); }
-});
+['proy-f-responsable','proy-f-anio'].forEach(function(id){ document.getElementById(id).addEventListener('change', renderArchivoProyectos); });
 
-/* Proyectos: una carpeta por proyecto */
+/* Todos: una carpeta por proyecto y, al costado, el radar de los proyectos marcados */
 function renderArchivoProyectos(){
-  var q = normalizar(document.getElementById('arch-buscar').value);
   var todas = fichasProyecto.filter(function(f){ return !f.anulado; });
   var res = todas.map(function(f){ return {f:f, r:resumenProyecto(f)}; });
   var ab = res.filter(function(x){ return x.r.estado === 'Abierto'; }).length;
@@ -180,19 +134,22 @@ function renderArchivoProyectos(){
     '<div class="arch-k"><span class="me-kpi-i gris">' + svgIco(ICO.base) + '</span><span><small>Cerrados</small><b>' + (todas.length - ab) + '</b></span></div>' +
     '<div class="arch-k"><span class="me-kpi-i ' + (atr ? 'rojo' : 'gris') + '">' + svgIco(ICO.tnc) + '</span><span><small>Con roturas atrasadas</small><b>' + atr + '</b></span></div>';
   document.querySelectorAll('[data-arch-est]').forEach(function(b){ b.classList.toggle('activo', b.dataset.archEst === archEstado); });
-  var lista = res.filter(function(x){ return (!q || normalizar(x.f.nombre + ' ' + x.f.codigo).indexOf(q) > -1) && (!archEstado || x.r.estado === archEstado); })
-    .sort(function(a, b){ return (b.f.fecha_inicio || '').localeCompare(a.f.fecha_inicio || '') || a.f.nombre.localeCompare(b.f.nombre); });
+  var fichas = fichasFiltradas();
+  if(!proySel) proySel = fichas.slice(0, 4).map(function(f){ return f.nombre; });
+  var lista = fichas.map(function(f){ return res.filter(function(x){ return x.f === f; })[0]; });
   document.getElementById('arch-grid').innerHTML = lista.length ? lista.map(function(x){
     var f = x.f, r = x.r;
     var nRR = rrDeProyecto(f.nombre, r.disenos).length;
     var nEv = typeof evidenciasDeProyecto === 'function' ? evidenciasDeProyecto(f.nombre).length : 0;
     var prox = r.proximaRotura;
-    return '<button class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" data-arch="' + esc(f.nombre) + '"><span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span>' + tagEstadoProyecto(r.estado) + '</span>' +
+    var on = proySel.indexOf(f.nombre) > -1;
+    return '<div class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" role="button" tabindex="0" data-arch="' + esc(f.nombre) + '"><span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span>' + '<label class="arch-cmp' + (on ? ' on' : '') + '"' + (on ? ' style="--cp:' + colorProy(f.nombre) + '"' : '') + '><input type="checkbox" data-psel="' + esc(f.nombre) + '"' + (on ? ' checked' : '') + '>Comparar</label>' + tagEstadoProyecto(r.estado) + '</span>' +
       '<span class="arch-t"><b>' + esc(f.nombre) + '</b><small><span class="mono">' + esc(f.codigo || '') + '</span>' + (f.responsable_id ? ' · ' + esc(nombreDe(f.responsable_id)) : '') + '</small></span>' +
       '<span class="arch-n"><span><b>' + r.disenos.length + '</b>Diseños</span><span><b>' + nRR + '</b>Informes RR</span><span><b>' + nEv + '</b>Evidencias</span></span>' +
       '<span class="arch-pie"><span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></span>' +
-        (r.atrasadas ? '<em class="arch-alerta">' + r.atrasadas + ' rotura' + (r.atrasadas === 1 ? '' : 's') + ' atrasada' + (r.atrasadas === 1 ? '' : 's') + '</em>' : (prox ? '<em>Próxima rotura ' + isoToDMY(prox.fechaEnsayo).slice(0, 5) + '</em>' : '<em>' + (f.fecha_inicio ? 'Desde ' + isoToDMY(f.fecha_inicio) : '') + '</em>')) + '</span></button>';
+        (r.atrasadas ? '<em class="arch-alerta">' + r.atrasadas + ' rotura' + (r.atrasadas === 1 ? '' : 's') + ' atrasada' + (r.atrasadas === 1 ? '' : 's') + '</em>' : (prox ? '<em>Próxima rotura ' + isoToDMY(prox.fechaEnsayo).slice(0, 5) + '</em>' : '<em>' + (f.fecha_inicio ? 'Desde ' + isoToDMY(f.fecha_inicio) : '') + '</em>')) + '</span></div>';
   }).join('') : '<div class="me-vacio">Sin proyectos</div>';
+  renderComparacionProyectos(fichas);
 }
 document.getElementById('arch-estado').addEventListener('click', function(e){
   var b = e.target.closest('[data-arch-est]');
@@ -200,8 +157,24 @@ document.getElementById('arch-estado').addEventListener('click', function(e){
 });
 document.getElementById('arch-buscar').addEventListener('input', renderArchivoProyectos);
 document.getElementById('arch-grid').addEventListener('click', function(e){
+  if(e.target.closest('.arch-cmp')) return;
   var c = e.target.closest('[data-arch]');
   if(c) abrirExpediente(c.dataset.arch);
+});
+document.getElementById('arch-grid').addEventListener('keydown', function(e){
+  if((e.key === 'Enter' || e.key === ' ') && e.target.dataset.arch){ e.preventDefault(); abrirExpediente(e.target.dataset.arch); }
+});
+document.getElementById('proy-archivo').addEventListener('change', function(e){
+  if(e.target.id === 'proy-todos'){
+    var nombres = fichasFiltradas().map(function(f){ return f.nombre; });
+    proySel = proySel.filter(function(n){ return nombres.indexOf(n) === -1; });
+    if(e.target.checked) proySel = proySel.concat(nombres);
+  } else if(e.target.dataset.psel !== undefined){
+    var n = e.target.dataset.psel;
+    proySel = proySel.filter(function(x){ return x !== n; });
+    if(e.target.checked) proySel.push(n);
+  } else return;
+  guardarProySel(); renderArchivoProyectos();
 });
 
 /* ================= CARPETA DEL PROYECTO (dentro del Archivador) ================= */
@@ -222,7 +195,6 @@ function tabsDeProyecto(ficha){
 function abrirExpediente(nombre, tab){
   if(!nombre){ toast('El diseño no tiene proyecto asignado'); return; }
   expedienteProyecto = nombre;
-  proyVista = 'archivo';
   expedienteTab = EXP_TAB_ALIAS[tab] || tab || 'resumen';
   if(panelActual !== 'proyectos') showPanel('proyectos'); else renderProyectosPanel();
 }
@@ -243,17 +215,15 @@ function renderExpediente(){
   var r = resumenProyecto(ficha);
   var tabs = tabsDeProyecto(ficha);
   if(!tabs.some(function(t){ return t.id === expedienteTab; })) expedienteTab = 'resumen';
-  document.getElementById('proy-vista-principal').style.display = 'none';
   document.getElementById('proy-archivo').style.display = 'none';
   var wrap = document.getElementById('proy-expediente');
   wrap.style.display = 'block';
   var nEv = typeof evidenciasDeProyecto === 'function' ? evidenciasDeProyecto(ficha.nombre).length : 0;
   var cuenta = {disenos:r.disenos.length, informes:rrDeProyecto(ficha.nombre, r.disenos).length, muestras:nEv || undefined, resumen:(ficha.objetivos || []).length ? (ficha.objetivos || []).length + ' obj.' : undefined};
   wrap.innerHTML =
-    '<div class="arch-ruta"><button id="exp-volver">' + svgIco(ICO.izq) + 'Proyectos</button><span>›</span><b>' + esc(ficha.nombre) + '</b></div>' +
     '<div class="exp-header">' +
-      '<div><span class="exp-kicker mono">' + esc(ficha.codigo || '') + '</span><h2>' + esc(ficha.nombre) + '</h2>' +
-        '<div class="exp-sub">' + tagEstadoProyecto(r.estado) + ' <span>' + (ficha.responsable_id ? esc(nombreDe(ficha.responsable_id)) : '—') + ' · ' + rangoFechas(ficha) + '</span>' +
+      '<div><h2 class="exp-nombre">' + esc(ficha.nombre) + '</h2>' +
+        '<div class="exp-sub">' + tagEstadoProyecto(r.estado) + ' <span>' + (ficha.responsable_id ? esc(nombreDe(ficha.responsable_id)) + ' · ' : '') + rangoFechas(ficha) + '</span>' +
         '<span class="pt-av exp-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></span></div></div>' +
       '<div class="ch-actions">' +
         '<button class="btn-add ghost" id="exp-editar" data-perm="proyectos:editar">' + EDIT_ICON + ' Editar proyecto</button>' +
@@ -497,7 +467,6 @@ function exportarExpediente(ficha){
   }
 }
 document.getElementById('proy-expediente').addEventListener('click', function(e){
-  if(e.target.closest('#exp-volver')){ cerrarExpediente(); return; }
   var tab = e.target.closest('[data-exp-tab]');
   if(tab){ expedienteTab = tab.dataset.expTab; renderExpediente(); return; }
   var sub = e.target.closest('[data-dis-sub]');

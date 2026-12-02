@@ -20,7 +20,7 @@ function meFilaRotura(c){
   var atr = cargaAtrasada(c), sinHora = !c.horaElaboracion;
   var acc = !puedeActuar(c.aCargoDeId) ? '' : sinHora ? '<button class="me-btn" data-ms-acc="flujo" data-codigo="' + esc(c.disenoCodigoDiseno) + '">Poner hora</button>'
     : '<button class="me-btn" data-ms-acc="rotura" data-id="' + esc(c.id) + '" data-perm="roturas:registrar">Registrar</button>';
-  return '<li class="me-fila' + (atr ? ' atr' : '') + '"><span class="me-edad">' + c.dia + '<small>d</small></span>' +
+  return '<li class="me-fila' + (atr ? ' atr' : '') + '"><span class="me-edad ed-t ' + edadCalendario(c).cls + '">' + c.dia + '<small>d</small></span>' +
     '<div class="me-txt"><b class="mono">' + esc(c.codigo) + '</b><span>' + esc(textoVentana(c)) + (c.proyecto ? ' · ' + esc(c.proyecto) : '') + (esEquipo() && c.aCargoDe ? ' · ' + esc(c.aCargoDe) : '') + '</span></div>' + acc + '</li>';
 }
 function meFilaDiseno(d){
@@ -35,7 +35,8 @@ function meSemanaHtml(lunes, acts, rots){
   return '<section class="me-card me-semana"><div class="me-card-cab"><h3>Semana</h3><span class="me-sub">' + esc(rangoSemanaTexto(lunes)) + '</span></div><div class="me-dias">' + dias.map(function(iso, k){
     var da = acts.filter(function(a){ return a.desde <= iso && a.hasta >= iso; });
     var dr = rots.filter(function(c){ return c.fechaEnsayo === iso; });
-    var items = dr.map(function(c){ return '<span class="me-ev rot' + (c.estado !== 'pendiente' ? ' ok' : (iso < hoy ? ' atr' : '')) + '" data-tip="' + esc(c.codigo + ' · ' + c.dia + ' d · ' + (c.proyecto || '')) + '"><b>' + c.dia + 'd</b>' + esc(c.codigo) + '</span>'; })
+    dr.sort(function(a, b){ return a.dia - b.dia; });
+    var items = dr.map(function(c){ return '<span class="me-ev rot ' + edadCalendario(c).cls + (c.estado !== 'pendiente' ? ' ok' : (iso < hoy ? ' atr' : '')) + '" data-tip="' + esc(c.codigo + ' · ' + c.dia + ' d · ' + (c.proyecto || '')) + '"><b>' + c.dia + 'd</b>' + esc(c.codigo) + '</span>'; })
       .concat(da.map(function(a){ return '<span class="me-ev act' + (actividadHecha(a) ? ' ok' : '') + '" data-tip="' + esc(a.titulo + ' · ' + nombreDe(a.responsable_id)) + '">' + esc(a.titulo) + '</span>'; }));
     var fin = k >= 5;
     return '<button class="me-dia' + (iso === hoy ? ' hoy' : '') + (fin ? ' finde' : '') + '" data-ms-dia="' + iso + '"><span class="me-dia-cab"><i>' + DIAS_SEMANA_CORTOS[k] + '</i><b>' + Number(iso.slice(8)) + '</b></span>' +
@@ -121,17 +122,17 @@ function meCalendario(){
   for(var d = 1; d <= dias; d++){
     var iso = msMes + '-' + (d < 10 ? '0' : '') + d;
     var rs = roturaCargas.filter(function(c){ return !c.anulada && c.codigo && c.fechaEnsayo === iso && c.estado === 'pendiente' && (esEquipo() || cargaEsMia(c)); });
-    var atr = rs.some(cargaAtrasada);
+    var atr = rs.some(cargaAtrasada), urg = rs.length ? rs.slice().sort(function(a, b){ return a.dia - b.dia; })[0] : null;
     var ac = actividades.filter(function(a){ return !a.anulada && a.desde <= iso && a.hasta >= iso && (esEquipo() || a.responsable_id === yoId()); }).length;
     var semL = lunesDe(iso);
-    celdas += '<button class="me-cal-d' + (iso === hoy ? ' hoy' : '') + (semL === msLunes ? ' sem' : '') + '" data-ms-cal="' + iso + '"' +
-      (rs.length || ac ? ' data-tip="' + esc((rs.length ? rs.length + ' rotura' + (rs.length === 1 ? '' : 's') : '') + (rs.length && ac ? ' · ' : '') + (ac ? ac + ' actividad' + (ac === 1 ? '' : 'es') : '')) + '"' : '') + '>' + d +
-      '<span class="me-cal-p">' + (rs.length ? '<i class="' + (atr ? 'r' : 'c') + '"></i>' : '') + (ac ? '<i class="v"></i>' : '') + '</span></button>';
+    celdas += '<button class="me-cal-d' + (iso === hoy ? ' hoy' : '') + (semL === msLunes ? ' sem' : '') + (urg ? ' ed ' + edadCalendario(urg).cls : '') + (atr ? ' tarde' : '') + '" data-ms-cal="' + iso + '"' +
+      (rs.length || ac ? ' data-tip="' + esc((rs.length ? rs.length + ' rotura' + (rs.length === 1 ? '' : 's') + ' · la más urgente a ' + urg.dia + ' d' + (atr ? ' · atrasada' : '') : '') + (rs.length && ac ? ' · ' : '') + (ac ? ac + ' actividad' + (ac === 1 ? '' : 'es') : '')) + '"' : '') + '>' + d +
+      '<span class="me-cal-p">' + (ac ? '<i class="v"></i>' : '') + '</span></button>';
   }
   return '<section class="me-card me-cal"><div class="me-card-cab"><h3>Calendario</h3><span class="me-cal-nav"><button data-ms-mes="-1" aria-label="Mes anterior">' + svgIco(ICO.izq) + '</button>' +
     '<b>' + MES_NOMBRES[m].charAt(0).toUpperCase() + MES_NOMBRES[m].slice(1) + ' ' + y + '</b><button data-ms-mes="1" aria-label="Mes siguiente">' + svgIco(ICO.der) + '</button></span></div>' +
     '<div class="me-cal-g">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function(x){ return '<em>' + x + '</em>'; }).join('') + celdas + '</div>' +
-    '<div class="me-leyenda"><span><i class="c"></i>Roturas</span><span><i class="r"></i>Atrasadas</span><span><i class="v"></i>Actividades</span></div></section>';
+    '<div class="me-leyenda">' + CAL_EDADES.map(function(e){ return '<span><i class="ed-p ' + e.cls + '"></i>' + e.lbl.replace('Día ', '') + ' d</span>'; }).join('') + '<span><i class="tarde">!</i>Atrasada</span><span><i class="v"></i>Actividad</span></div></section>';
 }
 /* Próximas roturas (columna derecha en Mío) */
 function meProximas(){
@@ -215,7 +216,7 @@ document.addEventListener('click', function(e){
 
 /* ================= POZA DE CURADO: ventana con el promedio, la gráfica por días y las probetas dentro ================= */
 if(typeof Chart !== 'undefined'){ Chart.defaults.font.family = 'Arial, Helvetica, sans-serif'; }
-var pvRango = 7, pvReloj = null, pvFirma = '', pvDia = '', pvUltRed = 0;
+var pvTab = 'temp', pvRango = 7, pvReloj = null, pvFirma = '', pvDia = '', pvUltRed = 0;
 function pvValidas(){ return lecturasPoza.filter(function(l){ return !l.anulada && isFinite(Number(l.temp)); }); }
 /* Promedio de cada día con lecturas: {iso: {t, lect}} */
 function pvPorDia(){
@@ -235,7 +236,7 @@ function pvProbetas(){
   pvValidas().forEach(function(l){ if(!enRango(l.temp)) malos[l.fecha] = true; });
   roturaCargas.forEach(function(c){
     if(c.anulada || !c.codigo || c.estado !== 'pendiente' || !c.fechaElaboracion || c.fechaElaboracion > hoy) return;
-    var p = por[c.codigo] || (por[c.codigo] = {codigo:c.codigo, proyecto:c.proyecto || '', elab:c.fechaElaboracion, prox:'', edad:''});
+    var p = por[c.codigo] || (por[c.codigo] = {codigo:c.codigo, proyecto:c.proyecto || '', elab:c.fechaElaboracion, prox:'', edad:'', cubo:c.tipo === 'Cubos'});
     if(c.fechaEnsayo && (!p.prox || c.fechaEnsayo < p.prox)){ p.prox = c.fechaEnsayo; p.edad = c.dia; }
   });
   return Object.keys(por).map(function(k){
@@ -248,13 +249,15 @@ function abrirPozaVivo(){
     document.body.insertAdjacentHTML('beforeend', '<div id="poza-vivo" class="sid-modal"><div class="modal-card wide pv-card"><div class="modal-header"><h3>Poza de curado</h3><span class="pv-vivo"><i></i><span id="pv-reloj"></span></span>' +
       '<button class="modal-close" data-close="poza-vivo">×</button></div><div class="modal-body" id="pv-cuerpo"></div></div></div>');
     document.getElementById('poza-vivo').addEventListener('click', function(e){
+      var pt = e.target.closest('[data-pv-tab]');
+      if(pt){ pvTab = pt.dataset.pvTab; renderPozaVivo(); return; }
       var r = e.target.closest('[data-pv-rango]');
       if(r){ pvRango = Number(r.dataset.pvRango); pvDia = ''; renderPozaVivo(); return; }
       var d = e.target.closest('[data-pv-dia]');
       if(d){ pvDia = pvDia === d.dataset.pvDia ? '' : d.dataset.pvDia; renderPozaVivo(); return; }
     });
   }
-  pvDia = '';
+  pvDia = ''; pvTab = 'temp';
   renderPozaVivo();
   abrirModal('poza-vivo');
   clearInterval(pvReloj);
@@ -287,14 +290,16 @@ function pvGrafica(por, min, max){
         ((pvRango - 1 - k) % salto === 0 ? '<span>' + (x.iso === hoy ? 'Hoy' : pvRango > 15 ? f.getDate() + '/' + (f.getMonth() + 1) : nom) + '</span>' : '') + '</button>';
     }).join('') + '</div></div>';
 }
-/* La poza vista desde arriba: cilindros redondos y cubos cuadrados, cada uno con su código */
+/* Probetas que siguen en la poza: foto real, código y próxima rotura. Primero la rotura más urgente. */
 function pvPoza(prob){
-  if(!prob.length) return '<div class="pv-tanque vacia"><span>Sin probetas en la poza</span></div>';
+  if(!prob.length) return '<div class="me-vacio grande">Sin probetas en la poza</div>';
   var hoy = todayISO();
-  return '<div class="pv-tanque"><div class="pv-agua">' + prob.map(function(p){
-    var tip = [p.codigo, p.proyecto, difDias(p.elab, hoy) + ' días en la poza', p.prox ? 'Rotura ' + (p.edad ? p.edad + ' d: ' : '') + isoToDMY(p.prox) : '', p.afectada.length ? 'Fuera de rango: ' + p.afectada.slice(-3).map(function(f){ return isoToDMY(f).slice(0, 5); }).join(', ') : ''].filter(Boolean).join(' · ');
-    return '<span class="pv-pb' + (/^C/i.test(p.codigo) ? ' cubo' : '') + (p.afectada.length ? ' afec' : '') + '" data-tip="' + esc(tip) + '"><i></i><b>' + esc(p.codigo) + '</b></span>';
-  }).join('') + '</div></div>';
+  return '<div class="pv-lista">' + prob.slice().sort(function(a, b){ return (a.prox || '9').localeCompare(b.prox || '9') || a.codigo.localeCompare(b.codigo); }).map(function(p){
+    var n = difDias(p.elab, hoy), e = p.edad ? edadCalendario({dia:p.edad}).cls : '';
+    var tip = [p.proyecto, 'Elaborada ' + isoToDMY(p.elab), p.afectada.length ? 'Fuera de rango: ' + p.afectada.slice(-3).map(function(f){ return isoToDMY(f).slice(0, 5); }).join(', ') : ''].filter(Boolean).join(' · ');
+    return '<div class="pv-pb2' + (p.afectada.length ? ' afec' : '') + '" data-tip="' + esc(tip) + '"><img src="assets/probeta.webp" alt="" loading="lazy"><div><b>' + esc(p.codigo) + '</b><small>' + (p.cubo ? 'Cubo · ' : '') + n + (n === 1 ? ' día' : ' días') + ' en la poza</small>' +
+      '<span class="pv-est">' + (p.afectada.length ? 'Afectada' : 'En rango') + '</span>' + (p.prox ? '<span class="ed-t ' + e + '">' + p.edad + ' d · ' + isoToDMY(p.prox).slice(0, 5) + '</span>' : '') + '</div></div>';
+  }).join('') + '</div><p class="pv-cred">Foto recortada: <a href="https://commons.wikimedia.org/wiki/File:Carotte_de_b%C3%A9ton_%22ultra_bas_carbone%22_-_SOLIDEO.jpg" target="_blank" rel="noopener">Lorevdoreb, Wikimedia Commons (CC0)</a></p>';
 }
 function renderPozaVivo(){
   var min = Number(Lab.configNum('poza_min')), max = Number(Lab.configNum('poza_max'));
@@ -303,13 +308,14 @@ function renderPozaVivo(){
   var prob = pvProbetas(), afec = prob.filter(function(p){ return p.afectada.length; }).length;
   var dia = pvDia && por[pvDia];
   document.getElementById('pv-cuerpo').innerHTML =
+    '<div class="eh-seg pv-tabs">' + [['temp', 'Temperatura'], ['prob', 'Probetas <em>' + prob.length + '</em>']].map(function(t){ return '<button class="eh-btn' + (pvTab === t[0] ? ' activo' : '') + '" data-pv-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    (pvTab === 'prob' ? '<div class="pv-ley"><span><i></i>En rango ' + (prob.length - afec) + '</span><span class="afec"><i></i>Afectadas ' + afec + '</span></div>' + pvPoza(prob) :
     '<div class="pv-top"><div class="pv-prom ' + est + '"><small>Promedio</small><b>' + (claves.length ? fmt(prom, 1) : '—') + '<em>°C</em></b><span>' + claves.length + ' día' + (claves.length === 1 ? '' : 's') + ' de registro</span></div>' +
       '<div class="pv-der"><div class="pv-cab"><h4>Temperatura por día</h4><div class="eh-seg">' + [[7, '7 días'], [15, '15 días'], [30, '30 días']].map(function(r){ return '<button class="eh-btn' + (pvRango === r[0] ? ' activo' : '') + '" data-pv-rango="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></div>' +
       pvGrafica(por, min, max) + '</div></div>' +
     (dia ? '<div class="pv-dia"><b>' + isoToDMY(pvDia) + '</b>' + dia.lect.map(function(l){
       return '<span class="' + (enRango(l.temp) ? 'ok' : 'mal') + '">' + esc(l.hora || '') + ' · <b>' + fmt(Number(l.temp), 1) + ' °C</b>' + '</span>';
-    }).join('') + '</div>' : '') +
-    '<div class="pv-cab pv-cab-prob"><h4>Probetas en la poza <em>' + prob.length + '</em></h4><div class="pv-ley"><span><i></i>En rango</span><span class="afec"><i></i>Afectadas ' + afec + '</span></div></div>' + pvPoza(prob);
+    }).join('') + '</div>' : ''));
   pvFirma = pvFirmaActual();
 }
 function pvFirmaActual(){

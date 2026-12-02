@@ -51,8 +51,7 @@ var HUBS = [
     {l:'Mío', p:'inicio', v:'mio', ico:'yo', g:'Mi semana'},
     {l:'Todo el equipo', p:'inicio', v:'equipo', ico:'usuarios', g:'Mi semana'}]},
   {id:'proyectos', l:'Proyectos', ico:'proyectos', tabs:[
-    {l:'Proyectos', p:'proyectos', v:'archivo', ico:'proyectos', g:'Proyectos', iso:'7.1', isoT:'Revisión de solicitudes, ofertas y contratos'},
-    {l:'Comparar', p:'proyectos', v:'lista', ico:'indicadores', g:'Proyectos', iso:'8.9', isoT:'Revisión por la dirección'}]},
+    {l:'Proyectos', p:'proyectos', v:'archivo', ico:'proyectos', g:'Proyectos', iso:'7.1', isoT:'Revisión de solicitudes, ofertas y contratos'}]},
   {id:'formatos', l:'Formatos', ico:'disenos', tabs:[
     {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', iso:'7.5', isoT:'Registros técnicos · D-CC-F-148'},
     {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', iso:'7.2', isoT:'Selección, verificación y validación de métodos'},
@@ -100,7 +99,7 @@ function vistaDePanel(p){
   if(p === 'planificacion') return typeof planVista !== 'undefined' ? planVista : 'hub';
   if(p === 'reporte-rr') return typeof rrVista !== 'undefined' ? rrVista : 'cargas';
   if(p === 'equipos') return eqVista;
-  if(p === 'proyectos') return typeof proyVista !== 'undefined' ? proyVista : 'archivo';
+  if(p === 'proyectos') return 'archivo';
   if(p === 'inicio') return typeof msAlcance !== 'undefined' && msAlcance === 'equipo' ? 'equipo' : 'mio';
   return '';
 }
@@ -235,7 +234,7 @@ function cwProyectos(){
   var fichas = (PROYECTO_CATALOGO || []).map(function(x){ return fichaDeProyecto(x); }).filter(Boolean);
   var abierto = panelActual === 'proyectos' ? expedienteProyecto : null;
   return '<div class="cw-gal"><button data-cw-mover="-1" aria-label="Proyectos anteriores">' + svgIco(ICO.izq) + '</button><div class="cw-gal-f" id="cw-gal">' +
-    '<button class="cw-p todos' + (!abierto && proyVista === 'archivo' ? ' activo' : '') + '" data-cw-proy="">' + svgIco(ICO.resumen) + '<b>Todos</b></button>' +
+    '<button class="cw-p todos' + (!abierto ? ' activo' : '') + '" data-cw-proy="">' + svgIco(ICO.resumen) + '<b>Todos</b></button>' +
     fichas.map(function(f){
       return '<button class="cw-p' + (f.nombre === abierto ? ' activo' : '') + '" data-cw-proy="' + esc(f.nombre) + '" data-tip="' + esc(f.nombre) + '"><b>' + esc(f.nombre) + '</b><small>' + esc(f.codigo || '') + '</small></button>';
     }).join('') + '</div><button data-cw-mover="1" aria-label="Más proyectos">' + svgIco(ICO.der) + '</button></div>';
@@ -259,9 +258,10 @@ function renderModbar(){
     if(!ult || ult.g !== g) grupos.push(ult = {g:g, items:[]});
     ult.items.push(x);
   });
-  if(h.id === 'proyectos'){ html += cwGrupo('Proyectos', cwProyectos(), 'gal'); grupos.forEach(function(g){ g.g = 'Análisis'; }); }
+  if(h.id === 'proyectos'){ html += cwGrupo('', cwProyectos(), 'gal'); }
   grupos.forEach(function(g){
-    html += cwGrupo(g.g, g.items.map(function(x){
+    var repite = g.g === h.l || g.items.some(function(x){ return x.l.indexOf(g.g) === 0; });
+    html += cwGrupo(repite ? '' : g.g, g.items.map(function(x){
       var tip = x.iso ? 'ISO/IEC 17025 ' + x.iso + (x.isoT ? ' · ' + x.isoT : '') : '';
       return cwBtn({at:'data-mbt="' + h.id + ':' + h.tabs.indexOf(x) + '"', ico:ICO[x.ico] || ICO[h.ico], l:x.l, activo:x === t, n:badgeDe(x), tip:tip});
     }).join(''));
@@ -346,12 +346,11 @@ function renderProyectoPop(q){
 }
 document.addEventListener('click', function(e){
   var wrap = document.getElementById('ps-wrap');
-  if(!wrap) return;
-  if(e.target.closest('#ps-btn')){
+  if(wrap && e.target.closest('#ps-btn')){
     var abrir = !wrap.classList.contains('abierto');
     wrap.classList.toggle('abierto', abrir);
     if(abrir){ var q = document.getElementById('ps-q'); q.value = ''; renderProyectoPop(''); setTimeout(function(){ q.focus(); }, 30); }
-  } else {
+  } else if(wrap){
     var op = e.target.closest('[data-ps]');
     if(op){ wrap.classList.remove('abierto'); elegirProyectoGlobal(op.dataset.ps || null); return; }
     if(!wrap.contains(e.target)) wrap.classList.remove('abierto');
@@ -359,12 +358,19 @@ document.addEventListener('click', function(e){
   var um = document.getElementById('tb-user-wrap');
   if(um){
     if(e.target.closest('[data-salir]')){ um.classList.remove('abierto'); document.getElementById('btn-logout').click(); }
-    else if(e.target.closest('.tb-user')) um.classList.toggle('abierto');
+    else if(e.target.closest('[data-perfil]')){ um.classList.remove('abierto'); abrirPerfil(); }
+    else if(e.target.closest('.tb-user')){
+      var u = usuarioActual;
+      if(u) document.getElementById('tb-user-quien').innerHTML = '<b>' + esc(u.nombre || u.usuario) + '</b><span>' + esc(rolLabel(u.rol)) + '</span>';
+      um.classList.toggle('abierto');
+    }
     else if(!um.contains(e.target)) um.classList.remove('abierto');
   }
 });
 document.addEventListener('input', function(e){ if(e.target.id === 'ps-q') renderProyectoPop(e.target.value); });
 document.addEventListener('keydown', function(e){
+  if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tb-user')){ e.preventDefault(); e.target.click(); }
+  if(e.key === 'Escape'){ var um = document.getElementById('tb-user-wrap'); if(um) um.classList.remove('abierto'); }
   if(e.key === 'Escape'){ var w = document.getElementById('ps-wrap'); if(w) w.classList.remove('abierto'); }
   if(e.key === 'Enter' && e.target.id === 'ps-q'){ var op = document.querySelector('#ps-pop [data-ps]'); if(op) op.click(); }
 });
@@ -392,7 +398,9 @@ abrirExpediente = function(n, t){ _abrirExpNav(n, t); renderProyectoSel(); rende
     var w = document.createElement('div');
     w.className = 'tb-user-wrap'; w.id = 'tb-user-wrap';
     user.parentNode.insertBefore(w, user); w.appendChild(user);
-    w.insertAdjacentHTML('beforeend', '<div class="tb-user-pop"><button data-salir><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</button></div>');
+    user.setAttribute('role', 'button'); user.tabIndex = 0; user.setAttribute('aria-label', 'Mi cuenta');
+    user.insertAdjacentHTML('beforeend', '<svg class="tb-user-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+    w.insertAdjacentHTML('beforeend', '<div class="tb-user-pop"><div class="tb-user-quien" id="tb-user-quien"></div><button data-perfil>' + svgIco(ICO.personal) + 'Ver mi perfil</button><button data-salir><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Cerrar sesión</button></div>');
   }
   var content = document.querySelector('main.content');
   content.insertAdjacentHTML('afterbegin', '<div class="modbar" id="modbar"></div>');

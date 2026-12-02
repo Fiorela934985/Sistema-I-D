@@ -88,11 +88,13 @@ function renderCalendario(){
         }).join('') + (porRegistrar.length > 8 ? '<span class="cal-mas">+'+(porRegistrar.length-8)+' más</span>' : '') + '</div>';
       }
       var pendientes = lista.length - registradas;
+      var masUrg = CAL_EDADES.filter(function(e){ return porEdad[e.cls]; })[0];
+      if(masUrg) clases.push('ed-' + masUrg.cls);
       if(pendientes && iso < hoy) clases.push('atraso');
       return '<button class="'+clases.join(' ')+'" data-cal-dia="'+iso+'">' +
         '<span class="cal-num">'+Number(iso.slice(8))+'</span>' +
         (pendientes && calVista === 'mes' ? '<span class="cal-chips">' + CAL_EDADES.map(function(e){
-            return porEdad[e.cls] ? '<i class="cal-chip '+e.cls+'" title="'+e.lbl+': '+porEdad[e.cls]+' por registrar">'+porEdad[e.cls]+'</i>' : '';
+            return porEdad[e.cls] ? '<i class="cal-chip '+e.cls+'" title="'+e.lbl+': '+porEdad[e.cls]+' por registrar">'+'<b>'+e.lbl.replace('Día ','')+' d</b> ×'+porEdad[e.cls]+'</i>' : '';
           }).join('') + '</span>'
           : (!pendientes && registradas ? '<span class="cal-ok" title="Todas registradas">✓</span>' : '')) +
         (typeof chipsPlanDia === 'function' ? '<span class="cal-plan-wrap">' + chipsPlanDia(iso) + '</span>' : '') + detalle + '</button>';

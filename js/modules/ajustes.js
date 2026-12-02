@@ -37,15 +37,15 @@ function renderAjustes(){
     '<div class="acerca-fila"><span>Diseños / roturas</span><b>'+disenos.length+' / '+roturaCargas.length+'</b></div>' +
     '<div class="acerca-fila"><span>Usuarios</span><b>'+usuarios.length+'</b></div>';
 }
-document.getElementById('cta-guardar').addEventListener('click', function(){
+function cambiarMiClave(pre){
   var u = usuarioActual;
   if(!u) return;
-  var actual = document.getElementById('cta-actual').value;
-  var nueva = document.getElementById('cta-nueva').value;
-  var rep = document.getElementById('cta-repetir').value;
+  var actual = document.getElementById(pre + '-actual').value;
+  var nueva = document.getElementById(pre + '-nueva').value;
+  var rep = document.getElementById(pre + '-repetir').value;
   if(nueva.length < 8){ toast('La nueva contraseña debe tener al menos 8 caracteres'); return; }
   if(nueva !== rep){ toast('Las contraseñas nuevas no coinciden'); return; }
-  var limpiar = function(){ ['cta-actual','cta-nueva','cta-repetir'].forEach(function(id){ document.getElementById(id).value = ''; }); };
+  var limpiar = function(){ ['actual','nueva','repetir'].forEach(function(id){ document.getElementById(pre + '-' + id).value = ''; }); };
   if(Nube.activa()){
     Nube.pedir('PUT', '/api/yo/clave', {actual:actual, nueva:nueva}).then(function(){
       limpiar(); registrarHistorial('Editó', 'Usuarios', u.usuario + ' · cambió su contraseña', {codigo:u.usuario, servidor:true}); toast('Contraseña actualizada');
@@ -59,7 +59,29 @@ document.getElementById('cta-guardar').addEventListener('click', function(){
   limpiar();
   registrarHistorial('Editó', 'Usuarios', u.usuario + ' · cambió su contraseña', {codigo:u.usuario});
   toast('Contraseña actualizada');
-});
+}
+document.getElementById('cta-guardar').addEventListener('click', function(){ cambiarMiClave('cta'); });
+/* Mi perfil: datos del usuario, su trabajo y cambio de contraseña (para todos los roles) */
+function abrirPerfil(){
+  var u = usuarioActual;
+  if(!u) return;
+  if(!document.getElementById('perfil-modal')){
+    document.body.insertAdjacentHTML('beforeend', '<div id="perfil-modal" class="sid-modal"><div class="modal-card"><div class="modal-header"><h3>Mi perfil</h3><button class="modal-close" data-close="perfil-modal">×</button></div><div class="modal-body" id="perfil-cuerpo"></div></div></div>');
+    document.getElementById('perfil-modal').addEventListener('click', function(e){ if(e.target.closest('#pf-guardar')) cambiarMiClave('pf'); });
+  }
+  var mias = roturaCargas.filter(function(c){ return !c.anulada && c.codigo && c.aCargoDeId === u.id; });
+  var dato = function(n, t){ return '<div><b>' + n + '</b><span>' + t + '</span></div>'; };
+  var fila = function(t, v){ return v ? '<div class="pf-fila"><span>' + t + '</span><b>' + esc(v) + '</b></div>' : ''; };
+  var campo = function(id, t, ac){ return '<div class="pp-field"><label for="pf-' + id + '">' + t + '</label><input type="password" id="pf-' + id + '" autocomplete="' + ac + '"></div>'; };
+  document.getElementById('perfil-cuerpo').innerHTML =
+    '<div class="pf-cab"><span class="sb-avatar">' + esc(avatarIniciales(u)) + '</span><div><b>' + esc(u.nombre || u.usuario) + '</b><span>' + esc(rolLabel(u.rol)) + '</span></div></div>' +
+    '<div class="pf-nums">' + dato(mias.filter(function(c){ return c.estado === 'pendiente'; }).length, 'Roturas pendientes') + dato(mias.filter(function(c){ return c.estado === 'completado'; }).length, 'Roturas hechas') +
+      dato(actividades.filter(function(a){ return !a.anulada && a.responsable_id === u.id; }).length, 'Actividades') + '</div>' +
+    fila('Usuario', u.usuario) + fila('Correo', u.correo) + fila('Iniciales', u.iniciales) +
+    '<h4 class="pf-t">Cambiar contraseña</h4><div class="pf-clave">' + campo('actual', 'Actual', 'current-password') + campo('nueva', 'Nueva', 'new-password') + campo('repetir', 'Repetir nueva', 'new-password') + '</div>' +
+    '<div class="pf-pie"><button class="btn-add" id="pf-guardar">Cambiar contraseña</button></div>';
+  abrirModal('perfil-modal');
+}
 /* ---- Asistente con IA ---- */
 function renderAjustesIA(){
   document.getElementById('ia-clave').value = '';

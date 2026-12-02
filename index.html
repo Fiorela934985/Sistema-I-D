@@ -45,33 +45,32 @@ if(typeof Chart === 'undefined'){
 
 <!-- ============ LOGIN ============ -->
 <div id="login-view">
-  <div class="lg-fondo" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="lg">
-    <div class="login-card">
-      <div class="lg-marca"><img src="assets/logo-nexus.png" alt=""><span>Sistema <b>I+D</b></span></div>
-      <h1 class="login-title">Iniciar sesión</h1>
-      <p class="login-sub">Laboratorio de Concreto I+D</p>
-      <form id="login-form" autocomplete="off">
+  <div class="lg2">
+    <div class="lg2-fotos" id="lg-fotos">
+        <figure><img src="assets/login/asentamiento.jpg" alt=""><figcaption>Asentamiento</figcaption></figure>
+        <figure><img src="assets/login/cono.jpg" alt=""><figcaption>Elaboración</figcaption></figure>
+        <figure><img src="assets/login/medida.jpg" alt=""><figcaption>Estado fresco</figcaption></figure>
+        <figure><img src="assets/login/compresion.jpg" alt=""><figcaption>Ensayo de compresión</figcaption></figure>
+      <div class="lg2-texto"><b>Laboratorio de Concreto I+D</b></div>
+      <div class="lg2-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="lg-cred">Fotos recortadas: <a href="https://commons.wikimedia.org/wiki/File:Essais_sur_b%C3%A9ton_DSC_2170.jpeg" target="_blank" rel="noopener">Habib M’henni</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>) y Xb-70 · Wikimedia Commons</p>
+    </div>
+    <div class="lg2-lado">
+      <div class="login-card">
+        <img class="lg2-logo" src="assets/logo-nexus.png" alt="">
+        <h1 class="login-title">Sistema <span>I+D</span></h1>
+        <p class="login-sub">Ingresa con tu usuario</p>
+        <form id="login-form" autocomplete="off">
         <label class="lg-label" for="login-user">Usuario</label>
-        <div class="login-field"><input type="text" id="login-user" placeholder="Escribe tu usuario" autocomplete="username"></div>
+        <div class="login-field"><svg class="lg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" id="login-user" placeholder="Escribe tu usuario" autocomplete="username"></div>
         <label class="lg-label" for="login-pass">Contraseña</label>
-        <div class="login-field">
-          <input type="password" id="login-pass" placeholder="Escribe tu contraseña" autocomplete="current-password">
+        <div class="login-field"><svg class="lg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input type="password" id="login-pass" placeholder="Escribe tu contraseña" autocomplete="current-password">
           <button type="button" id="login-eye" class="login-eye" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="login-error" id="login-error" role="alert"></div>
         <button type="submit" class="login-btn" id="login-btn"><span>Ingresar</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
       </form>
-    </div>
-    <div class="lg-fotos" id="lg-fotos">
-      <div class="lg-foto lg-grande">
-        <figure><img src="assets/login/asentamiento.jpg" alt="Medida del asentamiento del concreto"><figcaption>Asentamiento</figcaption></figure>
-        <figure><img src="assets/login/medida.jpg" alt="Lectura con la regla sobre el cono"><figcaption>Estado fresco</figcaption></figure>
-        <figure><img src="assets/login/cono.jpg" alt="Llenado del cono con concreto"><figcaption>Elaboración</figcaption></figure>
       </div>
-      <div class="lg-foto lg-chica lg-c1"><img src="assets/login/compresion.jpg" alt="Probeta en ensayo de compresión"></div>
-      <div class="lg-foto lg-chica lg-c2"><img src="assets/login/probeta.jpg" alt="Probeta de concreto después de la rotura"></div>
-      <p class="lg-cred">Fotos recortadas: <a href="https://commons.wikimedia.org/wiki/File:Essais_sur_b%C3%A9ton_DSC_2170.jpeg" target="_blank" rel="noopener">Habib M’henni</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>) y Xb-70 · Wikimedia Commons</p>
     </div>
   </div>
 </div>
@@ -666,18 +665,6 @@ if(typeof Chart === 'undefined'){
 
     <!-- ============ PROYECTOS: expediente, avance y radar ============ -->
     <section id="panel-proyectos" class="panel">
-      <div id="proy-vista-principal" style="display:none;">
-        <div class="hist-toolbar proy-toolbar">
-          <input type="text" id="proy-buscar" placeholder="Buscar proyecto o código…">
-          <select id="proy-f-responsable"><option value="">Todos los responsables</option></select>
-          <select id="proy-f-estado"><option value="">Abiertos y cerrados</option><option value="Abierto">Abiertos</option><option value="Cerrado">Cerrados</option></select>
-          <select id="proy-f-anio"><option value="">Todos los años</option></select>
-        </div>
-        <div class="proy-layout">
-          <div id="proy-grupos"></div>
-          <aside class="card proy-radar" id="proy-radar"></aside>
-        </div>
-      </div>
       <div id="proy-archivo">
         <div class="content-header">
           <div><h2>Proyectos</h2></div>
@@ -685,8 +672,10 @@ if(typeof Chart === 'undefined'){
         </div>
         <div id="arch-resumen" class="arch-resumen"></div>
         <div class="arch-barra"><input type="text" id="arch-buscar" placeholder="Buscar proyecto o código…">
-          <div class="eh-seg" id="arch-estado"><button class="eh-btn activo" data-arch-est="">Todos</button><button class="eh-btn" data-arch-est="Abierto">Abiertos</button><button class="eh-btn" data-arch-est="Cerrado">Cerrados</button></div></div>
-        <div id="arch-grid" class="arch-grid"></div>
+          <div class="eh-seg" id="arch-estado"><button class="eh-btn activo" data-arch-est="">Todos</button><button class="eh-btn" data-arch-est="Abierto">Abiertos</button><button class="eh-btn" data-arch-est="Cerrado">Cerrados</button></div>
+          <select id="proy-f-responsable" aria-label="Responsable"><option value="">Todos los responsables</option></select>
+          <select id="proy-f-anio" aria-label="Año"><option value="">Todos los años</option></select></div>
+        <div class="proy-layout"><div id="arch-grid" class="arch-grid"></div><aside class="card proy-radar" id="proy-radar"></aside></div>
       </div>
       <div id="proy-expediente" style="display:none;"></div>
     </section>
