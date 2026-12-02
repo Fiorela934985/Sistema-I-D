@@ -127,7 +127,7 @@ document.getElementById('proy-expediente').addEventListener('click', function(e)
   else { expedienteTab = b.dataset.comenzar; renderExpediente(); }
 });
 
-/* ---------- Inicio: el buscador va al centro ---------- */
+/* ---------- Inicio: el buscador va debajo del saludo ---------- */
 (function(){
   var s = document.getElementById('tb-search'), ms = document.getElementById('mi-semana');
   if(!s || !ms) return;
@@ -136,4 +136,14 @@ document.getElementById('proy-expediente').addEventListener('click', function(e)
   ms.parentNode.insertBefore(caja, ms);
   caja.appendChild(s);
   document.getElementById('tb-search-input').placeholder = 'Buscar proyecto, diseño o código';
+  /* Queda debajo del saludo: se saca antes de redibujar el Inicio y se vuelve a poner */
+  var _render = renderMiSemana;
+  renderMiSemana = function(){
+    var foco = document.activeElement && document.activeElement.id === 'tb-search-input';
+    ms.parentNode.insertBefore(caja, ms);
+    _render();
+    var t = ms.querySelector('.me-hero-t');
+    if(t) t.appendChild(caja);
+    if(foco) document.getElementById('tb-search-input').focus();
+  };
 })();

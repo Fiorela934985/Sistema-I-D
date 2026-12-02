@@ -59,7 +59,7 @@
 @media (prefers-reduced-motion:reduce){ .lg3 *{animation:none !important;transition:none !important;} }
 /* ---------- cargando: el logo de DINO se llena de izquierda a derecha ---------- */
 .cg3{--p:0%;animation:lg3-entra .4s ease both;}
-.cg3-logo{position:relative;width:min(820px,88vw);border-radius:18px;overflow:hidden;}
+.cg3-logo{position:relative;width:min(520px,76vw);border-radius:18px;overflow:hidden;}
 .cg3-logo img{display:block;width:100%;height:auto;}
 .cg3-logo > img{filter:grayscale(1);opacity:.14;}
 .cg3-lleno{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 calc(100% - var(--p)) 0 0);transition:clip-path .3s linear;}

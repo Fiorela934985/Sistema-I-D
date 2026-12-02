@@ -465,3 +465,15 @@ html[data-theme="dark"] .sal-c{background:var(--s-tenue);}
   html .topbar .mod-tabs .mt-item:not(.activo):hover,html .topbar .mod-tabs .mt-item:not(.activo):focus{background:rgba(255,255,255,.18) !important;color:#fff !important;}
   html .topbar .mod-tabs .mt-item:not(.activo):hover span{color:#fff !important;}
 }
+
+/* ---------- Inicio: buscador debajo del saludo, verde suave ---------- */
+.me-hero{position:relative;z-index:5;align-items:center !important;gap:28px !important;}
+.me-hero-t{flex:1;min-width:0;}
+.me-hero-t #ini-buscar{justify-content:flex-start;margin:16px 0 0;}
+html:not([data-theme="dark"]) #ini-buscar .tb-search{background:#e3f4dd !important;border-color:#b5dda9 !important;}
+html:not([data-theme="dark"]) #ini-buscar .tb-search:focus-within{background:#edf8e9 !important;border-color:#3f9f35 !important;box-shadow:0 0 0 4px rgba(63,159,53,.16) !important;}
+#ini-buscar .tb-search{max-width:none !important;}
+#ini-buscar .tb-search > svg{color:#2f7d32;}
+html:not([data-theme="dark"]) #ini-buscar .tb-search input::placeholder{color:#456b45 !important;}
+.me-hero .pz-hero{flex:none;}
+@media (max-width:1200px){ .me-hero{flex-direction:column;align-items:stretch !important;gap:16px !important;} }
