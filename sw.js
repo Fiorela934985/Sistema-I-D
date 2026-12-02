@@ -1,6 +1,6 @@
 /* Service worker — estrategia "red primero": siempre intenta la versión más reciente
    y solo usa la caché cuando no hay conexión. Así un nuevo despliegue se ve de inmediato. */
-const CACHE = 'sistema-id-v49';
+const CACHE = 'sistema-id-v50';
 const CORE = [
   './',
   './index.html',
@@ -82,6 +82,7 @@ const CORE = [
   './js/modules/thermocrete.js',
   './js/modules/fraguas.js',
   './js/modules/proyecto-espacios.js',
+  './js/modules/asignacion.js',
   './js/modules/equipos.js',
   './js/core/navegador.js',
   './js/core/orden.js',
@@ -94,7 +95,6 @@ const CORE = [
   './assets/logo-nexus.png',
   './assets/logo-dino.png',
   './assets/logo-dino-hd.png',
-  './assets/login/puente.jpg',
   './assets/probeta.webp',
   './assets/tipos-rotura.jpg',
   './manifest.webmanifest'

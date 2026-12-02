@@ -400,3 +400,54 @@ html:not([data-theme="dark"]) .topbar .nav-bell svg{stroke:currentColor;}
 .arch-carpeta .pt-av em{font-style:normal;font-size:.68rem;font-weight:700;color:#fff;background:#c93b3b;border-radius:9px;padding:1px 7px;}
 .arch-carpeta.cerrado{opacity:.72;}
 @media (max-width:1100px){ #proy-archivo .proy-radar{order:1;} }
+
+/* ---------- Inicio: buscador al centro y saludo sin fondo ---------- */
+#ini-buscar{display:flex;justify-content:center;margin:2px 0 18px;}
+#ini-buscar .tb-search,html:not([data-theme="dark"]) #ini-buscar .tb-search{position:relative;flex:0 1 640px !important;width:100%;max-width:640px !important;height:50px;margin:0 !important;padding:0 18px !important;box-sizing:border-box;border:1.5px solid #bfe0ee !important;border-radius:25px !important;background:#fff !important;display:flex;align-items:center;gap:10px;}
+html[data-theme="dark"] #ini-buscar .tb-search{background:var(--s-superficie) !important;border-color:var(--s-borde) !important;}
+#ini-buscar .tb-search:focus-within{border-color:#0a8fbf !important;box-shadow:0 0 0 4px rgba(10,143,191,.13) !important;}
+#ini-buscar .tb-search > svg{position:static;flex:none;width:19px;height:19px;color:#0a7fab;}
+#ini-buscar .tb-search input{flex:1;min-width:0;height:100%;padding:0 !important;border:0 !important;background:none !important;font-size:.95rem;color:var(--s-texto) !important;box-shadow:none !important;}
+#ini-buscar .tb-search input::placeholder{color:var(--s-texto-2) !important;}
+#ini-buscar .tb-search-res{left:0;right:0;min-width:0;}
+.me-hero,html:not([data-theme="dark"]) .me-hero,html[data-theme="dark"] .me-hero{min-height:0 !important;padding:0 2px !important;background:none !important;border:0 !important;border-radius:0 !important;overflow:visible;}
+.me-hero .me-hero-chips span{padding:0;background:none;border:0;}
+.me-hero .pz-hero{border:1px solid #dcebf2;}
+/* ---------- proyecto fijado, configuracion y comenzar ---------- */
+.mt-fijado{display:none;}
+@media (min-width:981px){ .mt-fijado{display:inline-flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0;max-width:190px;height:38px;padding:0 12px;border:1.5px solid rgba(255,255,255,.65);border-radius:13px;background:none;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;} .topbar .mod-tabs{flex:1 1 auto;} }
+.mt-fijado svg{flex:none;width:15px;height:15px;}
+.mt-fijado span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mt-fijado:hover{background:rgba(255,255,255,.16);}
+.mt-fijado.activo{background:#d5f2cf;border-color:#d5f2cf;color:#14532d;}
+.pb{display:inline-flex;gap:2px;flex:none;}
+.pb-i{display:grid;place-items:center;width:27px;height:27px;padding:0;border:0;border-radius:8px;background:none;color:#6d8794;cursor:pointer;}
+.pb-i svg{width:16px;height:16px;}
+.pb-i:hover{background:#e6f5fb;color:#0a7fab;}
+.pb-i.on{background:#e1f3dc;color:#2f7d32;}
+.pb-i:focus-visible,.pb-c:focus-visible{outline:2px solid #0a8fbf;outline-offset:1px;}
+.pb-c{height:34px;padding:0 15px;border:0;border-radius:11px;background:#0a7fab;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;}
+.pb-c.v{background:#2f7d32;}
+.pb-c:hover{filter:brightness(.92);}
+#proy-expediente .exp-sub{display:flex;align-items:center;flex-wrap:wrap;gap:10px;}
+#proy-expediente .exp-header > div:first-child{flex:1;}
+/* ---------- hoja del tecnico y dos salidas ---------- */
+.hj-cab b{display:block;font-size:1.15rem;}
+.hj-cab small{color:var(--s-texto-2);}
+.hj-datos{display:flex;flex-wrap:wrap;gap:12px 30px;margin:14px 0;}
+.hj-datos small{display:block;font-size:.72rem;color:var(--s-texto-2);}
+.hj-tabla .num{text-align:right;}
+.hj-tabla td.num{background:#eaf7fc;font-size:1rem;}
+html[data-theme="dark"] .hj-tabla td.num{background:var(--s-tenue);}
+.hj-tabla tfoot td{font-weight:700;border-top:2px solid #cfe3ec;}
+.sal{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.sal-c{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:18px;background:#e8f6fb;}
+.sal-c.v{background:#eaf6e7;}
+html[data-theme="dark"] .sal-c{background:var(--s-tenue);}
+.sal-c p{margin:0;font-size:1.05rem;font-weight:700;}
+.sal-c small{color:var(--s-texto-2);margin-bottom:10px;}
+.sal-c .btn-add{margin-top:auto;justify-content:center;}
+#hoja-modal .modal-card{max-width:680px;}
+@media (max-width:620px){ .sal{grid-template-columns:1fr;} }
+.topbar .tb-actions{margin-left:auto !important;}
+#exp-editar,#exp-nuevo-diseno{display:none !important;}

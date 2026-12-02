@@ -659,7 +659,7 @@ window.addEventListener('hashchange', abrirEnlaceSistema);
 /* ================= GANCHOS DE NOTIFICACIÓN ================= */
 function avisarDisenoAsignado(d){
   if(!d.asignadoA) return;
-  encolarCorreo(d.asignadoA, 'Diseño asignado', 'Te asignaron el diseño ' + d.codigo, ['Diseño: ' + diseñoTitulo(d) + ' (' + d.codigo + ')', 'Proyecto: ' + proyectoNombre(d.proyectoId), 'Lo que falta: ' + (faltaDiseno(d).map(function(f){ return f.texto; }).join(', ') || '—')], '#diseno=' + encodeURIComponent(d.codigo));
+  encolarCorreo(d.asignadoA, 'Diseño asignado', 'Te asignaron el diseño ' + d.codigo, ['Diseño: ' + diseñoTitulo(d) + ' (' + d.codigo + ')', 'Proyecto: ' + proyectoNombre(d.proyectoId)].concat((d.mix || []).filter(function(m){ return n(m.batch) > 0; }).map(function(m){ return m.nombre + (m.dosis ? ' (' + dosisTexto(m.dosis) + ')' : '') + ': ' + hojaBatchTexto(m.batch) + ' kg'; })).concat(['', 'Lo que falta: ' + (faltaDiseno(d).map(function(f){ return f.texto; }).join(', ') || '—')]), '#diseno=' + encodeURIComponent(d.codigo));
 }
 var _abrirTncBase = abrirTncAutomatico;
 abrirTncAutomatico = function(tipo, detalle, carga){

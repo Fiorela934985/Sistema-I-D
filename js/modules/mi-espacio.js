@@ -27,6 +27,7 @@ function meFilaDiseno(d){
   var falta = faltaDiseno(d)[0];
   return '<li class="me-fila"><span class="me-sem">' + semaforoDotHtml(semaforoChecklist(d)) + '</span>' +
     '<div class="me-txt"><b>' + esc(d.codigo) + ' <span class="nombre-tecnico">' + esc(diseñoTitulo(d)) + '</span></b><span>' + (falta ? esc(falta.texto) : 'Completo') + (esEquipo() && d.asignadoA ? ' · ' + esc(nombreDe(d.asignadoA)) : '') + '</span></div>' +
+    (d.asignadoA === yoId() ? '<button class="me-btn" data-ver-hoja="' + esc(d.codigo) + '">Ver diseño</button>' : '') +
     '<button class="me-btn" data-ms-acc="flujo" data-codigo="' + esc(d.codigo) + '">Continuar</button></li>';
 }
 function meSemanaHtml(lunes, acts, rots){
@@ -155,6 +156,7 @@ renderMiSemana = function(){
   var rHoy = pend.filter(function(p){ return p.tipo === 'rotura' && p.hoy; }).map(function(p){ return p.c; });
   var rAtr = pend.filter(function(p){ return p.tipo === 'rotura' && !p.hoy; }).map(function(p){ return p.c; });
   var dCont = pend.filter(function(p){ return p.tipo === 'diseno'; }).map(function(p){ return p.d; });
+  var dMios = dCont.filter(function(d){ return d.asignadoA === yoId(); }), dOtros = dCont.filter(function(d){ return d.asignadoA !== yoId(); });
   var acts = actividadesInicio(lunes), dis = disenosSemana(lunes), proys = proyectosSemana(lunes);
   var rots = roturasSemana(lunes);
   var hechas = acts.filter(actividadHecha).length;
@@ -182,7 +184,7 @@ renderMiSemana = function(){
       '</div>' +
       '<div class="me-fila2">' +
         '<section class="me-card me-hoy"><div class="me-card-cab"><h3>' + (esEquipo() ? 'Pendientes del equipo' : 'Lo mío') + '</h3><span class="me-sub">' + total + ' por atender</span></div>' +
-          (total ? meSeccion('Hoy', rHoy.length, 'celeste', rHoy.map(meFilaRotura), 'hoy') + meSeccion('Atrasadas', rAtr.length, 'rojo', rAtr.map(meFilaRotura), 'atr') + meSeccion('Diseños por continuar', dCont.length, 'gris', dCont.map(meFilaDiseno), 'dis')
+          (total ? meSeccion('Asignados a mí', dMios.length, 'verde', dMios.map(meFilaDiseno), 'mios') + meSeccion('Hoy', rHoy.length, 'celeste', rHoy.map(meFilaRotura), 'hoy') + meSeccion('Atrasadas', rAtr.length, 'rojo', rAtr.map(meFilaRotura), 'atr') + meSeccion('Diseños por continuar', dOtros.length, 'gris', dOtros.map(meFilaDiseno), 'dis')
             : '<div class="me-vacio grande">' + svgIco(ICO.actividades) + '<b>Todo al día</b><span>No hay roturas ni diseños pendientes.</span></div>') + '</section>' +
         meRoturasSemanas() +
       '</div>' +

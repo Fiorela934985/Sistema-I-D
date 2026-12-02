@@ -135,7 +135,7 @@ function renderArchivoProyectos(){
     var f = x.f, r = x.r;
     var on = proySel.indexOf(f.nombre) > -1;
     return '<div class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" role="button" tabindex="0" data-arch="' + esc(f.nombre) + '">' +
-      '<span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span><b class="arch-nom">' + esc(f.nombre) + '</b>' +
+      '<span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span><b class="arch-nom">' + esc(f.nombre) + '</b><span class="pb">' + botonesProyecto(f.nombre) + '</span>' +
       '<label class="arch-cmp' + (on ? ' on' : '') + '" data-tip="Comparar"' + (on ? ' style="--cp:' + colorProy(f.nombre) + '"' : '') + '><input type="checkbox" aria-label="Comparar ' + esc(f.nombre) + '" data-psel="' + esc(f.nombre) + '"' + (on ? ' checked' : '') + '></label></span>' +
       '<span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b>' + (r.atrasadas ? '<em data-tip="Roturas atrasadas">' + r.atrasadas + '</em>' : '') + '</span></div>';
   }).join('') : '<div class="me-vacio">Sin proyectos</div>';
@@ -216,7 +216,7 @@ function renderExpediente(){
         '<div class="exp-sub">' + tagEstadoProyecto(r.estado) + ' <span>' + (ficha.responsable_id ? esc(nombreDe(ficha.responsable_id)) + ' · ' : '') + rangoFechas(ficha) + '</span>' +
         '<span class="pt-av exp-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b></span></div></div>' +
       '<div class="ch-actions">' +
-        '<button class="btn-add ghost" id="exp-editar" data-perm="proyectos:editar">' + EDIT_ICON + ' Editar proyecto</button>' +
+        '<button class="btn-add ghost" id="exp-editar" data-perm="proyectos:editar">' + EDIT_ICON + ' Configuración</button>' +
         '<button class="btn-add ghost" id="exp-exportar" data-perm="datos:exportar">Exportar</button>' +
         (etapasDelChecklist(ficha).diseno ? '<button class="btn-add" id="exp-nuevo-diseno" data-perm="disenos:crear">+ Diseño en este proyecto</button>' : '') +
       '</div>' +

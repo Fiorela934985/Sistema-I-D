@@ -531,7 +531,7 @@ function askReplicasThenPrint(d){
     renderAllDesignViews();
     renderRoturasAll();
     toast('Réplicas ' + nuevas.map(function(r){ return 'R' + r.n; }).join(', ') + ' creadas · siguiente paso: Elaboración');
-    abrirFlujoDiseno(d);
+    abrirSalidas(d);
   }
   document.getElementById('replicas-modal-confirm').onclick = function(){
     var v = Number(document.getElementById('replicas-modal-input').value) || 2;
