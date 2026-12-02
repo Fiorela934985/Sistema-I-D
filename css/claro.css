@@ -459,3 +459,9 @@ html[data-theme="dark"] .sal-c{background:var(--s-tenue);}
 .cc-b:hover{border-color:#0a8fbf;}
 .cc-b.on{background:#2f7d32;border-color:#2f7d32;color:#fff;}
 #comp-back-btn,#proy-back-btn{display:none;}
+
+/* al pasar el cursor por un modulo: tono suave y texto blanco */
+@media (min-width:981px){
+  html .topbar .mod-tabs .mt-item:not(.activo):hover,html .topbar .mod-tabs .mt-item:not(.activo):focus{background:rgba(255,255,255,.18) !important;color:#fff !important;}
+  html .topbar .mod-tabs .mt-item:not(.activo):hover span{color:#fff !important;}
+}

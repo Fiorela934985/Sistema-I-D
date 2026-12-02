@@ -176,46 +176,9 @@ function ajustarModTabs(){
 }
 window.addEventListener('resize', function(){ clearTimeout(window._tModTabs); window._tModTabs = setTimeout(ajustarModTabs, 120); });
 
-/* Al pasar el cursor por un módulo de la barra superior se despliegan sus secciones */
-var hubFly = document.createElement('div');
-hubFly.className = 'hub-fly';
-document.body.appendChild(hubFly);
-var hubFlyT = null, hubFlyId = '';
-function mostrarHubFly(btn){
-  var h = HUBS.filter(function(x){ return x.id === btn.dataset.hub; })[0];
-  if(!h || window.innerWidth <= 980) return;
-  var tabs = h.tabs.filter(tabPermitida);
-  if(tabs.length < 2){ ocultarHubFly(); return; }
-  hubFlyId = h.id;
-  var cur = hubActual();
-  hubFly.innerHTML = '<div class="hf-tit">' + esc(h.l) + '</div>' + tabs.map(function(t){
-    var i = h.tabs.indexOf(t), n = badgeDe(t);
-    return '<button class="hf-item' + (cur.tab === t ? ' activo' : '') + '" data-hf="' + h.id + ':' + i + '">' + svgIco(ICO[t.ico] || ICO[h.ico]) + '<span>' + esc(t.l) + '</span>' +
-      (n ? '<b class="hf-n">' + n + '</b>' : (t.iso ? '<em>' + t.iso + '</em>' : '')) + '</button>';
-  }).join('');
-  var r = btn.getBoundingClientRect();
-  var lado = btn.classList.contains('hub-item');
-  hubFly.classList.toggle('lado', lado);
-  hubFly.style.left = (lado ? r.right + 10 : Math.max(8, Math.min(r.left, window.innerWidth - 256))) + 'px';
-  hubFly.style.top = (lado ? Math.min(r.top - 8, window.innerHeight - 60 - tabs.length * 40) : r.bottom + 6) + 'px';
-  hubFly.classList.add('show');
-}
-function ocultarHubFly(){ hubFly.classList.remove('show'); hubFlyId = ''; }
-document.addEventListener('mouseover', function(e){
-  var b = e.target.closest('#mod-tabs .mt-item, #hub-nav .hub-item');
-  if(b){ clearTimeout(hubFlyT); if(hubFlyId !== b.dataset.hub) hubFlyT = setTimeout(function(){ mostrarHubFly(b); }, 260); return; }
-  if(e.target.closest('.hub-fly')){ clearTimeout(hubFlyT); return; }
-  clearTimeout(hubFlyT);
-  if(hubFlyId) hubFlyT = setTimeout(ocultarHubFly, 220);
-});
 document.addEventListener('click', function(e){
   var b = e.target.closest('#hub-nav .hub-item, #mod-tabs .mt-item');
-  if(b){ ocultarHubFly(); irAHub(b.dataset.hub); cerrarMenuMovil(); return; }
-  var f = e.target.closest('[data-hf]');
-  if(f){
-    var p = f.dataset.hf.split(':'), h = HUBS.filter(function(x){ return x.id === p[0]; })[0];
-    ocultarHubFly(); irATab(h.tabs[Number(p[1])]); cerrarMenuMovil();
-  }
+  if(b){ irAHub(b.dataset.hub); cerrarMenuMovil(); }
 });
 
 /* ---------- cinta (ribbon): grupos con botones de ícono y texto; en Proyectos, la fila de todos los proyectos ---------- */
