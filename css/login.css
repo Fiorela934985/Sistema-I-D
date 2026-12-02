@@ -1,4 +1,4 @@
-/* Sistema I+D — Ingreso: fondo blanco, formulario a un lado y piezas celestes y verdes al otro */
+/* Sistema I+D — Ingreso: fondo blanco, formulario a un lado y bienvenida al otro */
 #login-view,html[data-theme="dark"] #login-view{display:block !important;padding:0 !important;overflow:auto;background:#fff !important;}
 #login-view::before,#login-view::after{display:none !important;}
 #login-view.hidden{display:none !important;}
@@ -37,29 +37,23 @@
 #login-view .lg3 .login-field:focus-within{box-shadow:none;border-color:transparent;background-size:100% 2px,auto;background-color:#fff;}
 #login-view .lg3 .login-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;}
 #login-view .lg3 .login-field{margin-bottom:26px;}
-#login-view .lg3 .login-btn{border-radius:30px;background:linear-gradient(100deg,#0a7fab,#0a7fab 45%,#2a7a3f);background-size:180% 100%;transition:background-position .45s;}
-#login-view .lg3 .login-btn:hover{background:linear-gradient(100deg,#0a7fab,#0a7fab 45%,#2a7a3f) 100% 0/180% 100%;}
-/* un lado: formulario; el otro: piezas celestes y verdes (colores llenos) que giran por turnos */
+#login-view .lg3 .login-btn{border-radius:30px;background:#0a7fab;}
+#login-view .lg3 .login-btn:hover{background:#2f7d32;}
+/* un lado: formulario; el otro: color lleno con un ícono y la bienvenida */
 #login-view .lg3 .login-card{width:min(390px,100%);}
 #login-view .lg3 .lg3-logo{width:250px;margin:0 0 30px;}
 #login-view .lg3 .login-title{margin-bottom:34px;font-size:2.3rem;}
-.lg3-arte{position:relative;overflow:hidden;background:#fff;}
-.lg3-pat{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:0;}
-.lg3-pat i{background:#12a0d7;animation:lg3-gira 16s cubic-bezier(.7,0,.2,1) infinite;}
-.lg3-pat i:nth-child(odd){background:#4caf3e;}
-.lg3-pat i:nth-child(8n+5),.lg3-pat i:nth-child(8n+7){background:#12a0d7;}
-.lg3-pat i:nth-child(8n+6),.lg3-pat i:nth-child(8n+8){background:#4caf3e;}
-.lg3-pat i:nth-child(4n+1){border-radius:100% 0 0 0;}
-.lg3-pat i:nth-child(4n+2){border-radius:0 0 100% 0;animation-delay:-4s;}
-.lg3-pat i:nth-child(4n+3){border-radius:0 100% 0 0;animation-delay:-8s;}
-.lg3-pat i:nth-child(4n+4){border-radius:0 0 0 100%;animation-delay:-12s;}
-.lg3-pat i:nth-child(5n){border-radius:100% 0 100% 0;animation-duration:20s;}
-.lg3-pat i:nth-child(7n){border-radius:0;animation:none;}
-@keyframes lg3-gira{0%,18%{transform:rotate(0);}25%,43%{transform:rotate(90deg);}50%,68%{transform:rotate(180deg);}75%,93%{transform:rotate(270deg);}100%{transform:rotate(360deg);}}
+.lg3-arte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:#0a84b1;color:#fff;}
+.lg3-arte p{margin:0;font-size:3.4rem;font-weight:700;letter-spacing:-.02em;}
+.lg3-ico{display:grid;place-items:center;width:170px;height:170px;border-radius:46px;background:#3f9f35;animation:lg3-flota 4s ease-in-out infinite;}
+.lg3-ico svg{width:92px;height:92px;}
+@keyframes lg3-flota{0%,100%{transform:none;}50%{transform:translateY(-14px);}}
 @media (max-width:900px){
   .lg3{grid-template-columns:minmax(0,1fr);grid-template-rows:150px 1fr;}
-  .lg3-arte{order:-1;}
-  .lg3-pat{grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);}
+  .lg3-arte{order:-1;flex-direction:row;gap:18px;}
+  .lg3-arte p{font-size:1.9rem;}
+  .lg3-ico{width:76px;height:76px;border-radius:22px;}
+  .lg3-ico svg{width:42px;height:42px;}
   .lg3-lado{padding:32px 26px !important;align-items:flex-start;}
 }
 @media (prefers-reduced-motion:reduce){ .lg3 *{animation:none !important;transition:none !important;} }
@@ -76,7 +70,3 @@
 #login-view .lg3 .login-field{background-size:0 2px,auto;}
 #login-view .lg3 .login-btn{box-shadow:none;}
 html:has(#login-view:not(.hidden)),html:has(#loading-view:not(.hidden):not(.not-started)){overflow:hidden !important;}
-/* piezas cuadradas: giran en su sitio sin encimarse */
-.lg3-pat{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:auto;align-content:center;}
-.lg3-pat i{aspect-ratio:1;}
-@media (max-width:900px){ .lg3{grid-template-rows:37.5vw 1fr;} .lg3-pat{grid-template-columns:repeat(8,1fr);align-content:start;} }

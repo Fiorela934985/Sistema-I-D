@@ -301,7 +301,7 @@ function pvPoza(prob){
     var tip = [p.proyecto, 'Elaborada ' + isoToDMY(p.elab), p.afectada.length ? 'Fuera de rango: ' + p.afectada.slice(-3).map(function(f){ return isoToDMY(f).slice(0, 5); }).join(', ') : ''].filter(Boolean).join(' · ');
     return '<div class="pv-pb2' + (p.afectada.length ? ' afec' : '') + '" data-tip="' + esc(tip) + '"><img src="assets/probeta.webp" alt="" loading="lazy"><div><b>' + esc(p.codigo) + '</b><small>' + (p.cubo ? 'Cubo · ' : '') + n + (n === 1 ? ' día' : ' días') + ' en la poza</small>' +
       '<span class="pv-est">' + (p.afectada.length ? 'Afectada' : 'En rango') + '</span>' + (p.prox ? '<span class="ed-t ' + e + '">' + p.edad + ' d · ' + isoToDMY(p.prox).slice(0, 5) + '</span>' : '') + '</div></div>';
-  }).join('') + '</div><p class="pv-cred">Foto recortada: <a href="https://commons.wikimedia.org/wiki/File:Carotte_de_b%C3%A9ton_%22ultra_bas_carbone%22_-_SOLIDEO.jpg" target="_blank" rel="noopener">Lorevdoreb, Wikimedia Commons (CC0)</a></p>';
+  }).join('') + '</div>';
 }
 function renderPozaVivo(){
   var min = Number(Lab.configNum('poza_min')), max = Number(Lab.configNum('poza_max'));
