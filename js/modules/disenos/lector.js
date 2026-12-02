@@ -412,7 +412,7 @@ var LectorMezcla = (function(){
   }
 
   /* ---------- eventos ---------- */
-  function enPantalla(){ return panelActual === 'disenos' && subTabDisenos === 'calcular' && !document.querySelector('.sid-modal.show,#replicas-modal.show,#design-modal.show'); }
+  function enPantalla(){ return el('sub-calcular').offsetParent !== null && !document.querySelector('.sid-modal.show,#replicas-modal.show,#design-modal.show'); }
   el('lm-drop').addEventListener('click', function(){ el('lm-file').click(); });
   el('lm-file').addEventListener('change', function(){ var x = this.files[0]; this.value = ''; if(x) usarImagen(x, true); });
   el('lm-file-ev').addEventListener('change', function(){
@@ -426,8 +426,9 @@ var LectorMezcla = (function(){
   ['dragleave','drop'].forEach(function(ev){ el('lm-drop').addEventListener(ev, function(e){ e.preventDefault(); this.classList.remove('sobre'); }); });
   el('lm-drop').addEventListener('drop', function(e){ var x = e.dataTransfer.files[0]; if(x) usarImagen(x, true); });
   document.addEventListener('paste', function(e){
-    if(!usuarioActual || !enPantalla() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !can('disenos:crear')) return;
+    if(!usuarioActual || !enPantalla() || !can('disenos:crear')) return;
     var cd = e.clipboardData, it = Array.prototype.find.call(cd.items || [], function(i){ return i.type.indexOf('image/') === 0; }), tx = cd.getData('text/plain') || '';
+    if(!it && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && tx.indexOf('\t') === -1) return; // texto normal en un campo
     if(tx.indexOf('\t') > -1 && tx.split(/\r?\n/).length > 2){ e.preventDefault(); pegarExcel(tx, it ? it.getAsFile() : null); }
     else if(it){ e.preventDefault(); usarImagen(it.getAsFile(), true); }
   });

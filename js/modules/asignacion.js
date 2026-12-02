@@ -1,17 +1,18 @@
-/* Sistema I+D — Asignación del diseño: hoja del técnico (solo Material, D y Batch Prueba), las dos salidas después de
+/* Sistema I+D — Asignación del diseño: hoja del técnico (solo Material, D, Peso SSS y Batch Prueba), las dos salidas después de
    elegir réplicas y días (asignación / etiquetas) y el proyecto fijado en el menú. Va después de proyecto-espacios.js */
 'use strict';
 
 /* ---------- hoja del técnico ---------- */
+function hojaSssTexto(v){ return n(v) > 0 ? n(v).toFixed(2) : '—'; }
 function hojaBatchTexto(v){ return n(v) > 0 ? n(v).toFixed(3) : '—'; }
 function hojaTecnicoHtml(d){
   var mix = (d.mix || []).filter(function(m){ return m.nombre; }), total = mix.reduce(function(s, m){ return s + n(m.batch); }, 0), reps = (d.replicaObjs || []).length || Number(d.replicas) || 0;
   var dato = function(l, v){ return v ? '<span><small>' + l + '</small><b>' + esc(v) + '</b></span>' : ''; };
   return '<div class="hj-cab"><b>' + esc(diseñoTitulo(d)) + '</b><small>' + esc(d.codigo) + ' · ' + esc(proyectoNombre(d.proyectoId) || '') + '</small></div>' +
     '<div class="hj-datos">' + dato('Asignado a', nombreDe(d.asignadoA)) + dato(d.tipoRotura === 'Cubos' ? 'Cubos' : 'Probetas', reps ? reps + (reps === 1 ? ' réplica' : ' réplicas') : '') + dato('Días', (d.diasRotura || []).join(', ')) + dato('Batch', d.batchLitros ? d.batchLitros + ' L' : '') + '</div>' +
-    '<table class="data-table hj-tabla"><thead><tr><th>Material</th><th>D</th><th class="num">Batch Prueba (kg)</th></tr></thead><tbody>' +
-    (mix.map(function(m){ return '<tr><td>' + esc(m.nombre) + '</td><td>' + esc(dosisTexto(m.dosis) || '—') + '</td><td class="num"><b>' + hojaBatchTexto(m.batch) + '</b></td></tr>'; }).join('') || '<tr><td colspan="3">Sin materiales</td></tr>') +
-    '</tbody><tfoot><tr><td>Total</td><td></td><td class="num"><b>' + hojaBatchTexto(total) + '</b></td></tr></tfoot></table>';
+    '<table class="data-table hj-tabla"><thead><tr><th>Material</th><th>D</th><th class="num">Peso SSS (kg/m³)</th><th class="num">Batch Prueba (kg)</th></tr></thead><tbody>' +
+    (mix.map(function(m){ return '<tr><td>' + esc(m.nombre) + '</td><td>' + esc(dosisTexto(m.dosis) || '—') + '</td><td class="num"><b>' + hojaSssTexto(m.pesoSSS) + '</b></td><td class="num"><b>' + hojaBatchTexto(m.batch) + '</b></td></tr>'; }).join('') || '<tr><td colspan="4">Sin materiales</td></tr>') +
+    '</tbody><tfoot><tr><td>Total</td><td></td><td class="num"><b>' + hojaSssTexto(mix.reduce(function(s, m){ return s + n(m.pesoSSS); }, 0)) + '</b></td><td class="num"><b>' + hojaBatchTexto(total) + '</b></td></tr></tfoot></table>';
 }
 function imprimirHoja(d){
   var f = document.createElement('iframe');
@@ -65,7 +66,7 @@ openDesignModal = function(d){ if(usuarioActual && usuarioActual.rol === 'tecnic
 var _matResumen = materialesResumen;
 materialesResumen = function(d){
   if(!usuarioActual || usuarioActual.rol !== 'tecnico') return _matResumen(d);
-  return (d.mix || []).filter(function(m){ return n(m.batch) > 0; }).map(function(m){ return esc(m.nombre) + ' <b>' + hojaBatchTexto(m.batch) + '</b>'; }).join(' · ') || '—';
+  return (d.mix || []).filter(function(m){ return n(m.batch) > 0 || n(m.pesoSSS) > 0; }).map(function(m){ return esc(m.nombre) + ' <b>' + hojaSssTexto(m.pesoSSS) + ' / ' + hojaBatchTexto(m.batch) + '</b>'; }).join(' · ') || '—';
 };
 document.addEventListener('click', function(e){
   var h = e.target.closest('[data-ver-hoja]');
@@ -156,3 +157,39 @@ document.getElementById('proy-expediente').addEventListener('click', function(e)
     if(foco) document.getElementById('tb-search-input').focus();
   };
 })();
+
+/* ---------- diseños del proyecto en tarjetas: estado fresco por réplica, resistencias y el paso que sigue ---------- */
+function pasoTarjeta(d){
+  var et = etapasDelChecklist(fichaDeDiseno(d)), reps = d.replicaObjs || [], out = [];
+  var b = function(acc, txt, perm, extra){ return '<button type="button" class="btn-add' + (out.length ? ' ghost' : '') + '" data-flujo-acc="' + acc + '" data-perm="' + perm + '"' + (extra || '') + '>' + txt + '</button>'; };
+  if(!reps.length && d.flujo){ out.push(b('replicas', 'Definir réplicas', 'disenos:crear')); return out.join(''); }
+  if(et.elaboracion !== false && reps.some(function(r){ return !r.codigo; }) && d.flujo) out.push(b('elaborar', 'Registrar elaboración', 'roturas:registrar'));
+  if(et.fresco && !frescoCompleto(d) && (!d.flujo || reps.some(function(r){ return r.codigo; }))) out.push(b('fresco', 'Registrar estado fresco', 'resultados:registrar'));
+  var c = et.endurecido ? proximaCargaPendiente(d) : null;
+  if(c && cargaActiva(c) && out.length < 2) out.push(b('rotura', 'Registrar rotura ' + c.dia + ' d', 'roturas:registrar', ' data-id="' + esc(c.id) + '"'));
+  return out.join('');
+}
+function tarjetaDisenoHtml(d){
+  var res = (d.resultados && d.resultados.replicas) || [], reps = d.replicaObjs && d.replicaObjs.length ? d.replicaObjs : Array.apply(null, Array(Math.max(res.length, Number(d.replicas) || 1))).map(function(x, i){ return {n:i + 1, codigo:''}; });
+  var v = function(x){ return x === undefined || x === null || x === '' ? '<i>—</i>' : esc(x); };
+  var edades = resistenciaPorEdad(d), ek = Object.keys(edades).map(Number).sort(function(a, b){ return a - b; });
+  var acc = function(a, ico, tip, perm){ return '<button type="button" class="btn-icon" data-exp-act="' + a + '" data-codigo="' + esc(d.codigo) + '"' + (perm ? ' data-perm="' + perm + '"' : '') + ' title="' + tip + '" aria-label="' + tip + '">' + ico + '</button>'; };
+  return '<article class="dz" data-codigo="' + esc(d.codigo) + '"><header><div><b>' + semaforoDotHtml(semaforoChecklist(d)) + ' ' + esc(diseñoTitulo(d)) + '</b><small>' + esc([d.codigo, d.iteracionId, nombreDe(d.asignadoA)].filter(Boolean).join(' · ')) + '</small></div>' + estadoDisenoHtml(d) + '</header>' +
+    '<table><thead><tr><th></th><th>Slump</th><th>T° conc.</th><th>P.U.</th><th>Aire %</th></tr></thead><tbody>' + reps.map(function(r, i){
+      var x = res[i] || {}, s = (x.slump || [])[0] || {};
+      return '<tr><td><b>R' + (r.n || i + 1) + '</b>' + (r.codigo ? ' ' + esc(r.codigo) : '') + '</td><td>' + v(s.slump) + '</td><td>' + v(s.tempc) + '</td><td>' + v(x.pesoUnitario) + '</td><td>' + v(x.aire) + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    (ek.length ? '<div class="dz-ed">' + ek.map(function(e){ return '<span><small>' + e + ' d</small><b>' + fmt(edades[e], 0) + '</b></span>'; }).join('') + '<em>kg/cm²</em></div>' : '') +
+    '<footer><div class="dz-p">' + pasoTarjeta(d) + '</div><div class="dz-a">' + acc('flujo', FLUJO_ICON, 'Pasos del diseño') + acc('view', EYE_ICON, 'Ver diseño') + acc('informe', CHART_ICON, 'Informe') + acc('etiquetas', TAG_ICON, 'Etiquetas') + '</div></footer></article>';
+}
+tablaDisenosHtml = function(lista, vacio){
+  if(!lista.length) return '<div class="empty-note">' + vacio + '</div>';
+  return '<div class="dz-g">' + lista.slice().sort(function(a, b){ return ordenIteracion(b.iteracionId) - ordenIteracion(a.iteracionId) || (b.ts || 0) - (a.ts || 0); }).map(tarjetaDisenoHtml).join('') + '</div>';
+};
+/* En la ventana de estado fresco el técnico ve su hoja, no la tabla completa */
+var _resFresco = openResultsModal;
+openResultsModal = function(d, i){
+  _resFresco(d, i);
+  var rec = document.querySelector('#results-modal-body .results-design-recap');
+  if(rec && usuarioActual && usuarioActual.rol === 'tecnico') rec.innerHTML = hojaTecnicoHtml(d);
+};

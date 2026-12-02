@@ -489,3 +489,26 @@ body.en-proyecto .exp-nombre{display:inline-block !important;margin:0 0 0 12px;f
 body.en-proyecto #proy-expediente .exp-sub{margin-top:12px;}
 body.en-proyecto #proy-expediente .exp-header{align-items:flex-start;}
 .pv-volver{margin-right:14px !important;}
+
+/* ---------- tarjetas de diseno ---------- */
+.dz-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
+.dz{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid #dcebf2;border-radius:18px;background:var(--s-superficie);}
+html[data-theme="dark"] .dz{border-color:var(--s-borde);}
+.dz header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.dz header b{display:block;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere;}
+.dz header small{display:block;margin-top:3px;font-size:.74rem;color:var(--s-texto-2);}
+.dz table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.dz th{padding:4px 5px;text-align:center;font-size:.68rem;font-weight:700;color:var(--s-texto-2);background:none;border:0;}
+.dz td{padding:6px 5px;text-align:center;border-top:1px solid #e6f0f5;}
+.dz td:first-child,.dz th:first-child{text-align:left;white-space:nowrap;font-size:.74rem;}
+.dz td i{color:#a9b8c0;font-style:normal;}
+.dz-ed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.dz-ed span{padding:4px 10px;border-radius:10px;background:#eaf6e7;text-align:center;}
+html[data-theme="dark"] .dz-ed span{background:var(--s-tenue);}
+.dz-ed small{display:block;font-size:.64rem;color:var(--s-texto-2);}
+.dz-ed em{font-style:normal;font-size:.68rem;color:var(--s-texto-2);}
+.dz footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;}
+.dz-p{display:flex;flex-wrap:wrap;gap:6px;}
+.dz-p .btn-add{height:32px;padding:0 12px;font-size:.77rem;}
+.dz-a{display:flex;gap:4px;margin-left:auto;}
+@media (max-width:420px){ .dz-g{grid-template-columns:minmax(0,1fr);} }

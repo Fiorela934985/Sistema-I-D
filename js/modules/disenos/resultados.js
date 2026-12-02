@@ -184,7 +184,8 @@ document.getElementById('results-save').addEventListener('click', function(){
   // Regla 4: el técnico solo registra lo asignado y para lo que está autorizado
   if(!exigirEnsayos(ensayosDeEtapaEnProyecto(currentResultsDesign, 'fresco'), currentResultsDesign)) return;
   var numReplicas = (currentResultsDesign.replicaObjs && currentResultsDesign.replicaObjs.length) || currentResultsDesign.replicas || 1;
-  currentResultsDesign.resultados = { replicas: collectResultsFromModal(numReplicas) };
+  var previas = (currentResultsDesign.resultados && currentResultsDesign.resultados.replicas) || [];
+  currentResultsDesign.resultados = { replicas: collectResultsFromModal(numReplicas).map(function(x, k){ return Object.assign({}, previas[k] || {}, x); }) };
   currentResultsDesign.editedAt = Date.now();
   currentResultsDesign.frescoContexto = {analista_id:usuarioActual.id, analista:usuarioActual.nombre || usuarioActual.usuario, registrado_en:new Date().toISOString()};
   // Regla 9: el estado (Abierto/Cerrado) se calcula solo con el checklist del proyecto; no se marca a mano

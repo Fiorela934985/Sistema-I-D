@@ -21,7 +21,7 @@ function buscarGlobal(texto){
       var pend = roturaCargas.filter(function(x){ return x.codigo === c.codigo && x.replicaNombre === c.replicaNombre && x.estado === 'pendiente'; })
         .sort(function(a,b){ return a.fechaEnsayo.localeCompare(b.fechaEnsayo); })[0];
       out.push({grupo:'Roturas', titulo:c.codigo + ' · ' + c.replicaNombre, sub: pend ? 'Próxima: día ' + pend.dia + ' · ' + isoToDMY(pend.fechaEnsayo) : 'Todas registradas',
-        accion:function(){ if(pend && can('roturas:registrar')){ showPanel('roturas'); openRoturaCargaModal(pend.id); } else { showPanel('roturas'); showRoturasSub('formato'); var s = document.getElementById('ro-formato-search'); s.value = c.codigo; renderRoturasFormato(); } }});
+        accion:function(){ if(pend && can('roturas:registrar')) openRoturaCargaModal(pend.id); else if(!irAProyecto(c.proyecto, 'roturas')){ showPanel('roturas'); showRoturasSub('formato'); } }});
     });
   }
   if(can('ver:disenos')){

@@ -175,8 +175,8 @@ document.getElementById('proy-expediente').addEventListener('click', function(e)
   if(g){ guardarRegistroEnsayo(g.closest('[data-esp-ens]')); return; }
   var an = t.closest('[data-en-anular]');
   if(an){ anularRegistroEnsayo(an.dataset.enAnular); return; }
-  var el = t.closest('.esp-elab [data-flujo-acc]');
-  if(el){ flujoDisenoCodigo = el.closest('.esp-elab').dataset.codigo; clickFlujo(e); }
+  var el = t.closest('.esp-elab [data-flujo-acc],.dz [data-flujo-acc]');
+  if(el){ flujoDisenoCodigo = el.closest('.esp-elab,.dz').dataset.codigo; clickFlujo(e); }
 });
 document.getElementById('proy-expediente').addEventListener('keydown', function(e){
   if(e.key === 'Enter' && e.target.closest('.esp-nuevo')){ e.preventDefault(); guardarRegistroEnsayo(e.target.closest('[data-esp-ens]')); }
