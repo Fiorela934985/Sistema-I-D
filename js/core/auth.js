@@ -197,7 +197,7 @@ function cerrarSesion(){
 /* Se registra solo dentro del proyecto: en Formatos los permisos de escritura quedan apagados (solo ver) */
 var PERMISOS_DE_REGISTRO = ['disenos:crear','disenos:eliminar','resultados:registrar','roturas:registrar','roturas:eliminar','rr:editar'];
 function fmtProy(){ return typeof panelActual !== 'undefined' && panelActual === 'proyectos' && typeof expedienteProyecto !== 'undefined' && expedienteProyecto || ''; }
-function soloVer(){ return typeof panelActual !== 'undefined' && ['disenos','thermocrete','roturas','reporte-rr'].indexOf(panelActual) > -1; }
+function soloVer(){ return typeof panelActual !== 'undefined' && ['disenos','roturas','reporte-rr'].indexOf(panelActual) > -1; }
 function can(permiso){
   if(!usuarioActual) return false;
   if(PERMISOS_DE_REGISTRO.indexOf(permiso) > -1 && soloVer()) return false;

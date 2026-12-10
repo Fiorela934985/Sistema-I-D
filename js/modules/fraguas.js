@@ -236,6 +236,15 @@ thead th{background:#0a7fab}
 .vin select{margin-left:6px;color:var(--ink)}
 .n-arch{font-weight:normal}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--celeste);outline-offset:2px}
+.asg-l{padding:6px 20px}
+.asg-r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 120px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.asg-r:last-child{border-bottom:0}
+.asg-n b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asg-n small{display:block;color:var(--mut);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asg-r select.s{max-width:none;width:100%}
+.asg-cab{font-size:11.5px;color:var(--mut);padding-bottom:0;border-bottom:0}
+.asg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px;border-top:1px solid var(--line)}
+@media(max-width:700px){.asg-r{grid-template-columns:1fr 1fr}.asg-n{grid-column:1/-1}.asg-cab{display:none}}
 @media(max-width:640px){.fg{padding:12px}.det{padding:8px}.vin select{max-width:200px}}
 </style><div class="fg"><input type="file" id="file" accept=".txt,.pdf,.csv,.xlsx,.xls,text/plain,application/pdf" multiple hidden>
 <div class="veil" id="veil">Suelta los archivos aquí</div>
@@ -308,7 +317,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div id="arch"></div>
   </div>
 </main>
-<div class="det" id="det"><div class="det-in" id="det-in"></div></div></div>`;
+<div class="det" id="det"><div class="det-in" id="det-in"></div></div>
+<div class="det" id="asg"><div class="det-in" id="asg-in" style="width:min(860px,100%)"></div></div></div>`;
 const PALETTE=['#0099cc','#4caf3e','#1c3f94','#e08a00','#c62828','#7b3fa0','#00897b','#8d6e63','#d81b60','#455a64','#9e9d24','#5d4037'];
 const AGE=12,T0=-10,EA_R=40000/8.314;
 const S={curves:[],mode:'T',xRef:'mix',marks:true,smooth:true,trim:true,showRef:false,xMax:null,zoom:null,frI:21,frF:42,ana:'res',rank:'fi',hl:null,view:'cmp',folder:null,q:'',det:null,mark:null};
@@ -465,22 +475,96 @@ function nuevo(c){
   resumen(c,e);ensayosThermo.push(e);
   if(v){tcPasarAFresco(e);e.enFresco=true;}
   registrarHistorial('Importó','Thermocrete',e.id+' · '+c.label+' · '+c.t.length+' lecturas',{proyecto:e.proyecto,ref:e.id});
+  return e;
 }
-function vincular(c,cod,rep){
-  if(!exigir('resultados:registrar'))return renderDet();
-  const e=tcPorId(c.id);if(!e)return;
+/* Une el ensayo a un diseño y réplica (o lo suelta) y pasa la fragua a Estado fresco */
+function enlazar(c,e,cod,rep){
   const va=e.diseno?disenoPorCodigo(e.diseno):null,ra=va&&va.resultados&&(va.resultados.replicas||[])[e.rep];
   if(ra&&ra.thermoRef===e.id){ra.thermoIni='';ra.thermoFin='';delete ra.thermoRef;va.editedAt=Date.now();window.save('sid10_disenos',disenos);}
   const antes=e.diseno?e.diseno+' R'+(e.rep+1):'Sin diseño';
   aplicarVinculo(c,e,cod?disenoPorCodigo(cod):null,rep);e.enFresco=!!e.diseno;
   if(e.diseno)tcPasarAFresco(e);
-  saveThermo();registrarHistorial('Vinculó','Thermocrete',e.id+' · '+(e.diseno?e.diseno+' R'+(e.rep+1):'Sin diseño'),{ref:e.id,antes:{diseno:antes},despues:{diseno:e.diseno?e.diseno+' R'+(e.rep+1):'Sin diseño'}});
+  registrarHistorial('Vinculó','Thermocrete',e.id+' · '+(e.diseno?e.diseno+' R'+(e.rep+1):'Sin diseño'),{proyecto:e.proyecto,ref:e.id,antes:{diseno:antes},despues:{diseno:e.diseno?e.diseno+' R'+(e.rep+1):'Sin diseño'}});
+}
+/* Cambia el proyecto del ensayo; si el diseño vinculado es de otro proyecto, se suelta */
+function asignarProyecto(c,e,proj){
+  proj=proj||'Sin proyecto';if((e.proyecto||'Sin proyecto')===proj)return;
+  const antes=e.proyecto||'Sin proyecto';
+  if(e.diseno){const d=disenoPorCodigo(e.diseno);if(!d||proyectoNombre(d.proyectoId)!==proj)enlazar(c,e,'',0);}
+  e.proyecto=c.proj=proj;
+  registrarHistorial('Asignó','Thermocrete',e.id+' · '+proj,{proyecto:proj,ref:e.id,antes:{proyecto:antes},despues:{proyecto:proj}});
+}
+const sinProy=p=>!p||p==='Sin proyecto';
+function proyectosLista(actual){
+  const L=(typeof PROYECTO_CATALOGO!=='undefined'?PROYECTO_CATALOGO:[]).slice();
+  tcDisenosElegibles().forEach(d=>{const n=proyectoNombre(d.proyectoId);if(n&&!L.includes(n))L.push(n);});
+  if(!sinProy(actual)&&!L.includes(actual))L.push(actual);
+  return L.sort((a,b)=>a.localeCompare(b,'es'));
+}
+const disenosDe=proj=>tcDisenosElegibles().filter(d=>sinProy(proj)||proyectoNombre(d.proyectoId)===proj);
+const opProy=(sel,no)=>`<option value="">Sin proyecto</option>${proyectosLista(sel).map(p=>`<option value="${esc(p)}"${p===sel?' selected':''}>${esc(p)}</option>`).join('')}`;
+function vincular(c,cod,rep){
+  if(!exigir('resultados:registrar'))return renderDet();
+  const e=tcPorId(c.id);if(!e)return;
+  enlazar(c,e,cod,rep);saveThermo();
   renderAll();renderDet();toast(e.diseno?'Fragua copiada a Estado fresco':'Ensayo sin diseño');
 }
+function cambiarProyecto(c,proj){
+  if(!exigir('resultados:registrar'))return renderDet();
+  const e=tcPorId(c.id);if(!e)return;
+  asignarProyecto(c,e,proj);saveThermo();
+  renderAll();renderDet();toast('Ensayo asignado a '+(proj||'Sin proyecto'));
+}
+
+/* ============ Asignar los ensayos recién cargados ============ */
+const A={ids:[],sel:{}};
+function abrirAsignar(ids){
+  A.ids=ids.slice();A.sel={};
+  ids.forEach(id=>{const c=byId(id);if(c)A.sel[id]={proj:sinProy(c.proj)?'':c.proj,dis:c.diseno||'',rep:c.rep||0};});
+  if(!Object.keys(A.sel).length)return;
+  renderAsg();$('asg').classList.add('show');document.body.style.overflow='hidden';
+}
+function cerrarAsignar(){$('asg').classList.remove('show');A.ids=[];if(!S.det)document.body.style.overflow='';}
+function renderAsg(){
+  const filas=A.ids.map(byId).filter(Boolean);
+  $('asg-in').innerHTML=`<div class="det-h"><div class="t"><h3>Asignar ${filas.length===1?'ensayo':filas.length+' ensayos'}</h3><p>Proyecto, diseño y réplica. La fragua pasa sola a Estado fresco.</p></div><button class="ib x" data-asg-x title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="asg-l"><div class="asg-r asg-cab"><span>Archivo</span><span>Proyecto</span><span>Diseño</span><span>Réplica</span></div>${filas.map(c=>{
+    const s=A.sel[c.id],d=s.dis?disenoPorCodigo(s.dis):null,ds=disenosDe(s.proj);if(d&&!ds.includes(d))ds.unshift(d);
+    return `<div class="asg-r" data-id="${esc(c.id)}"><div class="asg-n"><b>${esc(c.label)}</b><small>${esc(c.id+' · '+(c.file||''))}</small></div>
+      <select class="s" data-f="proj">${opProy(s.proj)}</select>
+      <select class="s" data-f="dis"><option value="">${ds.length?'Sin diseño':'No hay diseños'}</option>${ds.map(x=>`<option value="${esc(x.codigo)}"${x.codigo===s.dis?' selected':''}>${esc(x.codigo+' · '+diseñoTitulo(x))}</option>`).join('')}</select>
+      <select class="s" data-f="rep"${d?'':' disabled'}>${d?tcReplicas(d).map(r=>`<option value="${r.i}"${r.i===s.rep?' selected':''}>R${r.n}${r.codigo?' · '+esc(r.codigo):''}</option>`).join(''):'<option>—</option>'}</select></div>`;}).join('')}</div>
+  <div class="asg-f"><button class="b" data-asg-x>Asignar después</button><button class="b cel" data-asg-ok>Guardar</button></div>`;
+}
+function guardarAsignar(){
+  if(!exigir('resultados:registrar'))return;
+  let n=0;
+  A.ids.forEach(id=>{
+    const c=byId(id),e=tcPorId(id),s=A.sel[id];if(!c||!e||!s)return;
+    const p0=e.proyecto,d0=e.diseno,r0=e.rep;
+    asignarProyecto(c,e,s.proj);
+    if(s.dis!==(e.diseno||'')||(s.dis&&s.rep!==e.rep))enlazar(c,e,s.dis,s.rep);
+    if(p0!==e.proyecto||d0!==e.diseno||r0!==e.rep)n++;
+  });
+  saveThermo();cerrarAsignar();renderAll();
+  toast(n?n+' ensayo(s) asignado(s)':'Sin cambios');
+}
+$('asg').addEventListener('change',e=>{
+  const row=e.target.closest('.asg-r[data-id]'),f=e.target.dataset.f;if(!row||!f)return;
+  const s=A.sel[row.dataset.id],v=e.target.value;
+  if(f==='proj'){s.proj=v;const d=s.dis?disenoPorCodigo(s.dis):null;if(d&&!sinProy(v)&&proyectoNombre(d.proyectoId)!==v){s.dis='';s.rep=0;}}
+  else if(f==='dis'){s.dis=v;s.rep=0;const d=v?disenoPorCodigo(v):null;if(d&&proyectoNombre(d.proyectoId))s.proj=proyectoNombre(d.proyectoId);}
+  else s.rep=+v;
+  renderAsg();
+});
+$('asg').addEventListener('click',e=>{
+  if(e.target.id==='asg'||e.target.closest('[data-asg-x]')){cerrarAsignar();return;}
+  if(e.target.closest('[data-asg-ok]'))guardarAsignar();
+});
 function vinculoHtml(c){
-  const d=c.diseno?disenoPorCodigo(c.diseno):null,lista=tcDisenosElegibles(),no=can('resultados:registrar')?'':' disabled';
+  const d=c.diseno?disenoPorCodigo(c.diseno):null,lista=disenosDe(c.proj),no=can('resultados:registrar')?'':' disabled';
   if(d&&!lista.includes(d))lista.unshift(d);
-  return `<div class="vin"><label>Diseño <select class="s" id="vd"${no}><option value="">Sin diseño</option>${lista.map(x=>`<option value="${esc(x.codigo)}"${x.codigo===c.diseno?' selected':''}>${esc(x.codigo+' · '+diseñoTitulo(x))}</option>`).join('')}</select></label>`+
+  return `<div class="vin"><label>Proyecto <select class="s" id="vp"${no}>${opProy(sinProy(c.proj)?'':c.proj)}</select></label><label>Diseño <select class="s" id="vd"${no}><option value="">Sin diseño</option>${lista.map(x=>`<option value="${esc(x.codigo)}"${x.codigo===c.diseno?' selected':''}>${esc(x.codigo+' · '+diseñoTitulo(x))}</option>`).join('')}</select></label>`+
     (d?`<label>Réplica <select class="s" id="vr"${no}>${tcReplicas(d).map(r=>`<option value="${r.i}"${r.i===c.rep?' selected':''}>R${r.n}${r.codigo?' · '+esc(r.codigo):''}</option>`).join('')}</select></label><span class="st ok">En Estado fresco</span>`:'')+'</div>';
 }
 function anular(c){
@@ -502,7 +586,7 @@ function cargar(){
 async function addFiles(files){
   if(!exigir('resultados:registrar'))return;
   const otro=files.find(f=>/\.(csv|xlsx?)$/i.test(f.name));if(otro){otroFormato(otro);files=files.filter(f=>!/\.(csv|xlsx?)$/i.test(f.name));if(!files.length)return;}
-  let ok=0,dup=0,bad=0;if(files.some(f=>/\.pdf$/i.test(f.name)))toast('Leyendo reporte PDF…');
+  let ok=0,dup=0,bad=0;const nuevos=[];if(files.some(f=>/\.pdf$/i.test(f.name)))toast('Leyendo reporte PDF…');
   for(const f of files){
     const isPdf=/\.pdf$/i.test(f.name)||f.type==='application/pdf';
     if(!isPdf&&!/\.txt$/i.test(f.name)&&f.type!=='text/plain'){bad++;continue;}
@@ -513,12 +597,13 @@ async function addFiles(files){
       const ex=S.curves.find(x=>x.meta['Mix ID']===c.meta['Mix ID']&&x.meta['Test Cell']===c.meta['Test Cell']&&x.meta['Start Time']===c.meta['Start Time']&&x.meta['Start Date']===c.meta['Start Date']);
       if(ex){ex.cmp=true;dup++;continue;}
       if(tcActivos().some(x=>x.meta&&x.meta['Mix ID']===c.meta['Mix ID']&&x.meta['Test Cell']===c.meta['Test Cell']&&x.meta['Start Time']===c.meta['Start Time']&&x.meta['Start Date']===c.meta['Start Date'])){dup++;continue;}
-      c.cmp=true;delete c.visible;nuevo(c);S.curves.push(c);ok++;}
+      c.cmp=true;delete c.visible;const e=nuevo(c);S.curves.push(c);ok++;if(!e.diseno)nuevos.push(c.id);}
   }
   saveThermo();guardarCmp();sortCurves();
   setView('cmp');renderAll();
   const m=[ok?ok+' ensayo(s) cargado(s) y guardado(s) en el Archivador':'',dup?dup+' ya estaba(n) en el Archivador':'',bad?bad+' sin formato válido':''].filter(Boolean).join(' · ');if(m)toast(m);
   if(ok||dup)startPlay(0);
+  if(nuevos.length)abrirAsignar(nuevos);
 }
 const vis=()=>S.curves.filter(c=>c.cmp);
 const mid=c=>c.meta['Mix ID']||'';
@@ -1010,7 +1095,7 @@ function drawDet(c,m){
     toast((was==='fi'?'Inicio':'Fin')+' de fragua marcado a las '+fmtH(h));
   };
 }
-$('det').addEventListener('change',e=>{const c=byId(S.det);if(!c)return;if(e.target.id==='vd')vincular(c,e.target.value,0);if(e.target.id==='vr')vincular(c,c.diseno,+e.target.value);});
+$('det').addEventListener('change',e=>{const c=byId(S.det);if(!c)return;if(e.target.id==='vp')cambiarProyecto(c,e.target.value);if(e.target.id==='vd')vincular(c,e.target.value,0);if(e.target.id==='vr')vincular(c,c.diseno,+e.target.value);});
 $('det').addEventListener('click',e=>{
   if(e.target.id==='det'){closeDet();return;}
   const mk=e.target.closest('[data-mk]');if(mk){S.mark=S.mark===mk.dataset.mk?null:mk.dataset.mk;hov2=null;renderDet();return;}
