@@ -57,12 +57,25 @@ select.s{border:1px solid var(--line);border-radius:6px;padding:7px 28px 7px 10p
 @media(max-width:700px){.stage{border-right:0;border-bottom:1px solid var(--line)}}
 .help{font-size:12.5px;color:var(--ink-2);margin:0 0 6px;min-height:16px}
 .chart-wrap{position:relative;height:clamp(420px,60vh,660px)}
-.chart-wrap canvas{cursor:crosshair}
+.chart-wrap canvas{cursor:default}
+.chart-wrap.movible canvas{cursor:grab}
+.chart-wrap.moviendo canvas{cursor:grabbing}
+.stage,.chart-wrap,.ctl,.nav2,.det-c{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.chart-wrap canvas,.det-c canvas{touch-action:pan-y}
+.nav2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px}
+.tabs.sm button{padding:5px 11px;font-size:12px}
+.tabs button:disabled{opacity:.35;cursor:default}
+.pan-w{flex:1;min-width:200px;display:flex;align-items:center;gap:6px}
+.pan-w.off{opacity:.4;pointer-events:none}
+.pan{flex:1;min-width:120px;accent-color:var(--celeste)}
+.pan-b{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:18px;line-height:1;color:var(--ink-2);display:grid;place-items:center;flex:none}
+.pan-b:hover{border-color:var(--celeste);color:var(--celeste-d)}
+.pan-t{font-size:12px;color:var(--ink-2);min-width:104px;text-align:right;white-space:nowrap}
 .ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px;margin-top:6px;border-top:1px solid var(--line-2)}
 .pb{width:34px;height:34px;border-radius:50%;border:0;background:var(--verde);color:#fff;display:grid;place-items:center;flex:none}
 .pb:hover{background:var(--verde-d)}
 .pb svg{width:13px;height:13px}
-.clock{font-size:15px;font-weight:bold;min-width:48px}
+.clock{font-size:15px;font-weight:bold;min-width:58px}
 .range{flex:1;min-width:140px;accent-color:var(--verde)}
 .sp{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
 .sp button{border:0;background:#fff;font-size:12px;color:var(--ink-2);padding:4px 8px}
@@ -169,7 +182,7 @@ td.ck input,th.ck input{accent-color:var(--verde);width:15px;height:15px}
 .det-c{position:relative;height:420px;margin:8px 20px 0}
 .det-c canvas{cursor:default}
 .det-c.marking canvas{cursor:crosshair}
-.hint{position:absolute;right:10px;bottom:34px;background:var(--celeste-l);color:var(--celeste-d);font-size:12px;font-weight:bold;padding:5px 10px;border-radius:6px;pointer-events:none}
+.hint{position:absolute;right:14px;top:8px;background:var(--celeste-l);color:var(--celeste-d);font-size:12px;font-weight:bold;padding:5px 10px;border-radius:6px;pointer-events:none}
 .det-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:14px 20px 22px}
 @media(max-width:900px){.det-b{grid-template-columns:1fr}}
 .det-b h4{margin:10px 0 6px;font-size:12px;color:var(--verde-d);text-transform:uppercase;letter-spacing:.4px}
@@ -274,6 +287,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
           <div class="stage">
             <p class="help" id="help"></p>
             <div class="chart-wrap" id="cwrap"><canvas id="chart"></canvas></div>
+            <div class="nav2">
+              <span class="lbl">Ver</span>
+              <div class="tabs sm" id="t-win"><button data-v="" class="on">Todo</button><button data-v="12">12 h</button><button data-v="6">6 h</button><button data-v="3">3 h</button></div>
+              <div class="pan-w" id="pan-w"><button class="pan-b" data-pan="-1" aria-label="Mover a la izquierda">&#8249;</button><input type="range" class="pan" id="pan" min="0" max="1000" value="0" aria-label="Desplazar el gráfico"><button class="pan-b" data-pan="1" aria-label="Mover a la derecha">&#8250;</button><span class="pan-t" id="pan-t"></span></div>
+            </div>
             <div class="ctl">
               <button class="pb" id="btn-play" title="Reproducir"></button>
               <span class="clock" id="clock">00:00</span>
@@ -797,7 +815,9 @@ function renderKpis(rows){
 function fullX(){if(S.xMax)return S.xMax;let mx=0;vis().forEach(c=>{const p=P.get(c.id);if(p.xs.length)mx=Math.max(mx,p.xs[p.xs.length-1]);});return Math.max(2,Math.ceil(mx/2)*2);}
 function drawFraguas(ctx,a,x){
   const L=vis();if(!L.length)return;const cl=v=>Math.max(a.left,Math.min(a.right,v));
-  const showAll=L.length<=4;let row=0;
+  const showAll=L.length<=4;
+  /* Etiquetas FI/FF sin taparse: cada una va en la primera fila donde no choca con otra */
+  const tags=[],filas=[];const lugar=(x0,x1)=>{let r=0;while(filas[r]&&filas[r].some(([a0,a1])=>x0<a1+4&&x1>a0-4))r++;(filas[r]=filas[r]||[]).push([x0,x1]);return r;};
   L.forEach(c=>{
     const m=P.get(c.id).m;const xa=toX(c,m.fi),xb=toX(c,m.ff);if(xa==null)return;
     if(play.t!=null&&play.t<xa)return;
@@ -812,14 +832,16 @@ function drawFraguas(ctx,a,x){
     if(fDone&&pf>=a.left&&pf<=a.right){ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(pf,a.top);ctx.lineTo(pf,a.bottom);ctx.stroke();ctx.setLineDash([]);}
     const lab=showAll?(!S.hl||S.hl===c.id):S.hl===c.id;
     if(lab&&!dim){
-      const y0=a.top+6+row*19;ctx.font='bold 11px Arial';ctx.textBaseline='middle';
-      const tag=(txt,px,right)=>{const w=ctx.measureText(txt).width+10;let lx=right?px+3:px-3-w;lx=Math.max(a.left+2,Math.min(lx,a.right-w-2));ctx.fillStyle=c.color;ctx.fillRect(lx,y0,w,16);ctx.fillStyle='#fff';ctx.fillText(txt,lx+5,y0+8.5);};
-      if(pa>=a.left&&pa<=a.right)tag('FI '+fmtH(m.fi),pa,false);
-      if(fDone&&pf>=a.left&&pf<=a.right)tag('FF '+fmtH(m.ff)+' · '+fmtDur(m.intv),pf,true);
-      row++;
+      if(pa>=a.left&&pa<=a.right)tags.push({txt:'FI '+fmtH(m.fi),px:pa,right:false,col:c.color});
+      if(fDone&&pf>=a.left&&pf<=a.right)tags.push({txt:'FF '+fmtH(m.ff)+' · '+fmtDur(m.intv),px:pf,right:true,col:c.color});
     }
     ctx.restore();
   });
+  /* Las etiquetas van al final, encima de todas las líneas, para que ninguna línea tape las horas */
+  ctx.save();ctx.font='bold 11px Arial';ctx.textBaseline='middle';
+  tags.forEach(t=>{const w=ctx.measureText(t.txt).width+10;let lx=t.right?t.px+3:t.px-3-w;lx=Math.max(a.left+2,Math.min(lx,a.right-w-2));const y0=a.top+6+lugar(lx,lx+w)*19;
+    ctx.fillStyle=t.col;ctx.fillRect(lx,y0,w,16);ctx.fillStyle='#fff';ctx.fillText(t.txt,lx+5,y0+8.5);});
+  ctx.restore();
 }
 const overlay={id:'ov',
   beforeDraw(ch){const{ctx,width,height}=ch;ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.restore();},
@@ -856,8 +878,10 @@ function yRange(){const ys=[];vis().forEach(c=>P.get(c.id).ys.forEach(v=>{if(v!=
 function renderChart(){
   const ds=buildDatasets();const fx=fullX();
   const span=S.zoom?S.zoom[1]-S.zoom[0]:fx;
-  const xMin=span<6?0.25:span>36?1:0.5,xMaj=span<6?1:span>36?4:2;
-  const xLab=($('cwrap').clientWidth||900)<700?xMaj*2:xMaj;
+  const xMin=span<=6?0.25:span>36?1:0.5,xMaj=span<=6?1:span>36?4:2;
+  /* Las horas del eje nunca se tapan: cada etiqueta tiene al menos 70 px */
+  const pxH=(($('cwrap').clientWidth||900)-90)/span;
+  const xLab=[1,2,3,4,6,12].map(k=>xMaj*k).find(s=>s*pxH>=70)||xMaj*12;
   const isMaj=(v,s)=>Math.abs(v/s-Math.round(v/s))<1e-6;
   const yMin=S.mode==='rate'?0.25:0.5,yMaj=S.mode==='rate'?0.5:2;
   const f={family:'Arial',size:11.5};
@@ -873,8 +897,33 @@ function renderChart(){
     }};
   if(chart){chart.data.datasets=ds;chart.options=opts;chart.update('none');}
   else chart=new Chart($('chart'),{type:'line',data:{datasets:ds},options:opts,plugins:[overlay]});
+  pintarPan();
   $('ttl').textContent=S.mode==='T'?'Curvas de temperatura':'Velocidad de calentamiento';
-  $('help').textContent=vis().length>4?'Pasa el mouse sobre un ensayo de la lista para ver su fragua · haz clic en él para abrirlo y marcar FI / FF.':'Franja de color = tiempo de fragua de cada ensayo (FI → FF) · haz clic en un ensayo de la lista para abrirlo y marcar FI / FF.';
+  $('help').textContent=vis().length>4?'Pasa el mouse sobre un ensayo de la lista para ver su fragua · elige 12 h, 6 h o 3 h y muévete con el desplazador.':'Franja de color = tiempo de fragua de cada ensayo (FI → FF) · elige 12 h, 6 h o 3 h y muévete con el desplazador o arrastrando el gráfico.';
+}
+/* Ventana visible: Todo o 12/6/3 h que se mueven de un lado a otro con el desplazador (o arrastrando el gráfico) */
+function pintarPan(){
+  const fx=fullX(),z=S.zoom,w=z?z[1]-z[0]:fx;
+  [...$('t-win').children].forEach(b=>{const h=+b.dataset.v;b.disabled=!!h&&h>=fx;b.classList.toggle('on',z?Math.abs(h-w)<1e-6:!b.dataset.v);});
+  $('pan-w').classList.toggle('off',!z);
+  $('cwrap').classList.toggle('movible',!!z);
+  $('pan').value=z&&fx>w?Math.round(z[0]/(fx-w)*1000):0;
+  $('pan-t').textContent=z?fmtH(z[0])+' – '+fmtH(z[1]):'0:00 – '+fmtH(fx);
+}
+/* El inicio de la ventana cae en pasos de 15 min (30 min en 12 h) para que las horas del eje siempre se vean */
+const pasoVentana=w=>w<=6?0.25:0.5;
+function moverVentana(inicio){
+  if(!S.zoom)return;const fx=fullX(),w=S.zoom[1]-S.zoom[0],st=pasoVentana(w);const a=Math.max(0,Math.min(fx-w,Math.round(inicio/st)*st));
+  if(Math.abs(a-S.zoom[0])<1e-9)return;
+  S.zoom=[a,a+w];renderChart();updateValues();
+}
+function ponerVentana(h){
+  pausePlay();play.t=null;setPlayUI();const fx=fullX();
+  if(!h||h>=fx){S.zoom=null;renderChart();updateValues();return;}
+  /* Al acercar desde "Todo", la ventana se centra en la fragua (promedio de FI y FF de los ensayos visibles) */
+  const fr=[];vis().forEach(c=>{const m=P.get(c.id).m;[m.fi,m.ff].forEach(v=>{const xx=toX(c,v);if(xx!=null&&isFinite(xx))fr.push(xx);});});
+  const centro=S.zoom?(S.zoom[0]+S.zoom[1])/2:fr.length?fr.reduce((s,v)=>s+v,0)/fr.length:h/2;const st=pasoVentana(h);const a=Math.max(0,Math.min(fx-h,Math.round((centro-h/2)/st)*st));
+  S.zoom=[a,a+h];renderChart();updateValues();
 }
 
 
@@ -1178,16 +1227,20 @@ $('btn-play').addEventListener('click',()=>{if(play.on)pausePlay();else startPla
 $('prog').addEventListener('input',e=>{pausePlay();const fx=fullX();const v=+e.target.value/1000*fx;play.t=v>=fx?null:v;S.zoom=null;renderChart();updateValues();setPlayUI();});
 
 const cv=$('chart');const pos=e=>{const r=cv.getBoundingClientRect();return {px:e.clientX-r.left,py:e.clientY-r.top};};
+/* Arrastrar no marca nada: con una ventana de 12/6/3 h, arrastrar mueve el gráfico de un lado a otro */
+let arrastre=null;
 cv.addEventListener('mousemove',e=>{
   if(!chart||play.on)return;const{px,py}=pos(e);const a=chart.chartArea;
-  if(dragStart!=null){dragNow=Math.max(a.left,Math.min(a.right,px));chart.draw();return;}
+  if(arrastre){const dh=(px-arrastre.px)/(a.right-a.left)*(arrastre.z[1]-arrastre.z[0]);moverVentana(arrastre.z[0]-dh);return;}
   if(px<a.left||px>a.right||py<a.top||py>a.bottom){if(hoverX!=null){hoverX=null;chart.draw();updateValues();}return;}
   if(play.t!=null)return;hoverX=chart.scales.x.getValueForPixel(px);chart.draw();updateValues();
 });
-cv.addEventListener('mouseleave',()=>{hoverX=null;if(chart)chart.draw();updateValues();});
-cv.addEventListener('mousedown',e=>{if(!chart||play.on)return;const{px}=pos(e);const a=chart.chartArea;if(px<a.left||px>a.right)return;dragStart=px;dragNow=px;});
-window.addEventListener('mouseup',()=>{if(dragStart==null)return;if(Math.abs(dragNow-dragStart)>8){const x=chart.scales.x;S.zoom=[x.getValueForPixel(Math.min(dragStart,dragNow)),x.getValueForPixel(Math.max(dragStart,dragNow))];}dragStart=dragNow=null;renderChart();});
-cv.addEventListener('dblclick',()=>{S.zoom=null;renderChart();});
+cv.addEventListener('mouseleave',()=>{if(arrastre)return;hoverX=null;if(chart)chart.draw();updateValues();});
+cv.addEventListener('mousedown',e=>{if(!chart||play.on||!S.zoom)return;e.preventDefault();arrastre={px:pos(e).px,z:S.zoom.slice()};hoverX=null;$('cwrap').classList.add('moviendo');});
+window.addEventListener('mouseup',()=>{if(!arrastre)return;arrastre=null;$('cwrap').classList.remove('moviendo');});
+$('t-win').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)ponerVentana(+b.dataset.v||0);});
+$('pan').addEventListener('input',e=>{if(!S.zoom)return;const fx=fullX(),w=S.zoom[1]-S.zoom[0];moverVentana(+e.target.value/1000*(fx-w));});
+raiz.querySelectorAll('[data-pan]').forEach(b=>b.addEventListener('click',()=>{if(!S.zoom)return;const w=S.zoom[1]-S.zoom[0];moverVentana(S.zoom[0]+(+b.dataset.pan)*w/2);}));
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(chart)renderChart();},150);});
 
 let visto=false;

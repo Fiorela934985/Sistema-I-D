@@ -93,39 +93,89 @@ function abrirTncPoza(l){
   if(typeof encolarCorreo === 'function') lideres().forEach(function(id){ encolarCorreo(id, 'Trabajo no conforme', t.codigo + ' · Poza de curado fuera de rango', [t.detalle, 'Códigos: ' + (t.codigos.join(', ') || '—')], '#no-conforme'); });
   return t;
 }
+/* Tres tiempos de lectura por día: mañana, mediodía y tarde. Las lecturas viejas sin turno se ubican por la hora. */
+var TURNOS_POZA = [{id:'manana', l:'Mañana', h:'08:00'}, {id:'mediodia', l:'Mediodía', h:'12:00'}, {id:'tarde', l:'Tarde', h:'17:00'}];
+function turnoDeLectura(l){
+  if(l.turno) return l.turno;
+  var h = Number(String(l.hora || '12:00').split(':')[0]);
+  return h < 11 ? 'manana' : (h < 15 ? 'mediodia' : 'tarde');
+}
+function turnoNombre(id){ var t = TURNOS_POZA.filter(function(x){ return x.id === id; })[0]; return t ? t.l : ''; }
+/* Lectura vigente de cada turno de un día: {manana:l, mediodia:l, tarde:l} (la más reciente si hay varias) */
+function lecturasTurnosDia(iso){
+  var out = {};
+  lecturasPoza.filter(function(l){ return l.fecha === iso && !l.anulada; }).sort(function(a, b){ return (a.creado_en || '').localeCompare(b.creado_en || ''); })
+    .forEach(function(l){ out[turnoDeLectura(l)] = l; });
+  return out;
+}
+/* Tres puntos (mañana · mediodía · tarde) con su estado, para el Inicio y la ventana de la poza */
+function turnosPozaHtml(iso){
+  var t = lecturasTurnosDia(iso);
+  return '<span class="pz-turnos">' + TURNOS_POZA.map(function(x){
+    var l = t[x.id], e = l ? (enRango(l.temp) ? 'ok' : 'mal') : 'sin';
+    return '<span class="pz-t ' + e + '" data-tip="' + esc(x.l + ': ' + (l ? fmt(Number(l.temp), 1) + ' °C · ' + (l.hora || '') : 'sin lectura')) + '"><i></i>' + x.l.charAt(0) + (x.id === 'mediodia' ? 'D' : '') + '</span>';
+  }).join('') + '</span>';
+}
+function pintarTurnosPoza(){
+  var fecha = document.getElementById('poza-fecha').value || todayISO(), hechas = lecturasTurnosDia(fecha);
+  var h = new Date().getHours(), sugerido = h < 11 ? 'manana' : (h < 15 ? 'mediodia' : 'tarde');
+  document.getElementById('poza-turnos').innerHTML = TURNOS_POZA.map(function(x){
+    var l = hechas[x.id];
+    if(l) return '<div class="pzt-fila hecha"><span class="pzt-nom"><b>' + x.l + '</b><small>' + esc(l.hora || '') + ' · ' + esc(nombreDe(l.registrado_por) || '') + '</small></span>' +
+      '<span class="pzt-val ' + (enRango(l.temp) ? 'ok' : 'mal') + '">' + fmt(Number(l.temp), 1) + ' °C</span><button type="button" class="btn-link" data-pz-anular="' + esc(l.id) + '">Anular</button></div>';
+    return '<div class="pzt-fila" data-pzt="' + x.id + '"><span class="pzt-nom"><b>' + x.l + '</b><small>Pendiente</small></span>' +
+      '<input type="time" data-pzt-hora value="' + (fecha === todayISO() && x.id === sugerido ? String(h).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0') : x.h) + '" aria-label="Hora ' + x.l + '">' +
+      '<input type="text" inputmode="decimal" data-pzt-temp placeholder="°C" aria-label="Temperatura ' + x.l + '"></div>';
+  }).join('');
+  var falta = TURNOS_POZA.filter(function(x){ return !hechas[x.id]; }).length;
+  document.getElementById('poza-guardar').disabled = !falta;
+  document.getElementById('poza-avance').textContent = (3 - falta) + ' de 3 lecturas';
+  var foco = document.querySelector('#poza-turnos [data-pzt="' + sugerido + '"] [data-pzt-temp]') || document.querySelector('#poza-turnos [data-pzt-temp]');
+  if(foco) setTimeout(function(){ foco.focus(); }, 60);
+}
 function abrirRegistroPoza(){
   if(!exigir('resultados:registrar')) return;
   if(!document.getElementById('poza-modal')){
-    document.body.insertAdjacentHTML('beforeend', '<div id="poza-modal" class="sid-modal"><div class="modal-card"><div class="modal-header"><h3>Lectura de la poza</h3><button class="modal-close" data-close="poza-modal">×</button></div>' +
-      '<div class="modal-body"><div class="pred-form"><div class="pp-field"><label>Fecha</label><input type="date" id="poza-fecha"></div><div class="pp-field"><label>Hora</label><input type="time" id="poza-hora"></div>' +
-      '<div class="pp-field"><label>T° del agua (°C)</label><input type="text" inputmode="decimal" id="poza-temp"></div><div class="pp-field"><label>Observación</label><input type="text" id="poza-obs"></div></div><div class="pz-rec" id="poza-recientes"></div></div>' +
+    document.body.insertAdjacentHTML('beforeend', '<div id="poza-modal" class="sid-modal"><div class="modal-card pz-modal"><div class="modal-header"><h3>Lectura de la poza</h3><button class="modal-close" data-close="poza-modal">×</button></div>' +
+      '<div class="modal-body"><div class="pzt-cab"><div class="pp-field"><label>Fecha</label><input type="date" id="poza-fecha"></div><span class="pzt-avance" id="poza-avance"></span></div>' +
+      '<div class="pzt-lista" id="poza-turnos"></div>' +
+      '<div class="pp-field"><label>Observación</label><input type="text" id="poza-obs" placeholder="Opcional"></div>' +
+      '<p class="nota-sm">Rango ' + Lab.configNum('poza_min') + '–' + Lab.configNum('poza_max') + ' °C · Llena uno, dos o los tres tiempos; los que ya están no se repiten.</p></div>' +
       '<div class="modal-actions"><button class="btn-add verde" id="poza-guardar">Registrar</button><button class="btn-add ghost" data-close="poza-modal">Cancelar</button></div></div></div>');
     document.getElementById('poza-guardar').addEventListener('click', guardarLecturaPoza);
-    document.getElementById('poza-recientes').addEventListener('click', function(e){ var a = e.target.closest('[data-pz-anular]'); if(a){ cerrarModal('poza-modal'); anularLecturaPoza(a.dataset.pzAnular); } });
+    document.getElementById('poza-fecha').addEventListener('change', pintarTurnosPoza);
+    document.getElementById('poza-turnos').addEventListener('click', function(e){ var a = e.target.closest('[data-pz-anular]'); if(a){ cerrarModal('poza-modal'); anularLecturaPoza(a.dataset.pzAnular); } });
+    document.getElementById('poza-turnos').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); guardarLecturaPoza(); } });
   }
-  var t = new Date();
+  document.body.appendChild(document.getElementById('poza-modal')); /* queda encima de la ventana de la poza */
   document.getElementById('poza-fecha').value = todayISO();
-  document.getElementById('poza-hora').value = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-  document.getElementById('poza-temp').value = '';
+  document.getElementById('poza-fecha').max = todayISO();
   document.getElementById('poza-obs').value = '';
-  document.getElementById('poza-recientes').innerHTML = lecturasPoza.filter(function(l){ return !l.anulada; }).sort(function(a, b){ return (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')); }).slice(0, 5).map(function(l){
-    return '<div>' + isoToDMY(l.fecha) + ' ' + esc(l.hora || '') + '<b class="' + (enRango(l.temp) ? '' : 'mal') + '">' + fmt(Number(l.temp), 1) + ' °C</b><button type="button" data-pz-anular="' + esc(l.id) + '">Anular</button></div>';
-  }).join('');
+  pintarTurnosPoza();
   abrirModal('poza-modal');
-  setTimeout(function(){ document.getElementById('poza-temp').focus(); }, 60);
 }
 function guardarLecturaPoza(){
-  var temp = document.getElementById('poza-temp').value.trim().replace(',', '.');
-  var fecha = document.getElementById('poza-fecha').value, hora = document.getElementById('poza-hora').value;
-  if(!fecha || !hora){ toast('Indicá fecha y hora'); return; }
-  if(!temp || !isFinite(Number(temp)) || Number(temp) < 0 || Number(temp) > 60){ toast('T° inválida'); return; }
-  var l = {id:Lab.idNuevo('pz'), fecha:fecha, hora:hora, temp:Number(temp), observacion:document.getElementById('poza-obs').value.trim(), registrado_por:yoId(), creado_en:new Date().toISOString()};
-  lecturasPoza.push(l);
+  var fecha = document.getElementById('poza-fecha').value;
+  if(!fecha){ toast('Indica la fecha'); return; }
+  var nuevas = [], error = '';
+  document.querySelectorAll('#poza-turnos [data-pzt]').forEach(function(f){
+    var temp = f.querySelector('[data-pzt-temp]').value.trim().replace(',', '.'), hora = f.querySelector('[data-pzt-hora]').value;
+    if(!temp) return;
+    if(!isFinite(Number(temp)) || Number(temp) < 0 || Number(temp) > 60){ error = 'T° inválida en ' + turnoNombre(f.dataset.pzt); return; }
+    if(!hora){ error = 'Falta la hora de ' + turnoNombre(f.dataset.pzt); return; }
+    nuevas.push({id:Lab.idNuevo('pz'), fecha:fecha, hora:hora, turno:f.dataset.pzt, temp:Number(temp), observacion:document.getElementById('poza-obs').value.trim(), registrado_por:yoId(), creado_en:new Date().toISOString()});
+  });
+  if(error){ toast(error); return; }
+  if(!nuevas.length){ toast('Escribe al menos una temperatura'); return; }
+  var abiertas = [];
+  nuevas.forEach(function(l){
+    lecturasPoza.push(l);
+    registrarHistorial('Registró', 'Poza de curado', isoToDMY(fecha) + ' ' + turnoNombre(l.turno) + ' ' + l.hora + ' · ' + l.temp + ' °C', {ref:l.id, despues:{temp:l.temp, turno:l.turno}});
+    if(!enRango(l.temp)){ var t = abrirTncPoza(l); l.tnc = t.codigo; abiertas.push(t.codigo); }
+  });
   savePoza();
-  registrarHistorial('Registró', 'Poza de curado', isoToDMY(fecha) + ' ' + hora + ' · ' + l.temp + ' °C', {ref:l.id, despues:{temp:l.temp}});
   cerrarModal('poza-modal');
-  if(!enRango(l.temp)){ var t = abrirTncPoza(l); l.tnc = t.codigo; savePoza(); toast('Fuera de rango: se abrió ' + t.codigo); }
-  else toast('Lectura registrada');
+  toast(abiertas.length ? 'Fuera de rango: se abrió ' + abiertas.join(', ') : (nuevas.length === 1 ? 'Lectura de la ' + turnoNombre(nuevas[0].turno).toLowerCase() + ' registrada' : nuevas.length + ' lecturas registradas'));
   renderMiSemana();
   if(document.getElementById('poza-detalle') && document.getElementById('poza-detalle').classList.contains('show')) renderPozaDetalle();
 }
@@ -199,9 +249,9 @@ function renderPozaDetalle(){
       (temps.length ? '<span>Mín <b>' + Math.min.apply(null, temps) + ' °C</b></span><span>Máx <b>' + Math.max.apply(null, temps) + ' °C</b></span><span>Promedio <b>' + fmt(promedio(temps), 1) + ' °C</b></span>' : '') +
       '<span>Rango ' + Lab.configNum('poza_min') + '–' + Lab.configNum('poza_max') + ' °C</span><span class="' + (fuera.length ? 'cv-alto' : '') + '"><b>' + fuera.length + '</b> fuera de rango</span></div>' +
     '<div class="poza-grafica-grande"><canvas id="poza-chart-grande"></canvas></div>' +
-    '<div class="poza-detalle-grid"><div><div class="section-num">Lecturas</div><div class="table-scroll poza-tabla"><table class="data-table"><thead><tr><th>Fecha</th><th>Hora</th><th>T° agua</th><th>Registró</th><th>Observación</th><th></th></tr></thead><tbody>' +
-      (lecturas.length ? lecturas.map(function(l){ return '<tr><td>' + isoToDMY(l.fecha) + '</td><td>' + esc(l.hora || '') + '</td><td class="' + (enRango(l.temp) ? '' : 'cv-alto') + '"><b>' + l.temp + ' °C</b></td><td>' + esc(nombreDe(l.registrado_por) || '') + '</td><td>' + esc(l.observacion || '') + (l.tnc ? ' <span class="chip-falta atrasado">' + esc(l.tnc) + '</span>' : '') + '</td>' +
-        '<td class="acciones-fila">' + (puede ? '<button class="btn-icon danger" data-poza-anular="' + esc(l.id) + '" title="Anular lectura">×</button>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="6" class="nota-sm">Sin lecturas.</td></tr>') + '</tbody></table></div></div>' +
+    '<div class="poza-detalle-grid"><div><div class="section-num">Lecturas</div><div class="table-scroll poza-tabla"><table class="data-table"><thead><tr><th>Fecha</th><th>Turno</th><th>Hora</th><th>T° agua</th><th>Registró</th><th>Observación</th><th></th></tr></thead><tbody>' +
+      (lecturas.length ? lecturas.map(function(l){ return '<tr><td>' + isoToDMY(l.fecha) + '</td><td>' + turnoNombre(turnoDeLectura(l)) + '</td><td>' + esc(l.hora || '') + '</td><td class="' + (enRango(l.temp) ? '' : 'cv-alto') + '"><b>' + l.temp + ' °C</b></td><td>' + esc(nombreDe(l.registrado_por) || '') + '</td><td>' + esc(l.observacion || '') + (l.tnc ? ' <span class="chip-falta atrasado">' + esc(l.tnc) + '</span>' : '') + '</td>' +
+        '<td class="acciones-fila">' + (puede ? '<button class="btn-icon danger" data-poza-anular="' + esc(l.id) + '" title="Anular lectura">×</button>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="nota-sm">Sin lecturas.</td></tr>') + '</tbody></table></div></div>' +
     '<div><div class="section-num">Probetas afectadas <span class="badge-pill">' + codigos.length + '</span></div>' + (codigos.length ? '<div class="poza-afectadas">' + codigos.map(function(c){ return '<span class="chip-falta atrasado" title="Fuera de rango: ' + afectadas[c].join(', ') + '">' + esc(c) + '</span>'; }).join('') + '</div><button class="btn-link" data-poza-acc="tnc">Ver trabajos no conformes</button>' : '<p class="nota-sm">Sin días fuera de rango.</p>') + '</div></div>';
   dibujarPoza('poza-chart-grande', pozaRango, true);
 }
@@ -220,13 +270,13 @@ function anularLecturaPoza(id){
 /* Excel: todas las lecturas del rango y los días sin lectura como hueco */
 function exportarPoza(){
   if(!exigir('datos:exportar')) return;
-  var filas = [['Fecha', 'Hora', 'T° agua (°C)', 'En rango', 'Registró', 'Observación', 'Trabajo no conforme']];
+  var filas = [['Fecha', 'Turno', 'Hora', 'T° agua (°C)', 'En rango', 'Registró', 'Observación', 'Trabajo no conforme']];
   var lect = lecturasEnRango(pozaRango), hoy = todayISO();
   for(var i = pozaRango - 1; i >= 0; i--){
     var iso = addDaysISO(hoy, -i);
     var delDia = lect.filter(function(l){ return l.fecha === iso; });
-    if(!delDia.length) filas.push([isoToDMY(iso), '', '', 'Sin lectura', '', '', '']);
-    delDia.forEach(function(l){ filas.push([isoToDMY(iso), l.hora || '', l.temp, enRango(l.temp) ? 'Sí' : 'No', nombreDe(l.registrado_por) || '', l.observacion || '', l.tnc || '']); });
+    if(!delDia.length) filas.push([isoToDMY(iso), '', '', '', 'Sin lectura', '', '', '']);
+    delDia.forEach(function(l){ filas.push([isoToDMY(iso), turnoNombre(turnoDeLectura(l)), l.hora || '', l.temp, enRango(l.temp) ? 'Sí' : 'No', nombreDe(l.registrado_por) || '', l.observacion || '', l.tnc || '']); });
   }
   if(exportarExcel('Poza de curado.xlsx', [{nombre:'Poza', filas:filas}])) registrarHistorial('Exportó', 'Poza de curado', pozaRango + ' días');
 }

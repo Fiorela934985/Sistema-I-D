@@ -52,15 +52,16 @@ var HUBS = [
     {l:'Todo el equipo', p:'inicio', v:'equipo', ico:'usuarios', g:'Mi semana'}]},
   {id:'proyectos', l:'Proyectos', ico:'proyectos', tabs:[
     {l:'Proyectos', p:'proyectos', v:'archivo', ico:'proyectos', g:'Proyectos', iso:'7.1', isoT:'Revisión de solicitudes, ofertas y contratos'}]},
+  /* Formatos en el orden del proceso: 1 agregados · 2 diseño · 3 muestras · 4 estado fresco · 5 estado endurecido · 6 resultados */
   {id:'formatos', l:'Formatos', ico:'disenos', tabs:[
-    {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'Diseño', iso:'7.5', isoT:'Registros técnicos · D-CC-F-148'},
-    {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'Estado fresco', iso:'7.2', isoT:'Selección, verificación y validación de métodos'},
-    {l:'Ensayos', p:'disenos', s:'ensayos', ico:'metodos', g:'Agregados y químicos', iso:'7.2', isoT:'Registros de ensayo'},
-    {l:'Thermocrete', p:'thermocrete', ico:'thermo', g:'Estado fresco', iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
-    {l:'Roturas', p:'roturas', ico:'roturas', g:'Estado endurecido', badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
-    {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', g:'Resultados', iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
-    {l:'Informes RR', p:'reporte-rr', v:'informes', ico:'informe', g:'Resultados', iso:'7.8', isoT:'Informe de resultados'},
-    {l:'Etiquetas', p:'etiquetas', ico:'etiquetas', g:'Muestras', iso:'7.4', isoT:'Manipulación de los ítems de ensayo'}]},
+    {l:'Ensayos', p:'disenos', s:'ensayos', ico:'metodos', g:'1 · Agregados y químicos', iso:'7.2', isoT:'Registros de ensayo'},
+    {l:'Diseños', p:'disenos', s:'tabla', alt:['calcular', 'historico'], ico:'disenos', g:'2 · Diseño', iso:'7.5', isoT:'Registros técnicos · D-CC-F-148'},
+    {l:'Etiquetas', p:'etiquetas', ico:'etiquetas', g:'3 · Muestras', iso:'7.4', isoT:'Manipulación de los ítems de ensayo'},
+    {l:'Estado fresco', p:'disenos', s:'fresco', ico:'fresco', g:'4 · Estado fresco', iso:'7.2', isoT:'Selección, verificación y validación de métodos'},
+    {l:'Thermocrete', p:'thermocrete', ico:'thermo', g:'4 · Estado fresco', iso:'7.2', isoT:'Tiempo de fragua por curva térmica'},
+    {l:'Roturas', p:'roturas', ico:'roturas', g:'5 · Estado endurecido', badge:'nav-roturas-badge', iso:'7.5', isoT:'Registros técnicos'},
+    {l:'Cargas y promediados', p:'reporte-rr', v:'cargas', ico:'cargas', g:'6 · Resultados', iso:'7.7', isoT:'Aseguramiento de la validez de los resultados'},
+    {l:'Informes RR', p:'reporte-rr', v:'informes', ico:'informe', g:'6 · Resultados', iso:'7.8', isoT:'Informe de resultados'}]},
   {id:'planificacion', l:'Planificación', ico:'calendario', tabs:[
     {l:'Plan de trabajo', p:'planificacion', v:'plan', ico:'plan', g:'Planificación', iso:'7.1', isoT:'Planificación del trabajo'},
     {l:'Asignar actividades', p:'planificacion', v:'actividades', ico:'actividades', g:'Planificación', iso:'6.2', isoT:'Asignación del personal'},

@@ -82,7 +82,7 @@ function mePozaHero(lh){
   }
   return '<button class="pz-hero" data-poza-vivo aria-label="Abrir la poza de curado"><span class="pz-ahora"><small><i></i>Poza de curado</small>' +
     '<b class="' + (lh ? (enRango(lh.temp) ? 'ok' : 'mal') : '') + '">' + (lh ? fmt(Number(lh.temp), 1) : '—') + '<em>°C</em></b>' +
-    '<small>' + (lh ? (enRango(lh.temp) ? 'En rango' : 'Fuera de rango') + ' · ' + esc(lh.hora || '') : 'Sin lectura hoy') + '</small></span><span class="pz-semana">' + dias + '</span></button>';
+    '<small>' + (lh ? (enRango(lh.temp) ? 'En rango' : 'Fuera de rango') + ' · ' + esc(lh.hora || '') : 'Sin lectura hoy') + '</small>' + turnosPozaHtml(hoy) + '</span><span class="pz-semana">' + dias + '</span></button>';
 }
 /* Roturas pendientes de las próximas 6 semanas (barras) */
 function meRoturasSemanas(){
@@ -312,11 +312,12 @@ function renderPozaVivo(){
   document.getElementById('pv-cuerpo').innerHTML =
     '<div class="eh-seg pv-tabs">' + [['temp', 'Temperatura'], ['prob', 'Probetas <em>' + prob.length + '</em>']].map(function(t){ return '<button class="eh-btn' + (pvTab === t[0] ? ' activo' : '') + '" data-pv-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
     (pvTab === 'prob' ? '<div class="pv-ley"><span><i></i>En rango ' + (prob.length - afec) + '</span><span class="afec"><i></i>Afectadas ' + afec + '</span></div>' + pvPoza(prob) :
-    '<div class="pv-top"><div class="pv-prom ' + est + '"><small>Promedio</small><b>' + (claves.length ? fmt(prom, 1) : '—') + '<em>°C</em></b><span>' + claves.length + ' día' + (claves.length === 1 ? '' : 's') + ' de registro</span></div>' +
+    '<div class="pv-top"><div class="pv-prom ' + est + '"><small>Promedio</small><b>' + (claves.length ? fmt(prom, 1) : '—') + '<em>°C</em></b><span>' + claves.length + ' día' + (claves.length === 1 ? '' : 's') + ' de registro</span>' +
+      '<div class="pv-hoy"><small>Hoy</small>' + turnosPozaHtml(todayISO()) + '</div></div>' +
       '<div class="pv-der"><div class="pv-cab"><h4>Temperatura por día</h4><div class="eh-seg">' + [[7, '7 días'], [15, '15 días'], [30, '30 días']].map(function(r){ return '<button class="eh-btn' + (pvRango === r[0] ? ' activo' : '') + '" data-pv-rango="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></div>' +
       pvGrafica(por, min, max) + '</div></div>' +
     (dia ? '<div class="pv-dia"><b>' + isoToDMY(pvDia) + '</b>' + dia.lect.map(function(l){
-      return '<span class="' + (enRango(l.temp) ? 'ok' : 'mal') + '">' + esc(l.hora || '') + ' · <b>' + fmt(Number(l.temp), 1) + ' °C</b>' + '</span>';
+      return '<span class="' + (enRango(l.temp) ? 'ok' : 'mal') + '">' + turnoNombre(turnoDeLectura(l)) + ' ' + esc(l.hora || '') + ' · <b>' + fmt(Number(l.temp), 1) + ' °C</b>' + '</span>';
     }).join('') + '</div>' : ''));
   pvFirma = pvFirmaActual();
 }

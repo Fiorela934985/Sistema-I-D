@@ -1,0 +1,104 @@
+/* Sistema I+D — Poza en 3 tiempos, radar dentro del proyecto y retoques de interfaz (Inicio, Proyectos, Diseños).
+   Va al final: lo que está aquí manda sobre las hojas anteriores. */
+
+/* ================= Proyectos: la lista usa todo el ancho (el radar vive dentro de cada proyecto) ================= */
+#proy-radar[hidden]{display:none !important;}
+#proy-archivo .proy-layout{display:block;}
+#proy-archivo .arch-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.arch-carpeta{transition:border-color .15s,box-shadow .15s,transform .15s;}
+.arch-carpeta:hover{transform:translateY(-1px);box-shadow:0 10px 24px -18px rgba(10,80,110,.55);}
+
+/* ================= Radar del proyecto: pequeño en una esquina, se agranda ================= */
+.prad{position:fixed;right:22px;bottom:22px;z-index:150;} /* encima de la cinta (60), debajo de las ventanas (220) */
+.prad-card{width:300px;background:var(--s-superficie,#fff);border:1px solid var(--s-borde,#e1edf3);border-radius:16px;box-shadow:0 18px 40px -22px rgba(10,50,70,.55),0 2px 6px rgba(10,50,70,.06);overflow:hidden;}
+.prad-cab{display:flex;align-items:center;gap:8px;padding:9px 10px 6px 12px;}
+.prad-tit{display:inline-flex;align-items:center;gap:6px;min-width:0;margin-right:auto;}
+.prad-tit svg{width:16px;height:16px;color:var(--s-celeste,#0a8fbf);flex:none;}
+.prad-tit b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prad-seg{display:inline-flex;background:var(--s-tenue,#f1f8fb);border-radius:8px;padding:2px;}
+.prad-seg button{border:0;background:none;border-radius:6px;padding:3px 8px;font-size:.7rem;font-weight:600;color:var(--s-texto-2,#5b717d);cursor:pointer;}
+.prad-seg button.on{background:#fff;color:var(--s-celeste-osc,#086f95);box-shadow:0 1px 3px rgba(10,50,70,.14);}
+.prad-acc{display:inline-flex;gap:2px;}
+.prad-acc button{width:26px;height:26px;border:0;background:none;border-radius:7px;display:grid;place-items:center;color:var(--s-texto-2,#5b717d);cursor:pointer;}
+.prad-acc button:hover{background:var(--s-tenue,#f1f8fb);color:var(--s-celeste,#0a8fbf);}
+.prad-acc svg{width:15px;height:15px;}
+.prad-graf{position:relative;height:220px;padding:0 6px 8px;}
+.prad.min .prad-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--s-borde,#e1edf3);background:var(--s-superficie,#fff);border-radius:999px;padding:9px 15px 9px 12px;font-weight:600;font-size:.82rem;color:var(--s-texto,#17303d);cursor:pointer;box-shadow:0 12px 28px -18px rgba(10,50,70,.6);}
+.prad.min .prad-pill svg{width:17px;height:17px;color:var(--s-celeste,#0a8fbf);}
+.prad.min .prad-pill:hover{border-color:var(--s-celeste,#0a8fbf);}
+/* Agrandado: ventana al centro con fondo velado */
+.prad.grande{inset:0;right:auto;bottom:auto;width:100vw;height:100vh;display:grid;place-items:center;z-index:200;}
+.prad-velo{position:absolute;inset:0;background:rgba(12,32,42,.38);backdrop-filter:blur(2px);}
+.prad.grande .prad-card{position:relative;width:min(820px,94vw);max-height:92vh;display:flex;flex-direction:column;border-radius:20px;}
+.prad.grande .prad-cab{padding:14px 16px 8px 20px;}
+.prad.grande .prad-tit b{font-size:1.05rem;}
+.prad.grande .prad-tit svg{width:20px;height:20px;}
+.prad.grande .prad-seg button{font-size:.8rem;padding:5px 12px;}
+.prad.grande .prad-graf{height:min(470px,56vh);padding:4px 18px 10px;}
+.prad-pie{border-top:1px solid var(--s-borde,#e1edf3);padding:12px 20px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto;}
+.prad-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;font-weight:600;}
+.prad-ley span{display:inline-flex;align-items:center;gap:6px;}
+.prad-ley i{width:12px;height:12px;border-radius:3px;}
+.prad-cmp small{display:block;font-size:.72rem;color:var(--s-texto-2,#5b717d);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+.prad-cmp > div{display:flex;flex-wrap:wrap;gap:6px;}
+.prad-cmp button{border:1px solid var(--s-borde,#e1edf3);background:#fff;border-radius:999px;padding:4px 11px;font-size:.76rem;color:var(--s-texto-2,#5b717d);cursor:pointer;}
+.prad-cmp button:hover{border-color:var(--s-celeste,#0a8fbf);color:var(--s-celeste-osc,#086f95);}
+.prad-cmp button.on{background:var(--s-celeste-claro,#e6f4fa);border-color:var(--s-celeste,#0a8fbf);color:var(--s-celeste-osc,#086f95);font-weight:600;}
+@media (max-width:700px){ .prad{right:12px;bottom:12px;} .prad-card{width:250px;} .prad-graf{height:180px;} }
+@media print{ .prad{display:none !important;} }
+
+/* ================= Poza de curado: tres tiempos (mañana · mediodía · tarde) ================= */
+.pz-turnos{display:inline-flex;gap:4px;margin-top:5px;}
+.pz-t{display:inline-flex;align-items:center;gap:4px;font-size:.66rem;font-weight:700;color:var(--s-texto-2,#5b717d);background:var(--s-tenue,#f1f8fb);border-radius:999px;padding:2px 7px 2px 5px;}
+.pz-t i{width:7px;height:7px;border-radius:50%;background:#fff;border:1.5px solid #c4d0d6;}
+.pz-t.ok{color:#2c7a25;background:#ebf6e9;} .pz-t.ok i{background:#3f9d36;border-color:#3f9d36;}
+.pz-t.mal{color:#b42f2f;background:#fdeeee;} .pz-t.mal i{background:#d64545;border-color:#d64545;}
+.pv-hoy{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--s-borde,#e1edf3);}
+/* Ventana de registro */
+.pz-modal{width:min(480px,94vw);}
+.pzt-cab{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;}
+.pzt-cab .pp-field{flex:1;margin:0;}
+.pzt-avance{font-size:.78rem;font-weight:600;color:var(--s-texto-2,#5b717d);background:var(--s-tenue,#f1f8fb);border-radius:999px;padding:5px 11px;white-space:nowrap;}
+.pzt-lista{display:flex;flex-direction:column;border:1px solid var(--s-borde,#e1edf3);border-radius:12px;overflow:hidden;margin-bottom:12px;}
+.pzt-fila{display:grid;grid-template-columns:minmax(0,1fr) 110px 96px;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--s-borde,#e1edf3);}
+.pzt-fila:last-child{border-bottom:0;}
+.pzt-fila.hecha{background:var(--s-tenue,#f6fafc);grid-template-columns:minmax(0,1fr) auto auto;}
+.pzt-nom{display:flex;flex-direction:column;min-width:0;}
+.pzt-nom b{font-size:.9rem;}
+.pzt-nom small{font-size:.72rem;color:var(--s-texto-2,#5b717d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pzt-fila input{width:100%;height:36px;border:1px solid var(--s-borde-2,#d0e2eb);border-radius:9px;padding:0 10px;font:inherit;font-size:.9rem;background:#fff;}
+.pzt-fila input[data-pzt-temp]{text-align:right;font-weight:700;}
+.pzt-fila input:focus{outline:none;border-color:var(--s-celeste,#0a8fbf);box-shadow:0 0 0 3px rgba(10,143,191,.14);}
+.pzt-val{font-weight:700;font-size:.95rem;padding:3px 10px;border-radius:999px;}
+.pzt-val.ok{color:#2c7a25;background:#ebf6e9;} .pzt-val.mal{color:#b42f2f;background:#fdeeee;}
+.pzt-fila .btn-link{font-size:.76rem;color:var(--s-texto-2,#5b717d);}
+.pzt-fila .btn-link:hover{color:#b42f2f;}
+#poza-guardar:disabled{opacity:.45;cursor:default;}
+
+/* ================= Inicio: más aire, jerarquía clara y tarjetas que responden ================= */
+.me-hero h2{letter-spacing:-.01em;}
+.me-kpis .me-kpi{transition:transform .15s,box-shadow .15s,border-color .15s;}
+.me-kpis .me-kpi:hover{transform:translateY(-2px);box-shadow:0 14px 28px -22px rgba(10,80,110,.6);}
+.me-kpi .k2-n{font-variant-numeric:tabular-nums;}
+.me-card{transition:box-shadow .15s;}
+.me-card:hover{box-shadow:0 14px 32px -26px rgba(10,80,110,.55);}
+.me-card-cab h3{letter-spacing:-.005em;}
+.me-fila{transition:background .12s;}
+.me-fila:hover{background:var(--s-tenue,#f1f8fb);}
+.me-dia{transition:border-color .15s,box-shadow .15s;}
+.me-dia:hover{border-color:var(--s-celeste,#0a8fbf);box-shadow:0 8px 18px -16px rgba(10,80,110,.7);}
+.pz-hero .pz-ahora{gap:3px;}
+
+/* ================= Diseños: tablas de formato con aspecto de software ================= */
+.fmt-scroll{border:1px solid var(--s-borde,#e1edf3);border-radius:12px;max-height:calc(100vh - 260px);}
+.fmt-tabla{font-variant-numeric:tabular-nums;}
+.fmt-tabla thead th{background:#f4f8fa;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--s-texto-2,#5b717d);border-bottom:1px solid var(--s-borde-2,#d0e2eb);padding-top:10px;padding-bottom:10px;}
+.fmt-tabla tbody tr{transition:background .1s;}
+.fmt-tabla tbody tr:nth-child(even) td{background:#fbfdfe;}
+.fmt-tabla tbody tr:hover td{background:#eef7fb;}
+.fmt-tabla td{border-bottom:1px solid #eef3f6;}
+html[data-theme="dark"] .fmt-tabla thead th{background:var(--s-tenue);}
+html[data-theme="dark"] .fmt-tabla tbody tr:nth-child(even) td{background:transparent;}
+html[data-theme="dark"] .fmt-tabla tbody tr:hover td{background:var(--s-tenue);}
+/* Diseños dentro del proyecto: tarjetas en grilla que llenan el ancho */
+#exp-contenido .card{border-radius:16px;}

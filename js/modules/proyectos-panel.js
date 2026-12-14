@@ -133,13 +133,12 @@ function renderArchivoProyectos(){
   var lista = fichas.map(function(f){ return res.filter(function(x){ return x.f === f; })[0]; });
   document.getElementById('arch-grid').innerHTML = lista.length ? lista.map(function(x){
     var f = x.f, r = x.r;
-    var on = proySel.indexOf(f.nombre) > -1;
     return '<div class="arch-carpeta' + (r.estado === 'Cerrado' ? ' cerrado' : '') + '" role="button" tabindex="0" data-arch="' + esc(f.nombre) + '">' +
-      '<span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span><b class="arch-nom">' + esc(f.nombre) + '</b><span class="pb">' + botonesProyecto(f.nombre) + '</span>' +
-      '<label class="arch-cmp' + (on ? ' on' : '') + '" data-tip="Comparar"' + (on ? ' style="--cp:' + colorProy(f.nombre) + '"' : '') + '><input type="checkbox" aria-label="Comparar ' + esc(f.nombre) + '" data-psel="' + esc(f.nombre) + '"' + (on ? ' checked' : '') + '></label></span>' +
+      '<span class="arch-cab"><span class="arch-ico">' + svgIco(ICO.proyectos) + '</span><b class="arch-nom">' + esc(f.nombre) + '</b><span class="pb">' + botonesProyecto(f.nombre) + '</span></span>' +
       '<span class="pt-av"><span><i style="width:' + r.avancePct + '%"></i></span><b>' + r.avancePct + '%</b>' + (r.atrasadas ? '<em data-tip="Roturas atrasadas">' + r.atrasadas + '</em>' : '') + '</span></div>';
   }).join('') : '<div class="me-vacio">Sin proyectos</div>';
-  renderComparacionProyectos(fichas);
+  /* El radar vive dentro de cada proyecto (esquina del proyecto abierto); aquí ya no se repite */
+  document.getElementById('proy-radar').hidden = true;
 }
 document.getElementById('arch-estado').addEventListener('click', function(e){
   var b = e.target.closest('[data-arch-est]');
