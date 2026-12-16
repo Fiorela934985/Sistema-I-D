@@ -102,3 +102,56 @@ html[data-theme="dark"] .fmt-tabla tbody tr:nth-child(even) td{background:transp
 html[data-theme="dark"] .fmt-tabla tbody tr:hover td{background:var(--s-tenue);}
 /* Diseños dentro del proyecto: tarjetas en grilla que llenan el ancho */
 #exp-contenido .card{border-radius:16px;}
+
+/* ================= Ruta del proyecto: de los objetivos a la entrega ================= */
+.rp{background:var(--s-superficie,#fff);border:1px solid var(--s-borde,#e1edf3);border-radius:16px;padding:14px 16px 16px;margin:0 0 14px;box-shadow:0 10px 26px -24px rgba(10,80,110,.55);}
+.rp-cab{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.rp-tit{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--s-texto-2,#5b717d);}
+.rp-av{flex:1;height:6px;border-radius:999px;background:var(--s-tenue,#eef5f8);overflow:hidden;max-width:320px;}
+.rp-av i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0a8fbf,#3f9d36);}
+.rp-pct{font-size:.82rem;font-variant-numeric:tabular-nums;}
+.rp-pasos{display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;}
+.rp-linea{flex:1 1 14px;min-width:10px;height:2px;background:var(--s-borde-2,#d0e2eb);}
+.rp-paso{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:none;border-radius:12px;padding:6px 10px 6px 6px;cursor:pointer;text-align:left;flex:none;color:var(--s-texto,#17303d);}
+.rp-paso:hover{background:var(--s-tenue,#f1f8fb);}
+.rp-paso.sel{border-color:var(--s-borde-2,#d0e2eb);background:var(--s-tenue,#f1f8fb);}
+.rp-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:2px solid var(--s-borde-2,#d0e2eb);color:var(--s-texto-2,#5b717d);background:#fff;flex:none;}
+.rp-n svg{width:15px;height:15px;stroke-width:3;}
+.rp-t{display:flex;flex-direction:column;line-height:1.15;}
+.rp-t b{font-size:.8rem;white-space:nowrap;}
+.rp-t small{font-size:.68rem;color:var(--s-texto-2,#5b717d);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
+.rp-paso.hecho .rp-n{background:#3f9d36;border-color:#3f9d36;color:#fff;}
+.rp-paso.actual .rp-n{background:#0a8fbf;border-color:#0a8fbf;color:#fff;box-shadow:0 0 0 4px rgba(10,143,191,.16);}
+.rp-paso.actual .rp-t small{color:#0a7fab;font-weight:700;}
+.rp-paso.pendiente{opacity:.6;}
+.rp-paso.alerta .rp-n{box-shadow:0 0 0 4px rgba(214,69,69,.2);}
+.rp-paso.alerta.actual .rp-n{background:#d64545;border-color:#d64545;}
+.rp-det{display:grid;grid-template-columns:minmax(200px,1.1fr) minmax(0,1.4fr) auto;gap:16px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--s-tenue,#f4f9fb);}
+.rp-det.actual{background:#eaf6fb;}
+.rp-det.hecho{background:#eef7ec;}
+.rp-det-n{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--s-texto-2,#5b717d);}
+.rp-det h4{margin:2px 0 2px;font-size:1rem;}
+.rp-det p{margin:0;font-size:.78rem;color:var(--s-texto-2,#5b717d);}
+.rp-falta{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;}
+.rp-falta li{font-size:.8rem;padding-left:16px;position:relative;}
+.rp-falta li::before{content:"";position:absolute;left:2px;top:.45em;width:7px;height:7px;border-radius:50%;background:#e0a100;}
+.rp-falta li.mas{color:var(--s-texto-2,#5b717d);}
+.rp-falta li.mas::before{display:none;}
+.rp-ok{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#2c7a25;font-size:.86rem;}
+.rp-ok svg{width:16px;height:16px;stroke-width:3;}
+.rp-acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.rp-espera{font-size:.76rem;color:var(--s-texto-2,#5b717d);max-width:220px;text-align:right;}
+.rp-obj{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;}
+.rp-obj li{display:flex;align-items:center;gap:8px;font-size:.8rem;border:1px solid var(--s-borde,#e1edf3);border-radius:10px;padding:7px 10px;}
+.rp-obj li > span{width:20px;height:20px;border-radius:50%;background:var(--s-tenue,#eef5f8);display:grid;place-items:center;font-size:.7rem;font-weight:700;flex:none;}
+.rp-obj em{margin-left:auto;font-style:normal;font-size:.7rem;font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--s-tenue,#eef5f8);color:var(--s-texto-2,#5b717d);}
+.rp-obj em.ok{background:#ebf6e9;color:#2c7a25;} .rp-obj em.mal{background:#fdeeee;color:#b42f2f;}
+@media (max-width:900px){ .rp-det{grid-template-columns:1fr;} .rp-acc{justify-content:flex-start;} .rp-espera{text-align:left;} }
+/* Tarjeta de la lista: en qué paso va el proyecto y qué sigue */
+.rp-mini{display:flex;flex-direction:column;gap:1px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--s-borde,#e1edf3);}
+.rp-mini b{font-size:.72rem;color:#0a7fab;}
+.rp-mini small{font-size:.7rem;color:var(--s-texto-2,#5b717d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rp-mini.alerta b{color:#b42f2f;}
+.rp-mini.fin b{color:#2c7a25;}
+/* Un solo avance: el de la ruta */
+#proy-expediente .exp-av{display:none;}

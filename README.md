@@ -57,6 +57,7 @@ Los usuarios con el rol anterior *Jefatura* pasan solos a *Líder*.
 
 ## Reglas que ya se cumplen
 
+- **Ruta del proyecto (8 pasos):** Planteamiento (objetivos, ensayos, responsable y fechas) → Plan de trabajo → Diseños → Ensayos → Resultados frente a los objetivos → Reportes RR emitidos → Informe final emitido → Entrega. Cada paso se calcula con los datos, dice qué falta y lleva al lugar donde se completa. Los ensayos se pueden trabajar en paralelo; el informe final solo se genera con la ruta completa (o con motivo, por quien aprueba) y la entrega exige el informe final emitido.
 - **Los estados se calculan:** un diseño está *Abierto* mientras falte algo del checklist de su proyecto (agregados, elaboración, estado fresco de cada réplica, roturas) y *Cerrado* cuando no falta nada; chips de "Falta" y semáforo. Ya no se marca "Completado" a mano.
 - **Flujo de 5 pasos por diseño** (Agregados · Diseño · Elaboración · Estado fresco · Estado endurecido), con el paso actual resaltado y su botón. Las réplicas R1, R2… nacen al guardar el diseño; el código ID nace al elaborar cada una (pueden elaborarse en días distintos).
 - **Ventana de rotura NTP 339.034** = fecha y hora de elaboración + edad ± tolerancia de *Ensayos y métodos*. Sin hora de elaboración no hay ventana. *Registrar rotura* se activa el día que toca.

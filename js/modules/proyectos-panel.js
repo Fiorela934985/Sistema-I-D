@@ -139,6 +139,7 @@ function renderArchivoProyectos(){
   }).join('') : '<div class="me-vacio">Sin proyectos</div>';
   /* El radar vive dentro de cada proyecto (esquina del proyecto abierto); aquí ya no se repite */
   document.getElementById('proy-radar').hidden = true;
+  if(typeof decorarTarjetasRuta === 'function') decorarTarjetasRuta(); /* paso de la ruta en cada tarjeta */
 }
 document.getElementById('arch-estado').addEventListener('click', function(e){
   var b = e.target.closest('[data-arch-est]');
