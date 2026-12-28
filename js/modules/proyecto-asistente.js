@@ -27,7 +27,7 @@ function asegurarModalAsistente(){
     leerAsistente();
     var acc = b.dataset.asisAcc;
     if(acc === 'obj-agregar'){ asis.textos.push(''); asis.origObj.push(null); }
-    else if(acc === 'obj-quitar'){ var i = Number(b.dataset.i); asis.textos.splice(i, 1); asis.origObj.splice(i, 1); }
+    else if(acc === 'obj-quitar'){ var i = Number(b.dataset.i); asis.textos.splice(i, 1); asis.origObj.splice(i, 1); if(!asis.textos.length){ asis.textos = ['']; asis.origObj = [null]; } }
     else if(acc === 'etapa-todos'){
       var et = b.dataset.etapa, ids = Lab.ensayos(true).filter(function(x){ return x.etapa === et; }).map(function(x){ return x.id; });
       var todos = ids.every(function(id){ return asis.ficha.ensayos.indexOf(id) > -1; });
@@ -50,7 +50,8 @@ function abrirAsistenteProyecto(fichaExistente){
   base.objetivos = base.objetivos || []; base.equipo = base.equipo || []; base.edades = base.edades && base.edades.length ? base.edades : [1,3,7,28];
   asis = {ficha:base, esNuevo:!fichaExistente, original:fichaExistente ? JSON.parse(JSON.stringify(fichaExistente)) : null,
     textos:base.objetivos.map(textoObjetivo), origObj:base.objetivos.slice()};
-  if(!asis.textos.length){ asis.textos = ['', '']; asis.origObj = [null, null]; }
+  /* A primera vista, un solo objetivo; «+ Agregar objetivo» suma más si hacen falta */
+  if(!asis.textos.length){ asis.textos = ['']; asis.origObj = [null]; }
   document.getElementById('asis-titulo').textContent = fichaExistente ? 'Editar proyecto' : 'Nuevo proyecto';
   document.getElementById('asis-guardar').textContent = fichaExistente ? 'Guardar cambios' : 'Crear proyecto';
   renderAsistente();
@@ -90,7 +91,7 @@ function renderAsistente(){
     '<div class="sec-n"><i>2</i>Objetivos</div>' +
     '<div class="pf-objs">' + asis.textos.map(function(t, i){
       return '<div class="pf-obj"><span class="pf-obj-l">Objetivo ' + (i + 1) + '</span><textarea rows="1" data-obj-i="' + i + '" maxlength="200">' + esc(t) + '</textarea>' +
-        '<button type="button" class="pf-quitar" data-asis-acc="obj-quitar" data-i="' + i + '" aria-label="Quitar objetivo ' + (i + 1) + '">×</button></div>';
+        (asis.textos.length > 1 ? '<button type="button" class="pf-quitar" data-asis-acc="obj-quitar" data-i="' + i + '" aria-label="Quitar objetivo ' + (i + 1) + '">×</button>' : '') + '</div>';
     }).join('') + '<button type="button" class="pf-mas" data-asis-acc="obj-agregar">+ Agregar objetivo</button></div>' +
     '<div class="sec-n"><i>3</i>Ensayos</div>' +
     '<div class="pf-ensayos">' + pfGrupoEnsayos('Ensayos físicos', 'fisico', ensayos, f) + pfGrupoEnsayos('Ensayos químicos', 'quimico', ensayos, f) + '</div>';
