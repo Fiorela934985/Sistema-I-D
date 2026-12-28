@@ -116,6 +116,24 @@ function turnosPozaHtml(iso){
     return '<span class="pz-t ' + e + '" data-tip="' + esc(x.l + ': ' + (l ? fmt(Number(l.temp), 1) + ' °C · ' + (l.hora || '') : 'sin lectura')) + '"><i></i>' + x.l.charAt(0) + (x.id === 'mediodia' ? 'D' : '') + '</span>';
   }).join('') + '</span>';
 }
+/* Vistazo de los últimos 7 días: una columna por día y una fila por tiempo; tocar un día lo abre para registrar */
+function pozaDiasHtml(sel){
+  var hoy = todayISO(), dias = [];
+  for(var i = 6; i >= 0; i--) dias.push(addDaysISO(hoy, -i));
+  var porDia = {}; dias.forEach(function(iso){ porDia[iso] = lecturasTurnosDia(iso); });
+  var cab = dias.map(function(iso){
+    var f = new Date(iso + 'T00:00:00'), n = TURNOS_POZA.filter(function(x){ return porDia[iso][x.id]; }).length;
+    return '<button type="button" class="pzd-dia' + (iso === sel ? ' sel' : '') + (iso === hoy ? ' hoy' : '') + '" data-pz-dia="' + iso + '" data-tip="' + n + ' de 3 lecturas">' +
+      '<small>' + (iso === hoy ? 'Hoy' : DIAS_SEMANA_CORTOS[(f.getDay() + 6) % 7]) + '</small><b>' + f.getDate() + '</b></button>';
+  }).join('');
+  var filas = TURNOS_POZA.map(function(x){
+    return '<span class="pzd-t">' + x.l + '</span>' + dias.map(function(iso){
+      var l = porDia[iso][x.id];
+      return '<span class="pzd-v ' + (l ? (enRango(l.temp) ? 'ok' : 'mal') : 'sin') + (iso === sel ? ' sel' : '') + '"' + (l ? ' data-tip="' + esc((l.hora || '') + ' · ' + (nombreDe(l.registrado_por) || '')) + '"' : '') + '>' + (l ? fmt(Number(l.temp), 1) : '—') + '</span>';
+    }).join('');
+  }).join('');
+  return '<div class="pzd-cab"><b>Últimos 7 días</b><small>Toca un día para completarlo</small></div><div class="pzd-grid"><span></span>' + cab + filas + '</div>';
+}
 function pintarTurnosPoza(){
   var fecha = document.getElementById('poza-fecha').value || todayISO(), hechas = lecturasTurnosDia(fecha);
   var h = new Date().getHours(), sugerido = h < 11 ? 'manana' : (h < 15 ? 'mediodia' : 'tarde');
@@ -127,6 +145,7 @@ function pintarTurnosPoza(){
       '<input type="time" data-pzt-hora value="' + (fecha === todayISO() && x.id === sugerido ? String(h).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0') : x.h) + '" aria-label="Hora ' + x.l + '">' +
       '<input type="text" inputmode="decimal" data-pzt-temp placeholder="°C" aria-label="Temperatura ' + x.l + '"></div>';
   }).join('');
+  document.getElementById('poza-dias').innerHTML = pozaDiasHtml(fecha);
   var falta = TURNOS_POZA.filter(function(x){ return !hechas[x.id]; }).length;
   document.getElementById('poza-guardar').disabled = !falta;
   document.getElementById('poza-avance').textContent = (3 - falta) + ' de 3 lecturas';
@@ -139,11 +158,13 @@ function abrirRegistroPoza(){
     document.body.insertAdjacentHTML('beforeend', '<div id="poza-modal" class="sid-modal"><div class="modal-card pz-modal"><div class="modal-header"><h3>Lectura de la poza</h3><button class="modal-close" data-close="poza-modal">×</button></div>' +
       '<div class="modal-body"><div class="pzt-cab"><div class="pp-field"><label>Fecha</label><input type="date" id="poza-fecha"></div><span class="pzt-avance" id="poza-avance"></span></div>' +
       '<div class="pzt-lista" id="poza-turnos"></div>' +
+      '<div class="pzt-dias" id="poza-dias"></div>' +
       '<div class="pp-field"><label>Observación</label><input type="text" id="poza-obs" placeholder="Opcional"></div>' +
       '<p class="nota-sm">Rango ' + Lab.configNum('poza_min') + '–' + Lab.configNum('poza_max') + ' °C · Llena uno, dos o los tres tiempos; los que ya están no se repiten.</p></div>' +
       '<div class="modal-actions"><button class="btn-add verde" id="poza-guardar">Registrar</button><button class="btn-add ghost" data-close="poza-modal">Cancelar</button></div></div></div>');
     document.getElementById('poza-guardar').addEventListener('click', guardarLecturaPoza);
     document.getElementById('poza-fecha').addEventListener('change', pintarTurnosPoza);
+    document.getElementById('poza-dias').addEventListener('click', function(e){ var d = e.target.closest('[data-pz-dia]'); if(d){ document.getElementById('poza-fecha').value = d.dataset.pzDia; pintarTurnosPoza(); } });
     document.getElementById('poza-turnos').addEventListener('click', function(e){ var a = e.target.closest('[data-pz-anular]'); if(a){ cerrarModal('poza-modal'); anularLecturaPoza(a.dataset.pzAnular); } });
     document.getElementById('poza-turnos').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); guardarLecturaPoza(); } });
   }
