@@ -105,6 +105,7 @@ function textoSiguiente(ruta){
 
 /* ================= Barra de la ruta dentro del proyecto ================= */
 var rutaVer = null; /* paso que el usuario abrió para ver; null = el actual */
+var rutaAbierta = load('sid_ruta_abierta', false); /* la ruta empieza plegada */
 var ICO_OK = '<path d="M5 12l5 5 9-10"/>';
 function rutaHtml(ficha){
   var ruta = rutaProyecto(ficha), sel = rutaVer !== null && ruta.pasos[rutaVer] ? rutaVer : (ruta.actual < 0 ? ruta.pasos.length - 1 : ruta.actual);
@@ -121,8 +122,11 @@ function rutaHtml(ficha){
       '<h4>' + esc(p.def.n) + '</h4><p>' + esc(p.def.d) + (p.info ? ' · <b>' + esc(p.info) + '</b>' : '') + '</p></div>' +
     (p.falta.length ? '<ul class="rp-falta">' + p.falta.slice(0, 4).map(function(f){ return '<li>' + esc(f) + '</li>'; }).join('') + (p.falta.length > 4 ? '<li class="mas">y ' + (p.falta.length - 4) + ' más</li>' : '') + '</ul>' : '<div class="rp-ok">' + svgIco(ICO_OK) + (p.id === 'entrega' ? 'Entregado' : 'Completo') + '</div>') +
     '<div class="rp-acc">' + rutaBoton(ficha, p, bloqueado, ruta) + '</div></div>';
-  return '<section class="rp" id="ruta-proyecto"><div class="rp-cab"><span class="rp-tit">Ruta del proyecto</span><span class="rp-av"><i style="width:' + Math.round(ruta.hechos / Math.max(1, ruta.total) * 100) + '%"></i></span><b class="rp-pct">' + ruta.hechos + '/' + ruta.total + '</b></div>' +
-    '<div class="rp-pasos">' + pasosHtml + '</div>' + objetivos + detalle + '</section>';
+  /* Plegada: una sola línea con el avance y lo que sigue; la flecha despliega los pasos y el detalle */
+  var abierta = rutaAbierta, sig = ruta.entregado ? 'Proyecto entregado' : 'Siguiente: ' + ruta.pasos[ruta.actual].def.n + (ruta.pasos[ruta.actual].falta[0] ? ' · ' + ruta.pasos[ruta.actual].falta[0] : '');
+  return '<section class="rp' + (abierta ? '' : ' plegada') + '" id="ruta-proyecto"><div class="rp-cab" data-rp-plegar role="button" tabindex="0" aria-expanded="' + abierta + '"><span class="rp-tit">Ruta del proyecto</span><span class="rp-av"><i style="width:' + Math.round(ruta.hechos / Math.max(1, ruta.total) * 100) + '%"></i></span><b class="rp-pct">' + ruta.hechos + '/' + ruta.total + '</b>' +
+    '<span class="rp-sig' + (ruta.entregado ? ' fin' : '') + '">' + esc(sig) + '</span><span class="rp-flecha" aria-label="' + (abierta ? 'Ocultar' : 'Ver') + ' la ruta">' + svgIco(ICO.izq) + '</span></div>' +
+    (abierta ? '<div class="rp-pasos">' + pasosHtml + '</div>' + objetivos + detalle : '') + '</section>';
 }
 function rutaObjetivosHtml(ficha, ruta){
   var obj = ficha.objetivos || [];
@@ -149,7 +153,9 @@ function rutaBoton(ficha, p, bloqueado, ruta){
 }
 
 function irATabProyecto(t){ rutaVer = null; expedienteTab = t; expNuevoDiseno = false; renderExpediente(); var c = document.getElementById('exp-contenido'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); }
+document.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-rp-plegar]')){ e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', function(e){
+  if(e.target.closest('[data-rp-plegar]')){ rutaAbierta = !rutaAbierta; save('sid_ruta_abierta', rutaAbierta); pintarRuta(); return; }
   var v = e.target.closest('[data-rp-ver]');
   if(v){ rutaVer = Number(v.dataset.rpVer); pintarRuta(); return; }
   var a = e.target.closest('[data-rp-acc]');

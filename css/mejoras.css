@@ -155,3 +155,16 @@ html[data-theme="dark"] .fmt-tabla tbody tr:hover td{background:var(--s-tenue);}
 .rp-mini.fin b{color:#2c7a25;}
 /* Un solo avance: el de la ruta */
 #proy-expediente .exp-av{display:none;}
+
+/* Ruta plegada: una línea; la flecha la despliega */
+.rp-cab[data-rp-plegar]{cursor:pointer;user-select:none;border-radius:10px;}
+.rp.plegada{padding-top:10px;padding-bottom:10px;}
+.rp.plegada .rp-cab{margin-bottom:0;}
+.rp-sig{flex:1;min-width:0;font-size:.8rem;color:#0a7fab;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rp-sig.fin{color:#2c7a25;}
+.rp-av{flex:0 1 220px;}
+.rp-flecha{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--s-texto-2,#5b717d);flex:none;transition:transform .2s,background .15s;}
+.rp-flecha svg{width:18px;height:18px;}
+.rp-cab[data-rp-plegar]:hover .rp-flecha{background:var(--s-tenue,#f1f8fb);color:#0a8fbf;}
+.rp:not(.plegada) .rp-flecha{transform:rotate(-90deg);}
+.rp.plegada .rp-flecha{transform:rotate(0deg);}
