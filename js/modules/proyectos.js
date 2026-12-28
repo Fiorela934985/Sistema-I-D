@@ -65,6 +65,9 @@ function partesDeIteracion(iteracionStr){
 function construirIteracion(mes, usarNumeral, numeral){
   return usarNumeral ? (mes + ' - ' + numeral) : mes;
 }
+function renderizado(user, userName){
+  return userName('opciones de user name en proceso, insert ')
+}
 
 function refreshAllProyectoSelects(){
   fillProyectoCatalogoSelect(document.getElementById('pp-proyecto'), document.getElementById('pp-proyecto').value);
