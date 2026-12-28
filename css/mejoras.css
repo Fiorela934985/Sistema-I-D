@@ -190,3 +190,6 @@ html[data-theme="dark"] .fmt-tabla tbody tr:hover td{background:var(--s-tenue);}
 .pzd-v.mal{background:#fdeeee;color:#b42f2f;}
 .pzd-v.sin{background:var(--s-tenue,#f4f8fa);color:#a3b0b7;font-weight:400;}
 .pzd-v.sel{box-shadow:inset 0 0 0 1.5px #0a8fbf;}
+/* Diseño de mezcla nuevo: pantalla limpia, solo el recuadro para subir la imagen */
+#proy-expediente.exp-limpio .arch-tiles,#proy-expediente.exp-limpio .pb-c,#proy-expediente.exp-limpio .prad,#proy-expediente.exp-limpio .exp-sub .pb{display:none !important;}
+#proy-expediente.exp-limpio .esp-volver{display:inline-flex;align-items:center;gap:4px;margin:4px 0 12px;font-size:.86rem;font-weight:600;text-decoration:none;color:#0a7fab;}

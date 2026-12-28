@@ -182,7 +182,12 @@ renderExpediente = function(){
   var antes = expedienteProyecto;
   _renderExpRuta.apply(this, arguments);
   if(expedienteProyecto !== antes) rutaVer = null;
-  pintarRuta();
+  /* Modo limpio: al cargar un diseño nuevo solo queda el recuadro de la imagen (sin ruta, pestañas ni radar) */
+  var limpio = expedienteTab === 'disenos' && typeof expNuevoDiseno !== 'undefined' && expNuevoDiseno;
+  var exp = document.getElementById('proy-expediente');
+  if(exp) exp.classList.toggle('exp-limpio', !!limpio);
+  if(limpio){ var vieja = document.getElementById('ruta-proyecto'); if(vieja) vieja.remove(); window.scrollTo(0, 0); }
+  else pintarRuta();
   /* Con un proyecto abierto, la cinta muestra la tira de proyectos para saltar entre ellos */
   if(typeof renderModbar === 'function' && panelActual === 'proyectos' && !document.getElementById('cw-gal')) renderModbar();
 };
