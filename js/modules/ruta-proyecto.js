@@ -177,6 +177,8 @@ renderExpediente = function(){
   _renderExpRuta.apply(this, arguments);
   if(expedienteProyecto !== antes) rutaVer = null;
   pintarRuta();
+  /* Con un proyecto abierto, la cinta muestra la tira de proyectos para saltar entre ellos */
+  if(typeof renderModbar === 'function' && panelActual === 'proyectos' && !document.getElementById('cw-gal')) renderModbar();
 };
 var _abrirExpRuta = abrirExpediente;
 abrirExpediente = function(nombre){ if(nombre !== expedienteProyecto) rutaVer = null; return _abrirExpRuta.apply(this, arguments); };

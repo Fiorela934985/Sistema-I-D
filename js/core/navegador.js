@@ -222,7 +222,8 @@ function renderModbar(){
     if(!ult || ult.g !== g) grupos.push(ult = {g:g, items:[]});
     ult.items.push(x);
   });
-  if(h.id === 'proyectos'){ html += cwGrupo('', cwProyectos(), 'gal'); }
+  /* La tira de proyectos solo aparece con un proyecto abierto: en la lista ya están todos abajo */
+  if(h.id === 'proyectos' && panelActual === 'proyectos' && expedienteProyecto){ html += cwGrupo('', cwProyectos(), 'gal'); }
   grupos.forEach(function(g){
     var repite = g.g === h.l || g.items.some(function(x){ return x.l.indexOf(g.g) === 0; });
     html += cwGrupo(repite ? '' : g.g, g.items.map(function(x){
